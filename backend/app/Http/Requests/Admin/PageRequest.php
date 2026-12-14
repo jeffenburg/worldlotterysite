@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Page;
+use App\Services\ContentCleaner;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -19,6 +20,8 @@ class PageRequest extends FormRequest
         $this->merge([
             'slug' => Str::slug($this->input('slug') ?: $this->input('title', '')),
             'active' => $this->boolean('active'),
+            // Strip broken images and empty leftovers pasted into the editor.
+            'content' => app(ContentCleaner::class)->clean($this->input('content')),
         ]);
     }
 
