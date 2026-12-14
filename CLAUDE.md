@@ -85,6 +85,4 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 
 ## Known loose ends
 
-- `backend/toJson())` is a stray file left by a Tinker typo. It's safe to delete.
-- Next.js warns about a stray `C:\Users\jeffe\package-lock.json` outside the repo. It's harmless; delete that file to silence the warning.
-- Branches `feat/admin` and `feat/claude-design` are both already merged into `main` and can be deleted.
+- `C:\Users\jeffe` has a stray `package.json` and `node_modules` (two Supabase packages, from an `npm install` run in the home folder). Its `package-lock.json` was removed, which stops the Next.js "lockfile outside the repo" warning. Running `npm install` there again would bring the warning back.
