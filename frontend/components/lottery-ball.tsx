@@ -1,31 +1,44 @@
-import type { Accent } from '@/lib/theme'
+import type { CSSProperties } from 'react'
+import { GOLD_HEX, type Accent } from '@/lib/theme'
 
 const SIZES = {
-  sm: 'h-8 w-8 text-xs',
-  md: 'h-10 w-10 text-sm',
-  lg: 'h-14 w-14 text-lg',
+  xs: 'h-7 w-7 text-[11px]',
+  sm: 'h-9 w-9 text-[13px]',
+  md: 'h-11 w-11 text-base',
+  lg: 'h-16 w-16 text-2xl',
+  xl: 'h-20 w-20 text-3xl',
 }
 
+// A glossy draw-machine ball. Main balls take the lottery's accent; bonus balls are gold.
+// Pass `index` to have the balls drop in one after another.
 export function LotteryBall({
   number,
   variant = 'main',
   accent,
   size = 'md',
+  index,
+  dim = false,
 }: {
   number: number
   variant?: 'main' | 'bonus'
   accent: Accent
   size?: keyof typeof SIZES
+  index?: number
+  // Faded out, e.g. a drawn number the player didn't match.
+  dim?: boolean
 }) {
-  const base = `font-display inline-flex shrink-0 items-center justify-center rounded-full font-bold shadow-sm ${SIZES[size]}`
-
-  if (variant === 'main') {
-    return <span className={`${base} ${accent.solid} text-white`}>{number}</span>
-  }
+  const style = {
+    '--ball': variant === 'bonus' ? GOLD_HEX : accent.hex,
+    ...(index !== undefined ? { '--i': index } : {}),
+  } as CSSProperties
 
   return (
-    <span className={`${base} bg-foreground text-white ring-2 ring-amber-400 ring-offset-2 ring-offset-surface`}>
-      {number}
+    <span
+      className={`ball ${SIZES[size]} ${index !== undefined ? 'ball-drop' : ''} ${dim ? 'opacity-30 saturate-0' : ''}`}
+      style={style}
+      title={variant === 'bonus' ? 'Bonus number' : undefined}
+    >
+      <span>{number}</span>
     </span>
   )
 }

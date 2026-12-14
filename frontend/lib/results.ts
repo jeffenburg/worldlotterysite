@@ -1,0 +1,37 @@
+import type { LotteryDraw, LotteryDrawNumber, NumberStats } from './types'
+
+// Number types from the scraper: 'main', 'bonus', 'additional' (Powerball, Mega Ball, Euro numbers...)
+// and 'multiplier' (Powerball's Power Play). Multipliers aren't drawn balls, so they're kept apart.
+export const isBonusBall = (n: { type: string }) => n.type !== 'main' && n.type !== 'multiplier'
+
+export function splitNumbers(draw: LotteryDraw | null | undefined): {
+  main: LotteryDrawNumber[]
+  bonus: LotteryDrawNumber[]
+  multiplier: LotteryDrawNumber | null
+} {
+  const numbers = draw?.numbers ?? []
+  const byPosition = (a: LotteryDrawNumber, b: LotteryDrawNumber) => a.position - b.position
+  return {
+    main: numbers.filter((n) => n.type === 'main').sort(byPosition),
+    bonus: numbers.filter(isBonusBall).sort(byPosition),
+    multiplier: numbers.find((n) => n.type === 'multiplier') ?? null,
+  }
+}
+
+// "10, 19, 33, 40, 41 + 1" — used in meta descriptions and alt text.
+export function numbersText(draw: LotteryDraw | null | undefined): string {
+  const { main, bonus } = splitNumbers(draw)
+  const mainText = main.map((n) => n.number).join(', ')
+  return bonus.length ? `${mainText} + ${bonus.map((n) => n.number).join(', ')}` : mainText
+}
+
+export const resultsPath = (slug: string) => `/results/${slug}`
+
+// "across all 34 draws since Sep 26, 2026" — describes what the number totals cover.
+export function statsPeriod(stats: NumberStats | undefined): string {
+  if (!stats || stats.draw_count === 0) return ''
+  const since = stats.first_draw_date
+    ? ` since ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${stats.first_draw_date}T00:00:00Z`))}`
+    : ''
+  return `across all ${stats.draw_count} draws${since}`
+}

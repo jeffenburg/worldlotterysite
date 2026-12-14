@@ -1,6 +1,6 @@
 import { NextResponse, after } from 'next/server'
 import { theLotterPlayUrl } from '@/lib/thelotter'
-import { trackClick } from '@/lib/api'
+import { getPlayableSlugs, trackClick } from '@/lib/api'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,10 +10,17 @@ function header(request: Request, name: string): string | null {
 }
 
 // /go/{slug} or /go/{slug}/{placement}
+// {slug} is theLotter's slug for the lottery. Unknown slugs (typos, lotteries we don't track)
+// fall back to theLotter's homepage so the visitor still lands somewhere with our affiliate ID.
+// The click is still recorded under the slug that was used, so bad links show up in Clicks.
 export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params
-  const [slug, placement] = path
-  const url = theLotterPlayUrl(slug)
+  const [rawSlug, placement] = path
+  const slug = rawSlug.toLowerCase()
+
+  const known = slug === 'home' ? null : await getPlayableSlugs()
+  // If the lottery list couldn't be loaded, trust the slug rather than break real links.
+  const url = known && !known.has(slug) ? theLotterPlayUrl('home') : theLotterPlayUrl(slug)
 
   if (!url) {
     return new NextResponse('Not found', { status: 404 })

@@ -3,10 +3,13 @@
 @plugin "@tailwindcss/typography";
 
 :root {
-  --background: #fbf5ec;
-  --surface: #fffdf9;
-  --foreground: #2a2118;
-  --muted: #7a6f61;
+  --background: #fbf4e8;
+  --surface: #fffdf8;
+  --foreground: #1d1530;
+  --muted: #6e6359;
+  --ink: #1d1530;
+  --ink-soft: #2c2247;
+  --gold: #ffc53d;
 }
 
 @theme inline {
@@ -14,8 +17,11 @@
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-gold: var(--gold);
   --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-baloo);
+  --font-display: var(--font-bricolage);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -30,6 +36,235 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Custom component classes live in the components layer so Tailwind utilities
+   (absolute, sizes, opacity...) can still override them. */
+@layer components {
+/* ---------------------------------------------------------------------------
+   Lottery balls & spheres
+   A sphere is a shaded 3D ball in var(--ball). A .ball adds the white number
+   disc you see on real draw-machine balls.
+--------------------------------------------------------------------------- */
+
+.sphere,
+.ball {
+  --ball: #f43f5e;
+  position: relative;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: radial-gradient(
+    circle at 34% 28%,
+    color-mix(in oklab, var(--ball) 30%, white) 0%,
+    var(--ball) 42%,
+    color-mix(in oklab, var(--ball) 62%, black) 100%
+  );
+  box-shadow:
+    inset -3px -4px 8px rgb(0 0 0 / 0.18),
+    0 6px 12px -6px rgb(0 0 0 / 0.45);
+}
+
+/* Specular highlight */
+.sphere::after,
+.ball::after {
+  content: "";
+  position: absolute;
+  top: 7%;
+  left: 20%;
+  width: 34%;
+  height: 20%;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0));
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+.ball {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  background:
+    radial-gradient(circle at 50% 52%, #fffdf8 0 36%, rgb(0 0 0 / 0.12) 37%, transparent 39%),
+    radial-gradient(
+      circle at 34% 28%,
+      color-mix(in oklab, var(--ball) 30%, white) 0%,
+      var(--ball) 42%,
+      color-mix(in oklab, var(--ball) 62%, black) 100%
+    );
+}
+
+.ball > span {
+  position: relative;
+  z-index: 1;
+}
+
+/* Balls drop in one after another (set --i on each ball). */
+@keyframes ball-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ball-drop {
+  animation: ball-drop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(6deg);
+  }
+}
+
+.float {
+  animation: float 7s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Jackpot ticker
+--------------------------------------------------------------------------- */
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee {
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgb(52 211 153 / 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(52 211 153 / 0);
+  }
+}
+
+.live-dot {
+  animation: pulse-dot 1.6s ease-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Ticket perforation: a dashed tear line with two notches cut into the card.
+   The notches are painted in the page background colour.
+--------------------------------------------------------------------------- */
+
+.perforation {
+  position: relative;
+  height: 22px;
+}
+
+.perforation::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 50%;
+  border-top: 2px dashed color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+
+.perforation > i {
+  position: absolute;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--notch, var(--background));
+}
+
+.perforation > i:first-child {
+  left: -11px;
+}
+
+.perforation > i:last-child {
+  right: -11px;
+}
+
+/* ---------------------------------------------------------------------------
+   Site header: polka-dot rose band with a scalloped "awning" edge.
+--------------------------------------------------------------------------- */
+
+.site-header {
+  --header-bg: #e11d48;
+  background-color: var(--header-bg);
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.16) 1.6px, transparent 1.8px),
+    radial-gradient(rgb(255 255 255 / 0.08) 1.6px, transparent 1.8px);
+  background-size: 22px 22px;
+  background-position: 0 0, 11px 11px;
+}
+
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 10px;
+  background: radial-gradient(circle at 50% 0, var(--header-bg) 9px, transparent 9.5px) 0 0 / 18px 10px repeat-x;
+  filter: drop-shadow(0 3px 2px rgb(29 21 48 / 0.18));
+  pointer-events: none;
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-14deg) scale(1.06);
+  }
+  60% {
+    transform: rotate(10deg) scale(1.06);
+  }
+}
+
+.wiggle-on-hover:hover .wiggle-target {
+  animation: wiggle 0.6s ease-in-out;
+}
+
+/* Fine dot grain used on dark and accent panels */
+.grain {
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee,
+  .float,
+  .ball-drop,
+  .live-dot,
+  .wiggle-on-hover:hover .wiggle-target {
+    animation: none;
+  }
 }
 
 /* Legacy WordPress-style classes used inside CMS-authored `content` HTML. */
@@ -58,7 +293,7 @@ h3,
   font-weight: 800;
   text-decoration: none;
   padding: 0.625rem 1.25rem;
-  font-family: "Baloo 2", "Baloo 2 Fallback";
+  font-family: var(--font-display), sans-serif;
 }
 
 .prose p.button a:hover {

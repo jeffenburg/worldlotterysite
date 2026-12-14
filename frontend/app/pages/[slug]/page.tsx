@@ -18,6 +18,7 @@ export async function generateMetadata({
   return {
     title: page.meta_title || page.title,
     description: page.meta_description || page.excerpt || undefined,
+    alternates: { canonical: `/pages/${page.slug}` },
   }
 }
 

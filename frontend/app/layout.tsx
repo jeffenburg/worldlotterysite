@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Baloo_2 } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { JackpotTicker } from "@/components/jackpot-ticker";
 import { getLotteries, getPages, getPosts } from "@/lib/api";
 import { guidePages } from "@/lib/content";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,13 +18,21 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const baloo = Baloo_2({
-  variable: "--font-baloo",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: "variable",
+  axes: ["opsz", "wdth"],
 });
 
+// Tints the phone browser bar to match the header.
+export const viewport: Viewport = {
+  themeColor: "#e11d48",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_US" },
   title: {
     default: "World Lottery — Big Jackpots, Latest Results & Lottery News",
     template: "%s | World Lottery",
@@ -38,10 +48,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${baloo.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <SiteHeader />
+        <JackpotTicker lotteries={lotteries} />
         <main className="flex-1">{children}</main>
         <SiteFooter lotteries={lotteries} pages={guides} posts={posts} />
       </body>

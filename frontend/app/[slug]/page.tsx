@@ -15,6 +15,8 @@ export async function generateMetadata({
   return {
     title: page?.meta_title || page?.title,
     description: page?.meta_description || page?.excerpt,
+    // Guides also load at /{slug}; the site links to /pages/{slug}, so that's the official address.
+    alternates: page ? { canonical: `/pages/${page.slug}` } : undefined,
   }
 }
 

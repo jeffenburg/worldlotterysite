@@ -17,6 +17,20 @@ export interface LotteryDraw {
   lottery?: Lottery
 }
 
+export interface NumberCount {
+  number: number
+  count: number
+}
+
+// How often each number has come up across every stored draw (from /lotteries/{slug}).
+export interface NumberStats {
+  draw_count: number
+  first_draw_date: string | null
+  last_draw_date: string | null
+  main: NumberCount[]
+  bonus: NumberCount[]
+}
+
 export interface Lottery {
   id: number
   name: string
@@ -28,6 +42,7 @@ export interface Lottery {
   jackpot_usd: string | null
   next_draw_at: string | null
   active: boolean
+  updated_at?: string | null
   thelotter_name: string | null
   thelotter_slug: string | null
   thelotter_id: number | null
@@ -35,6 +50,7 @@ export interface Lottery {
   bonus_numbers_count: number | null
   latest_draw?: LotteryDraw | null
   draws?: LotteryDraw[]
+  number_stats?: NumberStats
 }
 
 export type PageType = 'guide' | 'lottery' | 'homepage'
@@ -49,6 +65,7 @@ export interface Page {
   meta_title: string | null
   meta_description: string | null
   active: boolean
+  updated_at?: string | null
 }
 
 export interface Post {
@@ -62,4 +79,5 @@ export interface Post {
   meta_description: string | null
   published_at: string | null
   active: boolean
+  updated_at?: string | null
 }

@@ -2,16 +2,19 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
 import { notFound } from 'next/navigation'
-import { Calendar, ChevronRight, Clock, MapPin, Ticket, TrendingUp } from 'lucide-react'
+import { ArrowRight, Calendar, ChevronRight, Clock, MapPin, SearchCheck, Sparkles, Ticket, TrendingUp } from 'lucide-react'
 import { getLottery, getLotteries, getPage } from '@/lib/api'
-import { accentFor } from '@/lib/theme'
-import { formatCompactMoney, formatDrawDate, formatDrawTime, formatMoney, formatRelativeDraw, formatUSD } from '@/lib/format'
+import { accentFor, accentPanelStyle, GOLD_HEX } from '@/lib/theme'
+import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney } from '@/lib/format'
 import { theLotterPlayUrl } from '@/lib/thelotter'
+import { isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
+import { checkerPath } from '@/lib/checker'
 import { LotteryBall } from '@/components/lottery-ball'
 import { SectionHeading } from '@/components/section-heading'
 import { NumberFrequency } from '@/components/number-frequency'
 import { LotteryCard } from '@/components/lottery-card'
-import { DecorativeCircles } from '@/components/decorative-circles'
+import { DrawCountdown } from '@/components/draw-countdown'
+import { Sphere } from '@/components/sphere'
 import { RoundFlag } from '@/components/round-flag'
 
 // CMS `pages` rows (matched by lottery slug) can template these sections into their content via {token} markers.
@@ -45,11 +48,13 @@ export async function generateMetadata({
   }
 
   return {
-    title: page?.meta_title || `${lottery.name} Results & Jackpot`,
+    // "Results" searches belong to /results/{slug}, so this page targets jackpot / how-to-play searches.
+    title: page?.meta_title || `${lottery.name} Jackpot, Next Draw & How to Play`,
     description:
       page?.meta_description ||
       lottery.description ||
-      `Latest ${lottery.name} jackpot, winning numbers, next draw date and results.`,
+      `Current ${lottery.name} jackpot, next draw time and how the game works, plus the latest winning numbers.`,
+    alternates: { canonical: `/lotteries/${lottery.slug}` },
   }
 }
 
@@ -68,7 +73,6 @@ export default async function LotteryPage({
   const accent = accentFor(lottery.slug)
   const draws = lottery.draws ?? []
   const [latestDraw, ...previousDraws] = draws
-  const showUsd = lottery.jackpot_currency !== 'USD' && lottery.jackpot_usd
   const templateContent = page?.content?.trim() || null
   const playUrl = theLotterPlayUrl(lottery.thelotter_slug)
 
@@ -76,7 +80,7 @@ export default async function LotteryPage({
     .filter((n) => n.type === 'main')
     .sort((a, b) => a.position - b.position)
   const otherNumbers = (latestDraw?.numbers ?? [])
-    .filter((n) => n.type !== 'main')
+    .filter(isBonusBall)
     .sort((a, b) => a.position - b.position)
 
   const related = allLotteries
@@ -86,83 +90,112 @@ export default async function LotteryPage({
 
   const sections: Record<SectionToken, ReactNode> = {
     hero: (
-      <section className={`relative overflow-hidden rounded-3xl border ${accent.softBorder} ${accent.soft} px-6 py-8 sm:px-10 sm:py-10`}>
-        <DecorativeCircles accent={accent} />
-        <div className="relative">
-          <h1 className="font-display flex justify-center items-center gap-3 text-4xl font-extrabold sm:text-5xl">
-            <RoundFlag country={lottery.country} size="lg" />
-            {lottery.name}
-          </h1>
+      <section className="relative overflow-hidden rounded-[2rem] text-white" style={accentPanelStyle(accent)}>
+        <Sphere color={accent.hex} size={260} className="float -right-20 -top-24 opacity-50" />
+        <Sphere color={GOLD_HEX} size={56} className="float right-[30%] bottom-6 opacity-70 hidden sm:block" style={{ animationDelay: '-2s' }} />
+        <div aria-hidden className="grain absolute inset-0" />
 
-          <div className="mt-3 flex flex-col text-center gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className={`font-display text-sm font-bold uppercase tracking-wider ${accent.text}`}>Current jackpot</p>
-              <p className={`font-display text-6xl font-extrabold leading-none ${accent.text} sm:text-7xl`}>
-                {formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)}
+        <div className="relative grid gap-5 px-5 pb-5 pt-6 sm:gap-8 sm:px-10 sm:py-12 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+          <div>
+            <h1 className="font-display flex items-center gap-2.5 text-2xl font-extrabold sm:gap-3 sm:text-4xl">
+              <RoundFlag country={lottery.country} size="lg" />
+              {lottery.name}
+            </h1>
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-white/75 sm:mt-6">Current jackpot</p>
+            <p className="font-display text-[4rem] font-extrabold leading-[0.9] tracking-[-0.04em] [text-shadow:0_3px_0_rgb(0_0_0/0.15)] sm:text-[7.5rem]">
+              {formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)}
+            </p>
+            {playUrl && (
+              <a
+                href={playUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-display group mt-5 inline-flex sm:mt-7 items-center gap-2 rounded-full bg-white px-6 py-3.5 text-base font-extrabold text-ink sm:px-7 sm:py-4 sm:text-lg shadow-[0_12px_30px_-12px_rgb(0_0_0/0.6)] transition hover:bg-gold"
+              >
+                <Ticket size={20} /> Play {lottery.name} now
+                <ArrowRight size={18} className="transition group-hover:translate-x-1" />
+              </a>
+            )}
+          </div>
+
+          <div className="rounded-[1.5rem] bg-white p-4 text-foreground sm:p-5 shadow-[0_20px_40px_-24px_rgb(0_0_0/0.6)]">
+            <p className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] ${accent.text}`}>
+              <Calendar size={14} /> Next draw
+            </p>
+            <div className="mt-2 sm:mt-3">
+              <DrawCountdown at={lottery.next_draw_at} variant="blocks" />
+            </div>
+            {lottery.next_draw_at && (
+              <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
+                <Clock size={13} /> {formatDrawDate(lottery.next_draw_at)} · {formatDrawTime(lottery.next_draw_at)}
               </p>
-              {playUrl && (
-                <a
-                  href={playUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`font-display mt-2 flex w-fit items-center gap-2 rounded-full ${accent.solid} ${accent.solidHover} px-6 py-2 text-2xl font-bold text-white shadow-sm transition`}
-                >
-                  <Ticket size={16} /> Play {lottery.name} Now
-                </a>
-              )}
-            </div>
-
-            <div className={`flex items-center gap-3 rounded-2xl bg-surface px-5 py-3`}>
-              <span className={`flex h-11 w-11 items-center justify-center rounded-full ${accent.solid} text-white`}>
-                <Calendar size={20} />
-              </span>
-              <div>
-                <p className={`font-display text-xs font-bold uppercase tracking-wider ${accent.text}`}>Next draw</p>
-                <p className="font-display text-lg font-bold">{formatRelativeDraw(lottery.next_draw_at)}</p>
-                {lottery.next_draw_at && (
-                  <p className="flex items-center gap-1 text-sm text-muted">
-                    <Clock size={13} /> {formatDrawDate(lottery.next_draw_at)} · {formatDrawTime(lottery.next_draw_at)}
-                  </p>
-                )}
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
     ),
 
     latest: latestDraw && (
-      <section className="pt-5">
+      <section className="pt-10">
         <SectionHeading
-          kicker={formatDrawDate(latestDraw.draw_date)}
+          kicker={formatDrawDay(latestDraw.draw_date)}
           title="Latest winning numbers"
           description={latestDraw.jackpot ? `Draw jackpot: ${formatMoney(latestDraw.jackpot, latestDraw.jackpot_currency ?? lottery.jackpot_currency)}` : undefined}
         />
-        <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-surface p-6">
-          {mainNumbers.map((n) => (
-            <LotteryBall key={n.id} number={n.number} accent={accent} size="lg" />
-          ))}
-          {otherNumbers.map((n) => (
-            <LotteryBall key={n.id} number={n.number} accent={accent} size="lg" variant="bonus" />
-          ))}
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-ink px-6 py-8 sm:px-8">
+          <div aria-hidden className="grain absolute inset-0" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: `radial-gradient(60% 100% at 50% 100%, ${accent.hex}55, transparent)` }} />
+          <div className="relative flex flex-wrap items-center gap-3 sm:gap-4">
+            {mainNumbers.map((n, i) => (
+              <LotteryBall key={n.id} number={n.number} accent={accent} size="lg" index={i} />
+            ))}
+            {otherNumbers.length > 0 && <span aria-hidden className="mx-1 h-10 w-px bg-white/20" />}
+            {otherNumbers.map((n, i) => (
+              <LotteryBall key={n.id} number={n.number} accent={accent} size="lg" variant="bonus" index={mainNumbers.length + i} />
+            ))}
+          </div>
+          {otherNumbers.length > 0 && (
+            <p className="relative mt-4 flex items-center gap-2 text-xs text-white/60">
+              <span className="sphere inline-block h-3 w-3" style={{ '--ball': GOLD_HEX } as React.CSSProperties} /> Gold balls are bonus numbers
+            </p>
+          )}
+          <div>
+            <Link
+              href={checkerPath(lottery.slug)}
+              className="font-display relative mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-white hover:text-ink"
+            >
+              <SearchCheck size={16} /> Check my numbers <ChevronRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
     ),
 
     results: previousDraws.length > 0 && (
-      <section className="pt-5">
-        <SectionHeading kicker="History" title="Recent results" />
-        <div className="space-y-3">
+      <section className="pt-10">
+        <SectionHeading
+          kicker="History"
+          title="Recent results"
+          action={
+            <Link
+              href={resultsPath(lottery.slug)}
+              className="font-display inline-flex items-center gap-1 rounded-full bg-surface px-4 py-2 text-sm font-bold ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
+            >
+              All {lottery.name} results <ChevronRight size={16} />
+            </Link>
+          }
+        />
+        <div className="overflow-hidden rounded-[1.75rem] bg-surface ring-1 ring-black/5">
           {previousDraws.map((draw) => {
             const drawMain = (draw.numbers ?? []).filter((n) => n.type === 'main').sort((a, b) => a.position - b.position)
-            const drawOther = (draw.numbers ?? []).filter((n) => n.type !== 'main').sort((a, b) => a.position - b.position)
+            const drawOther = (draw.numbers ?? []).filter(isBonusBall).sort((a, b) => a.position - b.position)
             return (
               <div
                 key={draw.id}
-                className={`flex flex-col gap-3 rounded-2xl border ${accent.softBorder} bg-surface p-5 sm:flex-row sm:items-center sm:justify-between`}
+                className="flex flex-col gap-3 border-b border-black/5 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:gap-6 sm:px-6"
               >
-                <p className="text-sm font-semibold text-muted">{formatDrawDate(draw.draw_date)}</p>
-                <div className="flex flex-wrap gap-1.5">
+                <p className="font-display text-sm font-bold sm:w-32 sm:shrink-0">{formatDrawDay(draw.draw_date)}</p>
+                <div className="flex flex-1 flex-wrap gap-1.5">
                   {drawMain.map((n) => (
                     <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" />
                   ))}
@@ -172,7 +205,7 @@ export default async function LotteryPage({
                 </div>
                 {draw.jackpot && (
                   <p className="text-sm text-muted sm:text-right">
-                    Jackpot: {formatMoney(draw.jackpot, draw.jackpot_currency ?? lottery.jackpot_currency)}
+                    Jackpot <span className="font-display font-bold text-foreground">{formatMoney(draw.jackpot, draw.jackpot_currency ?? lottery.jackpot_currency)}</span>
                   </p>
                 )}
               </div>
@@ -182,56 +215,44 @@ export default async function LotteryPage({
       </section>
     ),
 
-    stats: draws.length > 0 && (
-      <section className="pt-5">
+    stats: (lottery.number_stats?.draw_count ?? 0) > 1 && (
+      <section className="pt-10">
         <SectionHeading
           kicker="Trends"
           title="Number frequency"
-          description={`How often each number has appeared across the last ${draws.length} recorded draw${draws.length === 1 ? '' : 's'}.`}
+          description={`How often each number has come up ${statsPeriod(lottery.number_stats)}.`}
         />
-        <div className="rounded-3xl bg-surface p-6">
-          <NumberFrequency draws={draws} lottery={lottery} />
+        <div className="rounded-[1.75rem] bg-surface p-6 ring-1 ring-black/5">
+          <NumberFrequency lottery={lottery} />
         </div>
       </section>
     ),
 
     explainer: (
-      <section className="pt-5">
+      <section className="pt-10">
         <SectionHeading kicker="Good to know" title={`How ${lottery.name} works`} />
-        <div className={`grid gap-4 rounded-3xl border ${accent.softBorder} ${accent.soft} p-6 sm:grid-cols-3`}>
-          <div className="flex items-center gap-3">
-            <span className={`flex h-10 w-10 items-center justify-center rounded-full ${accent.solid} text-white`}>
-              <TrendingUp size={18} />
-            </span>
-            <div>
-              <p className={`font-display text-xs font-bold uppercase tracking-wider ${accent.text}`}>Main numbers</p>
-              <p className="font-display font-bold">{lottery.main_numbers_count || mainNumbers.length || '—'}</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[
+            { label: 'Main numbers', value: lottery.main_numbers_count || mainNumbers.length || '—', color: accent.hex, icon: <TrendingUp size={18} className="relative z-10" /> },
+            { label: 'Bonus numbers', value: lottery.bonus_numbers_count || otherNumbers.length || '—', color: GOLD_HEX, icon: <Sparkles size={18} className="relative z-10" /> },
+            { label: 'Country', value: lottery.country ?? '—', color: accent.hex, icon: <MapPin size={18} className="relative z-10" /> },
+          ].map((tile) => (
+            <div key={tile.label} className="flex items-center gap-4 rounded-[1.5rem] bg-surface p-5 ring-1 ring-black/5">
+              <span className="sphere flex h-12 w-12 items-center justify-center text-white" style={{ '--ball': tile.color } as React.CSSProperties}>
+                {tile.icon}
+              </span>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">{tile.label}</p>
+                <p className="font-display text-2xl font-extrabold leading-tight">{tile.value}</p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-white">
-              <TrendingUp size={18} />
-            </span>
-            <div>
-              <p className={`font-display text-xs font-bold uppercase tracking-wider ${accent.text}`}>Bonus numbers</p>
-              <p className="font-display font-bold">{lottery.bonus_numbers_count || otherNumbers.length || '—'}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className={`flex h-10 w-10 items-center justify-center rounded-full ${accent.solid} text-white`}>
-              <MapPin size={18} />
-            </span>
-            <div>
-              <p className={`font-display text-xs font-bold uppercase tracking-wider ${accent.text}`}>Country</p>
-              <p className="font-display font-bold">{lottery.country ?? '—'}</p>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
     ),
 
     related: related.length > 0 && (
-      <section className="pt-5">
+      <section className="pt-10">
         <SectionHeading
           kicker="Keep exploring"
           title="Related lotteries"
@@ -251,7 +272,7 @@ export default async function LotteryPage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 sm:pt-8">
       {templateContent
         ? renderTemplatedContent(templateContent, sections)
         : SECTION_TOKENS.map((token) => <Fragment key={token}>{sections[token]}</Fragment>)}

@@ -7,6 +7,8 @@ import { SectionHeading } from '@/components/section-heading'
 export const metadata: Metadata = {
   title: 'All Lotteries',
   description: 'Browse every lottery we track, with live jackpots, next draw dates and recent results.',
+  // Country-filtered views (?country=...) point back to the main list.
+  alternates: { canonical: '/lotteries' },
 }
 
 export default async function LotteriesPage({
@@ -21,7 +23,7 @@ export default async function LotteriesPage({
   const countries = [...new Set(lotteries.map((l) => l.country).filter(Boolean))] as string[]
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <SectionHeading
         kicker="Full lineup"
         title={country ? `Lotteries in ${country}` : 'All lotteries'}
@@ -32,7 +34,7 @@ export default async function LotteriesPage({
         <Link
           href="/lotteries"
           className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-            !country ? 'bg-rose-500 text-white' : 'bg-surface text-muted hover:text-foreground'
+            !country ? 'bg-ink text-white' : 'bg-surface text-foreground/70 ring-1 ring-black/5 hover:bg-white hover:text-foreground'
           }`}
         >
           All countries
@@ -42,7 +44,7 @@ export default async function LotteriesPage({
             key={c}
             href={`/lotteries?country=${encodeURIComponent(c)}`}
             className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-              country === c ? 'bg-rose-500 text-white' : 'bg-surface text-muted hover:text-foreground'
+              country === c ? 'bg-ink text-white' : 'bg-surface text-foreground/70 ring-1 ring-black/5 hover:bg-white hover:text-foreground'
             }`}
           >
             {c}
@@ -51,7 +53,7 @@ export default async function LotteriesPage({
       </div>
 
       {filtered.length > 0 ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((lottery) => (
             <LotteryCard key={lottery.id} lottery={lottery} />
           ))}

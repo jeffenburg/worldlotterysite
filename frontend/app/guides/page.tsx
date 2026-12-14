@@ -9,6 +9,7 @@ import { accentFor } from '@/lib/theme'
 export const metadata: Metadata = {
   title: 'Lottery Guides',
   description: 'Straightforward guides to help you understand how lotteries work.',
+  alternates: { canonical: '/guides' },
 }
 
 export default async function GuidesIndexPage() {

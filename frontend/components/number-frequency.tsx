@@ -1,35 +1,50 @@
-import type { Lottery } from '@/lib/types'
+import type { Lottery, NumberCount } from '@/lib/types'
 import { accentFor } from '@/lib/theme'
 import { LotteryBall } from './lottery-ball'
 
-export function NumberFrequency({ draws, lottery }: { draws: { numbers?: { type: string; number: number }[] }[]; lottery: Lottery }) {
+// Most-drawn numbers across every stored draw (lottery.number_stats from the API).
+export function NumberFrequency({ lottery }: { lottery: Lottery }) {
   const accent = accentFor(lottery.slug)
-  const counts = new Map<number, number>()
+  const stats = lottery.number_stats
+  const hot = stats?.main.slice(0, 10) ?? []
+  const bonus = stats?.bonus.slice(0, 5) ?? []
 
-  draws.forEach((draw) => {
-    draw.numbers
-      ?.filter((n) => n.type === 'main')
-      .forEach((n) => counts.set(n.number, (counts.get(n.number) ?? 0) + 1))
-  })
-
-  const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
-
-  if (entries.length === 0) {
+  if (!stats || stats.draw_count < 2 || hot.length === 0) {
     return <p className="text-sm text-muted">Not enough draw history yet to show number trends.</p>
   }
 
-  const max = Math.max(...entries.map(([, count]) => count))
+  return (
+    <div>
+      <Bars rows={hot} max={hot[0].count} accent={accent} drawCount={stats.draw_count} />
 
+      {bonus.length > 0 && (
+        <div className="mt-6 border-t border-black/5 pt-5">
+          <p className="font-display text-sm font-bold">Most drawn bonus numbers</p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {bonus.map((n) => (
+              <div key={n.number} className="flex items-center gap-2 rounded-full bg-background py-1 pl-1 pr-3 ring-1 ring-black/5">
+                <LotteryBall number={n.number} accent={accent} size="sm" variant="bonus" />
+                <span className="text-sm text-muted">{n.count}×</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Bars({ rows, max, accent, drawCount }: { rows: NumberCount[]; max: number; accent: ReturnType<typeof accentFor>; drawCount: number }) {
   return (
     <div className="space-y-3">
-      {entries.map(([number, count]) => (
-        <div key={number} className="flex items-center gap-3">
-          <LotteryBall number={number} accent={accent} size="sm" />
-          <div className="h-3 flex-1 overflow-hidden rounded-full bg-surface">
-            <div className={`h-3 rounded-full ${accent.solid}`} style={{ width: `${(count / max) * 100}%` }} />
+      {rows.map((n) => (
+        <div key={n.number} className="flex items-center gap-3">
+          <LotteryBall number={n.number} accent={accent} size="sm" />
+          <div className="h-3 flex-1 overflow-hidden rounded-full bg-background ring-1 ring-black/5">
+            <div className={`h-3 rounded-full ${accent.solid}`} style={{ width: `${(n.count / max) * 100}%` }} />
           </div>
-          <span className="w-14 shrink-0 text-right text-sm text-muted">
-            {count}× drawn
+          <span className="w-24 shrink-0 text-right text-sm text-muted" title={`${Math.round((n.count / drawCount) * 100)}% of draws`}>
+            {n.count}× drawn
           </span>
         </div>
       ))}

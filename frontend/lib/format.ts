@@ -5,6 +5,15 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   AUD: 'A$',
   CAD: 'C$',
   ZAR: 'R',
+  JPY: '¥',
+  HUF: 'Ft ',
+  RON: 'lei ',
+  PLN: 'zł ',
+  PEN: 'S/',
+  NZD: 'NZ$',
+  BRL: 'R$',
+  MXN: 'MX$',
+  INR: '₹',
 }
 
 export function currencySymbol(currency: string | null | undefined): string {
@@ -90,4 +99,18 @@ export function formatRelativeDraw(value: string | null | undefined): string {
   if (diffDays <= 6) return `In ${diffDays} days`
 
   return formatDrawDate(value)
+}
+
+// Draw dates are calendar dates stored as midnight UTC, so format them in UTC or they can
+// show as the previous day in timezones behind UTC. e.g. "Sat, Dec 12, 2026"
+export function formatDrawDay(value: string | null | undefined, weekday: 'short' | 'long' | false = 'short'): string {
+  if (!value) return 'TBA'
+
+  return new Intl.DateTimeFormat('en-US', {
+    ...(weekday ? { weekday } : {}),
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(value))
 }

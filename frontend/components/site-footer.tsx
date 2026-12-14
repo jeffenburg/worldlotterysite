@@ -1,11 +1,12 @@
 import Link from 'next/link'
-import { Ticket } from 'lucide-react'
+import { LogoMark } from './site-header'
+import { resultsPath } from '@/lib/results'
 import type { Lottery, Page, Post } from '@/lib/types'
 
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-sm font-semibold uppercase tracking-wide text-muted">{title}</p>
+      <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-gold">{title}</p>
       <ul className="mt-3 space-y-2 text-sm">{children}</ul>
     </div>
   )
@@ -15,13 +16,14 @@ export function SiteFooter({ lotteries, pages, posts }: { lotteries: Lottery[]; 
   const countries = [...new Set(lotteries.map((l) => l.country).filter(Boolean))] as string[]
 
   return (
-    <footer className="mt-12 border-t border-black/5 bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+    <footer className="relative mt-16 overflow-hidden bg-ink text-white">
+      <div aria-hidden className="grain absolute inset-0" />
+      <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
           <FooterColumn title="Countries">
             {countries.slice(0, 8).map((country) => (
               <li key={country}>
-                <Link href={`/lotteries?country=${encodeURIComponent(country)}`} className="text-muted hover:text-foreground">
+                <Link href={`/lotteries?country=${encodeURIComponent(country)}`} className="text-white/65 transition hover:text-white">
                   {country}
                 </Link>
               </li>
@@ -31,14 +33,29 @@ export function SiteFooter({ lotteries, pages, posts }: { lotteries: Lottery[]; 
           <FooterColumn title="Lotteries">
             {lotteries.slice(0, 8).map((lottery) => (
               <li key={lottery.id}>
-                <Link href={`/lotteries/${lottery.slug}`} className="text-muted hover:text-foreground">
+                <Link href={`/lotteries/${lottery.slug}`} className="text-white/65 transition hover:text-white">
                   {lottery.name}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/lotteries" className="font-semibold text-rose-600 hover:text-rose-700">
+              <Link href="/lotteries" className="font-semibold text-rose-400 transition hover:text-rose-300">
                 View all lotteries
+              </Link>
+            </li>
+          </FooterColumn>
+
+          <FooterColumn title="Results">
+            {lotteries.filter((l) => l.latest_draw).slice(0, 8).map((lottery) => (
+              <li key={lottery.id}>
+                <Link href={resultsPath(lottery.slug)} className="text-white/65 transition hover:text-white">
+                  {lottery.name} results
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/results" className="font-semibold text-rose-400 transition hover:text-rose-300">
+                All results
               </Link>
             </li>
           </FooterColumn>
@@ -46,13 +63,13 @@ export function SiteFooter({ lotteries, pages, posts }: { lotteries: Lottery[]; 
           <FooterColumn title="Guides">
             {pages.slice(0, 8).map((page) => (
               <li key={page.id}>
-                <Link href={`/pages/${page.slug}`} className="text-muted hover:text-foreground">
+                <Link href={`/pages/${page.slug}`} className="text-white/65 transition hover:text-white">
                   {page.title}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/guides" className="font-semibold text-rose-600 hover:text-rose-700">
+              <Link href="/guides" className="font-semibold text-rose-400 transition hover:text-rose-300">
                 All guides
               </Link>
             </li>
@@ -61,27 +78,28 @@ export function SiteFooter({ lotteries, pages, posts }: { lotteries: Lottery[]; 
           <FooterColumn title="News">
             {posts.slice(0, 8).map((post) => (
               <li key={post.id}>
-                <Link href={`/news/${post.slug}`} className="text-muted hover:text-foreground">
+                <Link href={`/news/${post.slug}`} className="text-white/65 transition hover:text-white">
                   {post.title}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/news" className="font-semibold text-rose-600 hover:text-rose-700">
+              <Link href="/news" className="font-semibold text-rose-400 transition hover:text-rose-300">
                 All news
               </Link>
             </li>
           </FooterColumn>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-black/5 pt-6 text-sm text-muted sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/55 sm:flex-row">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-500 text-white">
-              <Ticket size={14} />
-            </span>
+            <LogoMark size={30} />
             <span>© {new Date().getFullYear()} World Lottery. Independent results & information site.</span>
           </div>
-          <p>Not affiliated with any lottery operator. Always play responsibly.</p>
+          <p className="flex items-center gap-2">
+            <span className="font-display rounded-full border border-white/25 px-2 py-0.5 text-xs font-bold text-white">18+</span>
+            Not affiliated with any lottery operator. Always play responsibly.
+          </p>
         </div>
       </div>
     </footer>

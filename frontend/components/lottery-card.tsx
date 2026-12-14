@@ -1,86 +1,100 @@
 import Link from 'next/link'
-import { Calendar, ChevronRight, Ticket } from 'lucide-react'
+import { ArrowUpRight, Clock, Ticket } from 'lucide-react'
 import type { Lottery } from '@/lib/types'
-import { accentFor } from '@/lib/theme'
-import { formatCompactMoney, formatUSD, formatRelativeDraw, formatDrawTime } from '@/lib/format'
+import { accentFor, accentPanelStyle } from '@/lib/theme'
+import { formatCompactMoney } from '@/lib/format'
 import { theLotterPlayUrl } from '@/lib/thelotter'
+import { isBonusBall } from '@/lib/results'
 import { DecorativeCircles } from './decorative-circles'
+import { DrawCountdown } from './draw-countdown'
 import { LotteryBall } from './lottery-ball'
 import { RoundFlag } from './round-flag'
 
-export function LotteryCard({ lottery, featured = false }: { lottery: Lottery; featured?: boolean }) {
+// A lottery shown as a tear-off ticket: the jackpot on a coloured top half,
+// the last draw and next draw on the stub below the perforation.
+export function LotteryCard({ lottery, rank }: { lottery: Lottery; rank?: number }) {
   const accent = accentFor(lottery.slug)
-  const showUsd = lottery.jackpot_currency !== 'USD' && lottery.jackpot_usd
   const numbers = lottery.latest_draw?.numbers ?? []
   const mainNumbers = numbers.filter((n) => n.type === 'main').sort((a, b) => a.position - b.position)
+  const bonusNumbers = numbers.filter(isBonusBall).sort((a, b) => a.position - b.position)
   const playUrl = theLotterPlayUrl(lottery.thelotter_slug)
 
   return (
-    <div
-      className={`group relative flex flex-col overflow-hidden rounded-3xl border ${accent.softBorder} ${accent.soft} p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg ${
-        featured ? 'sm:p-8' : ''
-      }`}
-    >
-      <DecorativeCircles accent={accent} />
+    <article className="group relative flex flex-col overflow-hidden rounded-[1.75rem] bg-surface shadow-[0_1px_0_rgb(0_0_0/0.04),0_12px_30px_-18px_rgb(29_21_48/0.45)] ring-1 ring-black/5 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_1px_0_rgb(0_0_0/0.04),0_24px_40px_-20px_rgb(29_21_48/0.5)]">
+      {/* Stretched link: the whole ticket opens the lottery page; the Play button keeps its own target. */}
+      <Link href={`/lotteries/${lottery.slug}`} className="absolute inset-0 z-10" aria-label={`View ${lottery.name} results and details`} />
 
-      {/* Stretched link: makes the whole card clickable while the "Play" button below stays its own target. */}
-      <Link href={`/lotteries/${lottery.slug}`} className="absolute inset-0" aria-label={`View ${lottery.name} results and details`} />
+      {/* Top half: jackpot */}
+      <div className="relative overflow-hidden px-6 pb-6 pt-5 text-white" style={accentPanelStyle(accent)}>
+        <DecorativeCircles accent={accent} />
 
-      <div className="flex flex-1 flex-col items-center">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className={`font-display flex items-center gap-2 font-bold ${featured ? 'text-2xl' : 'text-2xl'}`}>
-            <RoundFlag country={lottery.country} size={featured ? 'lg' : 'md'} />
-            {lottery.name}
+        <div className="relative flex items-center justify-between gap-3">
+          <h3 className="font-display flex min-w-0 items-center gap-2.5 text-xl font-bold leading-tight">
+            <RoundFlag country={lottery.country} size="md" />
+            <span className="truncate">{lottery.name}</span>
           </h3>
+          {rank !== undefined && (
+            <span className="font-display shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-extrabold text-ink shadow-sm">
+              No. {rank}
+            </span>
+          )}
         </div>
 
-        <div className="mt-3">
-          <p className={`font-display text-xs font-bold uppercase tracking-wider text-center ${accent.text}`}>Jackpot</p>
-          <p
-            className={`font-display font-extrabold leading-none ${accent.text} ${
-              featured ? 'text-5xl' : 'text-4xl'
-            }`}
-          >
-            {formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)}
-          </p>
-        </div>
+        <p className="relative mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-white/75">Jackpot</p>
+        <p className="font-display relative text-[3.25rem] font-extrabold leading-[0.95] tracking-tight [text-shadow:0_2px_0_rgb(0_0_0/0.15)]">
+          {formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)}
+        </p>
+      </div>
 
-        <p className={`font-display mt-1 text-xs font-bold uppercase tracking-wider ${accent.text}`}>Last Winning numbers</p>
-        {mainNumbers.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-1.5">
+      {/* Tear line */}
+      <div className="perforation" aria-hidden>
+        <i />
+        <i />
+      </div>
+
+      {/* Stub: last draw + next draw */}
+      <div className="flex flex-1 flex-col px-6 pb-6">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">Last draw</p>
+        {numbers.length > 0 ? (
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {mainNumbers.map((n) => (
               <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" />
             ))}
+            {bonusNumbers.map((n) => (
+              <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" variant="bonus" />
+            ))}
           </div>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Results coming soon</p>
         )}
 
-        <p className={`mt-3 font-display text-xs font-bold uppercase tracking-wider ${accent.text}`}>Next draw</p>
-        <div className="font-display mt-1 inline-flex w-fit items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-foreground">
-          <Calendar size={14} className={accent.text} />
-          <span>{formatRelativeDraw(lottery.next_draw_at)}</span>
-          {lottery.next_draw_at && <span className="text-muted">· {formatDrawTime(lottery.next_draw_at)}</span>}
+        <div className="mt-5 flex items-center gap-2 text-sm">
+          <Clock size={15} className={accent.text} />
+          <span className="text-muted">Next draw</span>
+          <span className="font-display ml-auto font-bold text-foreground">
+            <DrawCountdown at={lottery.next_draw_at} />
+          </span>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span
-            className={`font-display inline-flex items-center gap-1 rounded-full ${accent.solid} ${accent.solidHover} px-4 py-2 text-sm font-bold text-white transition`}
-          >
-            View details
-            <ChevronRight size={16} className="transition group-hover:translate-x-0.5" />
-          </span>
+        <div className="mt-5 flex items-center gap-2 pt-1">
           {playUrl && (
             <a
               href={playUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-display relative z-10 inline-flex items-center gap-1 rounded-full border border-foreground/15 bg-surface px-4 py-2 text-sm font-bold text-foreground transition hover:bg-white"
+              className="font-display relative z-20 inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition hover:bg-rose-600"
             >
-              <Ticket size={14} /> Play Now
+              <Ticket size={15} /> Play now
             </a>
           )}
+          <span
+            className={`font-display inline-flex items-center gap-1 rounded-full px-4 py-2.5 text-sm font-bold ${accent.text} ${playUrl ? '' : 'flex-1 justify-center bg-background'}`}
+          >
+            Results
+            <ArrowUpRight size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </span>
         </div>
       </div>
-    </div>
+    </article>
   )
 }
-
