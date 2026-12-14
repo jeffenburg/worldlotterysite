@@ -86,6 +86,13 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 - Titles: `pageTitle()` in `lib/site.ts` drops the " | World Lottery" suffix when it would push a title past ~62 characters. Descriptions: `bestDescription()` skips candidates under 70 characters (the stored lottery descriptions are only a few words).
 - Structured data (JSON-LD) comes from `lib/structured-data.ts` via `components/json-ld.tsx`: Organization + WebSite on every page, BreadcrumbList on lottery/results/news/guide pages, Article on lottery pages with written CMS content, NewsArticle on posts, and FAQPage built from a CMS page's "FAQ" `<h2>` section (`<h3>` questions, answers until the next question).
 
+## Automatic content
+
+- **Jackpot-won news posts:** `php artisan news:jackpot-wins` (scheduled hourly at :20 in `routes/console.php`) writes a news post when a jackpot of at least $20M (USD) was won in the last 7 days. "Won" means the next jackpot (the newer draw's, or the current one) dropped below 60% of it. Slug `{lottery-slug}-jackpot-won-{date}`, so it never posts twice. Wording varies per post. Settings in `backend/config/news.php` (`JACKPOT_NEWS_ENABLED`, `JACKPOT_NEWS_PUBLISH`=false saves drafts, `JACKPOT_NEWS_MIN_USD`). Figures are the scraped ones, which can differ slightly from the official final amount. `--dry-run` shows what it would post.
+- **`{hotcold}` token:** on lottery CMS pages it renders a live hot/cold numbers summary (`components/hot-cold-summary.tsx`) from `number_stats`. Reviews use it instead of hand-written stats. It's not part of the default layout.
+- **Play links for products not in `lotteries`:** `EXTRA_PLAY_PATHS` in `frontend/lib/thelotter.ts` (e.g. `/go/spanish-loteria-de-navidad/...` for the Christmas raffle, which lives under theLotter's `/online-raffle/`).
+- **Source HTML for written content** (reviews, guides, posts) lives in `content/`, with titles and descriptions in `content/publish-meta.json`. A quarterly scheduled task in the Claude app ("Quarterly fact check: lottery reviews and guides", 1 Mar/Jun/Sep/Dec) re-checks dated facts and drafts edits there; it never publishes.
+
 ## Database / tests
 
 - `thelotter_slug`, `thelotter_id` and `jackpot_usd` were added to production by hand. Migration `2026_12_14_000000_sync_thelotter_columns...` adds them only if missing, so it's a no-op on production.

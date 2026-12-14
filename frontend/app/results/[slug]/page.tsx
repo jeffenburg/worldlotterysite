@@ -3,9 +3,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, Calendar, ChevronRight, Clock, SearchCheck, Ticket } from 'lucide-react'
 import { getLotteries, getLottery } from '@/lib/api'
-import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney } from '@/lib/format'
+import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney, hasJackpot } from '@/lib/format'
 import { numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
-import { checkerPath } from '@/lib/checker'
+import { checkerPath, pickShape } from '@/lib/checker'
+import { TicketCheckerForm } from '@/components/ticket-checker-form'
 import { pageTitle } from '@/lib/site'
 import { resultsStructuredData } from '@/lib/structured-data'
 import { JsonLd } from '@/components/json-ld'
@@ -56,6 +57,7 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
   const draws = lottery.draws ?? []
   const [latest, ...previous] = draws
   const { main, bonus, multiplier } = splitNumbers(latest)
+  const checkerShape = pickShape({ ...lottery, latest_draw: latest })
   const playHref = lottery.thelotter_slug ? `/go/${lottery.thelotter_slug}/results` : null
 
   // Other results pages: same country first, then by jackpot (the API's order).
@@ -111,7 +113,7 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
                   <span className="sphere inline-block h-3 w-3" style={{ '--ball': GOLD_HEX } as React.CSSProperties} /> Gold balls are bonus numbers
                 </p>
               )}
-              {latest.jackpot && (
+              {hasJackpot(latest.jackpot) && (
                 <p className="mt-4 text-sm text-white/70">
                   Jackpot for this draw:{' '}
                   <span className="font-display font-bold text-white">{formatMoney(latest.jackpot, latest.jackpot_currency ?? lottery.jackpot_currency)}</span>
@@ -119,7 +121,7 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
               )}
               <div>
                 <Link
-              href={checkerPath(lottery.slug)}
+              href="#check"
               className="font-display mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-white hover:text-ink"
             >
               <SearchCheck size={16} /> Check my numbers <ChevronRight size={16} />
@@ -136,7 +138,7 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
           <div>
             <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white/60">
               <Calendar size={13} /> Next draw
-              {lottery.jackpot && (
+              {hasJackpot(lottery.jackpot) && (
                 <span className="font-display ml-1 normal-case tracking-normal text-gold">
                   · {formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)} jackpot
                 </span>
@@ -165,6 +167,31 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
         </div>
       </header>
 
+      {/* Did you win? The checker, already set to this lottery. */}
+      {checkerShape && (
+        <section id="check" className="scroll-mt-28 pt-12">
+          <SectionHeading
+            kicker="Did you win?"
+            title={`Check your ${lottery.name} numbers`}
+            description={`Enter your numbers to see every ${lottery.name} draw they matched, best matches first.`}
+            action={
+              <Link href={checkerPath(lottery.slug)} className={`font-display inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
+                Open the full checker <ChevronRight size={16} />
+              </Link>
+            }
+          />
+          <div className="max-w-2xl">
+            <TicketCheckerForm
+              lotteries={[{ slug: lottery.slug, name: lottery.name, country: lottery.country, shape: checkerShape }]}
+              selected={lottery.slug}
+              main={[]}
+              extra={[]}
+              locked
+            />
+          </div>
+        </section>
+      )}
+
       {/* Previous results */}
       {previous.length > 0 && (
         <section className="pt-12">
@@ -186,7 +213,7 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
                   {numbers.multiplier && (
                     <span className="font-display text-xs font-bold text-muted">Power Play {numbers.multiplier.number}×</span>
                   )}
-                  {draw.jackpot && (
+                  {hasJackpot(draw.jackpot) && (
                     <p className="text-sm text-muted sm:text-right">
                       Jackpot{' '}
                       <span className="font-display font-bold text-foreground">{formatMoney(draw.jackpot, draw.jackpot_currency ?? lottery.jackpot_currency)}</span>
@@ -226,7 +253,7 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
             {lottery.next_draw_at && (
               <p>
                 The next {lottery.name} draw is on {formatDrawDate(lottery.next_draw_at)}
-                {lottery.jackpot ? <> with an estimated jackpot of {formatMoney(lottery.jackpot, lottery.jackpot_currency)}</> : null}.
+                {hasJackpot(lottery.jackpot) ? <> with an estimated jackpot of {formatMoney(lottery.jackpot, lottery.jackpot_currency)}</> : null}.
               </p>
             )}
           </div>

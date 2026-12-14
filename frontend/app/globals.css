@@ -88,9 +88,11 @@ h3,
   font-weight: 800;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
+  /* 800 is the font's heaviest weight; a hairline outline in the same colour bolds it up a touch. */
+  -webkit-text-stroke: 0.035em currentColor;
   background:
-    radial-gradient(circle at 50% 52%, #fffdf8 0 36%, rgb(0 0 0 / 0.12) 37%, transparent 39%),
+    radial-gradient(circle at 50% 50%, #fffdf8 0 37%, rgb(0 0 0 / 0.12) 38%, transparent 40%),
     radial-gradient(
       circle at 34% 28%,
       color-mix(in oklab, var(--ball) 30%, white) 0%,
@@ -102,6 +104,10 @@ h3,
 .ball > span {
   position: relative;
   z-index: 1;
+  /* Trim the line box to the digits themselves (cap height to baseline), so flex centring puts
+     the digits, not the font's uneven ascender/descender space, in the middle of the disc. */
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
 }
 
 /* Balls drop in one after another (set --i on each ball). */

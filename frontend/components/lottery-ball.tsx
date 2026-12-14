@@ -2,11 +2,11 @@ import type { CSSProperties } from 'react'
 import { GOLD_HEX, type Accent } from '@/lib/theme'
 
 const SIZES = {
-  xs: 'h-7 w-7 text-[11px]',
-  sm: 'h-9 w-9 text-[13px]',
-  md: 'h-11 w-11 text-base',
-  lg: 'h-16 w-16 text-2xl',
-  xl: 'h-20 w-20 text-3xl',
+  xs: 'h-7 w-7 text-[12px]',
+  sm: 'h-9 w-9 text-[14px]',
+  md: 'h-11 w-11 text-[17px]',
+  lg: 'h-16 w-16 text-[26px]',
+  xl: 'h-20 w-20 text-[32px]',
 }
 
 // A glossy draw-machine ball. Main balls take the lottery's accent; bonus balls are gold.

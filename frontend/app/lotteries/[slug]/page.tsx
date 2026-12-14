@@ -5,13 +5,16 @@ import { notFound } from 'next/navigation'
 import { ArrowRight, Calendar, ChevronRight, Clock, MapPin, SearchCheck, Sparkles, Ticket, TrendingUp } from 'lucide-react'
 import { getLottery, getLotteries, getPage } from '@/lib/api'
 import { accentFor, accentPanelStyle, GOLD_HEX } from '@/lib/theme'
-import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney } from '@/lib/format'
+import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney, hasJackpot } from '@/lib/format'
 import { theLotterPlayUrl } from '@/lib/thelotter'
 import { isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
 import { bestDescription, pageTitle } from '@/lib/site'
 import { lotteryStructuredData } from '@/lib/structured-data'
 import { JsonLd } from '@/components/json-ld'
+import { StickyPlayBar } from '@/components/sticky-play-bar'
+import { HotColdSummary } from '@/components/hot-cold-summary'
+import { withHeadingIds } from '@/lib/guide'
 import { LotteryBall } from '@/components/lottery-ball'
 import { SectionHeading } from '@/components/section-heading'
 import { NumberFrequency } from '@/components/number-frequency'
@@ -21,7 +24,7 @@ import { Sphere } from '@/components/sphere'
 import { RoundFlag } from '@/components/round-flag'
 
 // CMS `pages` rows (matched by lottery slug) can template these sections into their content via {token} markers.
-const SECTION_TOKENS = ['hero', 'latest', 'results', 'stats', 'explainer', 'related'] as const
+const SECTION_TOKENS = ['hero', 'latest', 'results', 'stats', 'explainer', 'related', 'hotcold'] as const
 type SectionToken = (typeof SECTION_TOKENS)[number]
 
 function renderTemplatedContent(content: string, sections: Partial<Record<SectionToken, ReactNode>>): ReactNode {
@@ -34,7 +37,7 @@ function renderTemplatedContent(content: string, sections: Partial<Record<Sectio
     if (!part.trim()) {
       return null
     }
-    return <div key={index} className="prose prose-neutral px-3 py-3" dangerouslySetInnerHTML={{ __html: part }} />
+    return <div key={index} className="prose prose-neutral px-3 py-3 [&_h2]:scroll-mt-28" dangerouslySetInnerHTML={{ __html: part }} />
   })
 }
 
@@ -57,7 +60,7 @@ export async function generateMetadata({
   }
 
   const where = lottery.country && !lottery.name.toLowerCase().includes(lottery.country.toLowerCase()) ? ` (${lottery.country})` : ''
-  const jackpot = lottery.jackpot ? ` now ${formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)}` : ''
+  const jackpot = hasJackpot(lottery.jackpot) ? ` now ${formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)}` : ''
 
   return {
     // "Results" searches belong to /results/{slug}, so this page targets jackpot / how-to-play searches.
@@ -88,7 +91,8 @@ export default async function LotteryPage({
   const accent = accentFor(lottery.slug)
   const draws = lottery.draws ?? []
   const [latestDraw, ...previousDraws] = draws
-  const templateContent = page?.content?.trim() || null
+  // Section headings get ids so the hero's "On this page" links can jump to them.
+  const { html: templateContent, headings } = withHeadingIds(page?.content?.trim() ?? '')
   const playUrl = theLotterPlayUrl(lottery.thelotter_slug)
 
   const mainNumbers = (latestDraw?.numbers ?? [])
@@ -104,8 +108,10 @@ export default async function LotteryPage({
     .slice(0, 3)
 
   const sections: Record<SectionToken, ReactNode> = {
+    // Only shown where a CMS page places {hotcold}; the default layout below leaves it out.
+    hotcold: <HotColdSummary lottery={lottery} />,
     hero: (
-      <section className="relative overflow-hidden rounded-[2rem] text-white" style={accentPanelStyle(accent)}>
+      <section id="lottery-hero" className="relative overflow-hidden rounded-[2rem] text-white" style={accentPanelStyle(accent)}>
         <Sphere color={accent.hex} size={260} className="float -right-20 -top-24 opacity-50" />
         <Sphere color={GOLD_HEX} size={56} className="float right-[30%] bottom-6 opacity-70 hidden sm:block" style={{ animationDelay: '-2s' }} />
         <div aria-hidden className="grain absolute inset-0" />
@@ -118,10 +124,11 @@ export default async function LotteryPage({
             </h1>
             <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-white/75 sm:mt-6">Current jackpot</p>
             <p className="font-display text-[4rem] font-extrabold leading-[0.9] tracking-[-0.04em] [text-shadow:0_3px_0_rgb(0_0_0/0.15)] sm:text-[7.5rem]">
-              {formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)}
+              {hasJackpot(lottery.jackpot) ? formatCompactMoney(lottery.jackpot, lottery.jackpot_currency) : 'TBA'}
             </p>
             {playUrl && (
               <a
+                id="hero-play"
                 href={playUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -147,6 +154,25 @@ export default async function LotteryPage({
             )}
           </div>
         </div>
+
+        {headings.length > 2 && (
+          <nav aria-label="On this page" className="relative border-t border-white/15 bg-black/10 px-5 py-4 sm:px-10">
+            <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">On this page</p>
+            <ol className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+              {headings.map((h, i) => (
+                <li key={h.id} className="shrink-0">
+                  <a
+                    href={`#${h.id}`}
+                    className="group inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white hover:text-ink"
+                  >
+                    <span className="text-xs font-bold text-white/55 transition group-hover:text-ink/45">{i + 1}</span>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
       </section>
     ),
 
@@ -155,7 +181,7 @@ export default async function LotteryPage({
         <SectionHeading
           kicker={formatDrawDay(latestDraw.draw_date)}
           title="Latest winning numbers"
-          description={latestDraw.jackpot ? `Draw jackpot: ${formatMoney(latestDraw.jackpot, latestDraw.jackpot_currency ?? lottery.jackpot_currency)}` : undefined}
+          description={hasJackpot(latestDraw.jackpot) ? `Draw jackpot: ${formatMoney(latestDraw.jackpot, latestDraw.jackpot_currency ?? lottery.jackpot_currency)}` : undefined}
         />
         <div className="relative overflow-hidden rounded-[1.75rem] bg-ink px-6 py-8 sm:px-8">
           <div aria-hidden className="grain absolute inset-0" />
@@ -218,7 +244,7 @@ export default async function LotteryPage({
                     <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" variant="bonus" />
                   ))}
                 </div>
-                {draw.jackpot && (
+                {hasJackpot(draw.jackpot) && (
                   <p className="text-sm text-muted sm:text-right">
                     Jackpot <span className="font-display font-bold text-foreground">{formatMoney(draw.jackpot, draw.jackpot_currency ?? lottery.jackpot_currency)}</span>
                   </p>
@@ -291,7 +317,16 @@ export default async function LotteryPage({
       <JsonLd data={lotteryStructuredData(lottery, page, page?.meta_description ?? undefined)} />
       {templateContent
         ? renderTemplatedContent(templateContent, sections)
-        : SECTION_TOKENS.map((token) => <Fragment key={token}>{sections[token]}</Fragment>)}
+        : SECTION_TOKENS.filter((token) => token !== 'hotcold').map((token) => <Fragment key={token}>{sections[token]}</Fragment>)}
+      {lottery.thelotter_slug && (
+        <StickyPlayBar
+          watchId="hero-play"
+          href={`/go/${lottery.thelotter_slug}/sticky`}
+          name={`${lottery.name} jackpot`}
+          jackpot={hasJackpot(lottery.jackpot) ? formatCompactMoney(lottery.jackpot, lottery.jackpot_currency) : null}
+          accentHex={accent.hex}
+        />
+      )}
     </div>
   )
 }

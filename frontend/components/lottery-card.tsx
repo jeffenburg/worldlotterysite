@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowUpRight, Clock, Ticket } from 'lucide-react'
 import type { Lottery } from '@/lib/types'
 import { accentFor, accentPanelStyle } from '@/lib/theme'
-import { formatCompactMoney } from '@/lib/format'
+import { formatCompactMoney, hasJackpot } from '@/lib/format'
 import { theLotterPlayUrl } from '@/lib/thelotter'
 import { isBonusBall } from '@/lib/results'
 import { DecorativeCircles } from './decorative-circles'
@@ -42,7 +42,7 @@ export function LotteryCard({ lottery, rank }: { lottery: Lottery; rank?: number
 
         <p className="relative mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-white/75">Jackpot</p>
         <p className="font-display relative text-[3.25rem] font-extrabold leading-[0.95] tracking-tight [text-shadow:0_2px_0_rgb(0_0_0/0.15)]">
-          {formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)}
+          {hasJackpot(lottery.jackpot) ? formatCompactMoney(lottery.jackpot, lottery.jackpot_currency) : 'TBA'}
         </p>
       </div>
 

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import type { Lottery, LotteryDraw } from '@/lib/types'
 import { accentFor } from '@/lib/theme'
-import { formatDrawDay, formatMoney } from '@/lib/format'
+import { formatDrawDay, formatMoney, hasJackpot } from '@/lib/format'
 import { isBonusBall, resultsPath } from '@/lib/results'
 import { LotteryBall } from './lottery-ball'
 import { RoundFlag } from './round-flag'
@@ -40,7 +40,7 @@ export function ResultRow({ draw, lottery }: { draw: LotteryDraw; lottery: Lotte
       </div>
 
       <div className="flex items-center justify-between gap-2 sm:justify-end">
-        {draw.jackpot && (
+        {hasJackpot(draw.jackpot) && (
           <p className="text-sm text-muted">
             Jackpot <span className="font-display font-bold text-foreground">{formatMoney(draw.jackpot, draw.jackpot_currency ?? lottery.jackpot_currency)}</span>
           </p>

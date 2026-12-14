@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url('/check-my-results'), changeFrequency: 'monthly', priority: 0.7 },
     { url: url('/news'), lastModified: date(posts[0]?.published_at), changeFrequency: 'daily', priority: 0.7 },
     { url: url('/guides'), changeFrequency: 'weekly', priority: 0.5 },
+    { url: url('/about'), changeFrequency: 'yearly', priority: 0.3 },
 
     ...lotteries
       .filter((l) => l.latest_draw)

@@ -1,5 +1,5 @@
 import { NextResponse, after } from 'next/server'
-import { theLotterPlayUrl } from '@/lib/thelotter'
+import { EXTRA_PLAY_PATHS, theLotterPlayUrl } from '@/lib/thelotter'
 import { getPlayableSlugs, trackClick } from '@/lib/api'
 
 export const dynamic = 'force-dynamic'
@@ -18,7 +18,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   const [rawSlug, placement] = path
   const slug = rawSlug.toLowerCase()
 
-  const known = slug === 'home' ? null : await getPlayableSlugs()
+  const known = slug === 'home' || slug in EXTRA_PLAY_PATHS ? null : await getPlayableSlugs()
   // If the lottery list couldn't be loaded, trust the slug rather than break real links.
   const url = known && !known.has(slug) ? theLotterPlayUrl('home') : theLotterPlayUrl(slug)
 

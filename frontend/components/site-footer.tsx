@@ -101,6 +101,16 @@ export function SiteFooter({ lotteries, pages, posts }: { lotteries: Lottery[]; 
             Not affiliated with any lottery operator. Always play responsibly.
           </p>
         </div>
+
+        <div className="mt-5 flex flex-col items-center justify-between gap-3 text-xs text-white/45 sm:flex-row">
+          <nav aria-label="About this site" className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold">
+            <Link href="/about" className="transition hover:text-white">About us</Link>
+            <Link href="/about#how-we-make-money" className="transition hover:text-white">How we make money</Link>
+            <Link href="/about#privacy" className="transition hover:text-white">Privacy</Link>
+            <Link href="/about#play-responsibly" className="transition hover:text-white">Play responsibly</Link>
+          </nav>
+          <p className="text-center sm:text-right">We earn a commission when you buy tickets through our links to theLotter.</p>
+        </div>
       </div>
     </footer>
   )

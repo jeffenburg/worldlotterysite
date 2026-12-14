@@ -1,0 +1,45 @@
+{
+  "pages": {
+    "spain-la-primitiva": {
+      "file": "la-primitiva-review.html",
+      "page_type": "lottery",
+      "existing_id": 19,
+      "meta_title": "La Primitiva Review: Odds, Prizes, Records & How to Play",
+      "meta_description": "La Primitiva explained: pick 6 from 49 for €1, draws on Monday, Thursday and Saturday. Odds, prizes, the reintegro, the €126.5M record and how to play online.",
+      "excerpt": "Spain's classic 6-from-49 lottery: €1 a line, three draws a week and a record €126.5 million jackpot in 2026. How it works, the odds, the tax and how to play online."
+    },
+    "spanish-christmas-lottery": {
+      "file": "spanish-christmas-lottery.html",
+      "page_type": "guide",
+      "title": "Spanish Christmas Lottery 2026: El Gordo de Navidad Explained",
+      "meta_title": "Spanish Christmas Lottery 2026: Prizes, Odds & How to Play",
+      "meta_description": "El Gordo de Navidad on 22 December 2026: how €20 décimos work, every prize from €400,000 down, the real odds, Spanish tax and how to play from abroad.",
+      "excerpt": "Everything about Spain's Christmas Lottery on 22 December 2026: how décimos work, what you can win, the odds, the tax and how to take part from outside Spain."
+    },
+    "powerball-vs-mega-millions": {
+      "file": "powerball-vs-mega-millions.html",
+      "page_type": "guide",
+      "title": "Powerball vs Mega Millions: Which Should You Play?",
+      "meta_title": "Powerball vs Mega Millions: Which Should You Play?",
+      "meta_description": "Powerball vs Mega Millions side by side: odds, ticket prices, draw days, prizes, record jackpots and tax, with a straight answer on which to play.",
+      "excerpt": "Odds, ticket prices, draw days, prizes and record jackpots side by side, with a straight answer on which US lottery gives you more for your money."
+    },
+    "euromillions-vs-eurojackpot": {
+      "file": "euromillions-vs-eurojackpot.html",
+      "page_type": "guide",
+      "title": "EuroMillions vs EuroJackpot: What's the Difference?",
+      "meta_title": "EuroMillions vs EuroJackpot: What's the Difference?",
+      "meta_description": "EuroMillions vs EuroJackpot: same 5-from-50 format and jackpot odds, but different caps, prices, prize odds and tax. Here's which one suits you.",
+      "excerpt": "Same format, same jackpot odds, very different caps and prizes. Here's how Europe's two big lotteries compare, and which one suits you."
+    }
+  },
+  "posts": {
+    "biggest-lottery-jackpots-2026": {
+      "file": "biggest-lottery-jackpots-2026.html",
+      "title": "The Biggest Lottery Jackpots of 2026",
+      "meta_title": "The Biggest Lottery Jackpots of 2026, Ranked",
+      "meta_description": "The biggest lottery wins of 2026, ranked: a $1.04 billion Powerball in Illinois, four Mega Millions jackpots, a €223M SuperEnalotto and new records.",
+      "excerpt": "From a $1.04 billion Powerball win in Illinois to a record La Primitiva jackpot in Spain: the year's biggest lottery wins, ranked."
+    }
+  }
+}

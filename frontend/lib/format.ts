@@ -45,6 +45,12 @@ export function formatMoney(value: string | number | null | undefined, currency?
   return `${currencySymbol(currency)}${new Intl.NumberFormat('en-US').format(amount)}`
 }
 
+// A scraped jackpot of 0 (or none) means "not announced yet", so it isn't shown as an amount.
+export function hasJackpot(value: string | number | null | undefined): boolean {
+  const amount = typeof value === 'string' ? parseFloat(value) : value
+  return typeof amount === 'number' && Number.isFinite(amount) && amount > 0
+}
+
 export function formatCompactMoney(value: string | number | null | undefined, currency?: string | null): string {
   return `${currencySymbol(currency)}${formatCompactAmount(value)}`
 }

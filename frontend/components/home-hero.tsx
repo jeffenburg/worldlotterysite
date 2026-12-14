@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import type { Lottery } from '@/lib/types'
 import { accentFor, SPHERE_HEXES } from '@/lib/theme'
-import { formatCompactMoney, formatUSD } from '@/lib/format'
+import { formatCompactMoney, formatUSD, hasJackpot } from '@/lib/format'
 import { DrawCountdown } from './draw-countdown'
 import { RoundFlag } from './round-flag'
 import { Sphere } from './sphere'
@@ -18,7 +18,7 @@ const SPHERES: [number, number, string, number, string][] = [
 ]
 
 export function HomeHero({ lotteries }: { lotteries: Lottery[] }) {
-  const board = lotteries.filter((l) => l.jackpot).slice(0, 5)
+  const board = lotteries.filter((l) => hasJackpot(l.jackpot)).slice(0, 5)
   const combinedUsd = lotteries.reduce((sum, l) => sum + (l.jackpot_usd ? parseFloat(l.jackpot_usd) : 0), 0)
 
   return (

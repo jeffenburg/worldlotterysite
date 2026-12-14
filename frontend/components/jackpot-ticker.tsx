@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import type { Lottery } from '@/lib/types'
-import { formatCompactMoney } from '@/lib/format'
+import { formatCompactMoney, hasJackpot } from '@/lib/format'
 import { RoundFlag } from './round-flag'
 
 // A scrolling strip of live jackpots under the header, like a stock ticker.
 export function JackpotTicker({ lotteries }: { lotteries: Lottery[] }) {
-  const items = lotteries.filter((l) => l.jackpot)
+  const items = lotteries.filter((l) => hasJackpot(l.jackpot))
   if (items.length === 0) return null
 
   const row = (hidden: boolean) => (

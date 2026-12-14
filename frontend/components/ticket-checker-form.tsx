@@ -19,11 +19,14 @@ export function TicketCheckerForm({
   selected,
   main,
   extra,
+  locked = false,
 }: {
   lotteries: CheckerLottery[]
   selected?: string
   main: number[]
   extra: number[]
+  // One lottery only (e.g. on its results page): no lottery picker, and the steps aren't numbered.
+  locked?: boolean
 }) {
   const router = useRouter()
   const [slug, setSlug] = useState(selected ?? '')
@@ -65,6 +68,10 @@ export function TicketCheckerForm({
 
   return (
     <form action={CHECKER_PATH} method="get" onSubmit={onSubmit} className="rounded-[1.5rem] bg-white p-4 text-foreground shadow-[0_20px_40px_-24px_rgb(0_0_0/0.6)] sm:p-6">
+      {locked ? (
+        <input type="hidden" name="lottery" value={slug} />
+      ) : (
+      <>
       <label htmlFor="lottery" className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
         1. Your lottery
       </label>
@@ -89,11 +96,13 @@ export function TicketCheckerForm({
           </optgroup>
         ))}
       </select>
+      </>
+      )}
 
       {lottery && (
         <div key={lottery.slug}>
-          <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-muted">
-            2. Your {lottery.shape.main} numbers
+          <p className={`${locked ? '' : 'mt-5 '}text-xs font-bold uppercase tracking-[0.16em] text-muted`}>
+            {locked ? '' : '2. '}Your {lottery.shape.main} numbers
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {Array.from({ length: lottery.shape.main }, (_, i) => (
