@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { BookOpen } from 'lucide-react'
 import { getPage } from '@/lib/api'
+import { GuideArticle } from '@/components/guide-article'
 import { bestDescription, pageTitle, textSnippet } from '@/lib/site'
 import { guideStructuredData } from '@/lib/structured-data'
 import { JsonLd } from '@/components/json-ld'
@@ -44,17 +44,9 @@ export default async function ContentPage({
   }
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <>
       <JsonLd data={guideStructuredData(page, bestDescription(page.meta_description, page.excerpt, textSnippet(page.content)))} />
-      <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-rose-500 text-white">
-        <BookOpen size={18} />
-      </span>
-      <h1 className="font-display mt-4 text-4xl font-extrabold">{page.title}</h1>
-      {page.excerpt && <p className="mt-4 text-lg text-muted">{page.excerpt}</p>}
-      {page.content && (
-        // Admin-authored CMS content, not user-submitted — safe to render as HTML.
-        <div className="prose prose-neutral mt-8 max-w-none" dangerouslySetInnerHTML={{ __html: page.content }} />
-      )}
-    </article>
+      <GuideArticle page={page} />
+    </>
   )
 }
