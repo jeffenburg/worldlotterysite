@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AiWriterController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ClickController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -27,6 +28,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('lotteries', LotteryController::class)->except('show');
         Route::resource('pages', PageController::class)->except('show');
         Route::resource('posts', PostController::class)->except('show');
+        Route::get('write-with-ai', [AiWriterController::class, 'index'])->name('ai-writer.index');
+        // Each draft is a paid API call, so cap how many can be requested in an hour.
+        Route::post('write-with-ai', [AiWriterController::class, 'store'])->middleware('throttle:20,60')->name('ai-writer.store');
         Route::get('clicks', [ClickController::class, 'index'])->name('clicks.index');
         Route::post('editor-images', EditorImageController::class)->middleware('throttle:60,1')->name('editor-images.store');
         Route::get('editor-links', EditorLinkController::class)->name('editor-links.index');

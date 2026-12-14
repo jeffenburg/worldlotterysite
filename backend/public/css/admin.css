@@ -222,3 +222,26 @@ textarea.tall { min-height: 320px; font-family: ui-monospace, SFMono-Regular, Me
   .sidebar .sidebar-footer .user { margin: 0; }
   .content { padding: 20px 16px; }
 }
+
+/* Write with AI */
+.ai-writer h2, .ai-help h2, .ai-setup h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 17px; }
+.ai-step { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 14px; }
+.ai-ideas { display: grid; gap: 10px; margin-top: 12px; }
+.ai-idea { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; background: #fff; }
+.ai-idea:hover { border-color: var(--primary); }
+.ai-idea:has(input:checked) { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 1px var(--primary); }
+.ai-idea input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+.ai-idea strong { display: block; font-size: 15px; }
+.ai-or { display: flex; align-items: center; gap: 12px; margin: 22px 0; color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 0.08em; }
+.ai-or::before, .ai-or::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+.ai-writer textarea { width: 100%; margin-top: 10px; padding: 12px; font: inherit; font-size: 15px; border: 1px solid var(--border); border-radius: 10px; resize: vertical; }
+.ai-submit { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 18px 0 24px; }
+.ai-submit p { margin: 0; max-width: 460px; }
+.btn-lg { padding: 12px 22px; font-size: 16px; font-weight: 600; border-radius: 10px; }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.ai-help ol { margin: 8px 0; padding-left: 20px; }
+.ai-help li { margin-bottom: 4px; }
+.ai-setup { border-color: #fcd34d; background: #fffbeb; }
+.ai-checks { padding: 14px 18px; margin-bottom: 16px; border: 1px solid #fcd34d; background: #fffbeb; border-radius: var(--radius); color: #78350f; }
+.ai-checks p { margin: 6px 0; }
+.ai-checks ul { margin: 6px 0 0; padding-left: 20px; }

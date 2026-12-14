@@ -3,6 +3,7 @@
 @section('title', 'Posts')
 
 @section('actions')
+    <a href="{{ route('admin.ai-writer.index') }}" class="btn">✨ Write with AI</a>
     <a href="{{ route('admin.posts.create') }}" class="btn btn-primary">New post</a>
 @endsection
 

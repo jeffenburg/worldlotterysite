@@ -3,6 +3,10 @@ import { getLotteries, getPages, getPosts } from '@/lib/api'
 import { guidePages } from '@/lib/content'
 import { SITE_URL } from '@/lib/site'
 
+// Route handlers like this one are built once per deploy unless they say otherwise, so new
+// pages and posts would only appear after the next deploy. Rebuild it at most once an hour.
+export const revalidate = 3600
+
 const url = (path: string) => `${SITE_URL}${path}`
 const date = (value: string | null | undefined) => (value ? new Date(value) : undefined)
 

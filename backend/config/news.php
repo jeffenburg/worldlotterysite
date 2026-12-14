@@ -16,4 +16,13 @@ return [
         'max_age_days' => 7,
     ],
 
+    // "Write with AI" in the admin: drafts news articles with Claude from the site's live data.
+    // Needs an API key from the Claude Console (console.anthropic.com), set on the server as ANTHROPIC_API_KEY.
+    'ai' => [
+        'api_key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('NEWS_AI_MODEL', 'claude-opus-5-5'),
+        // low, medium, high, xhigh or max: higher thinks harder, takes longer and costs more.
+        'effort' => env('NEWS_AI_EFFORT', 'medium'),
+    ],
+
 ];

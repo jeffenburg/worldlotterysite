@@ -253,7 +253,7 @@ class JackpotWinNews
         };
     }
 
-    private function numbersText(Lottery $lottery, LotteryDraw $draw): string
+    public function numbersText(Lottery $lottery, LotteryDraw $draw): string
     {
         // getRelation: lottery_draws also has an old "numbers" JSON column, which $draw->numbers would return.
         $numbers = $draw->getRelation('numbers')->sortBy('position');
@@ -274,7 +274,7 @@ class JackpotWinNews
         return $text;
     }
 
-    private function money(float $amount, ?string $currency): string
+    public function money(float $amount, ?string $currency): string
     {
         $symbol = self::SYMBOLS[$currency] ?? (($currency ?? '').' ');
         // 157,606,502 -> "157.6 million", 2,040,000,000 -> "2.04 billion", 20,000,000 -> "20 million".
