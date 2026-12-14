@@ -1,0 +1,90 @@
+# worldlotterysite
+
+A small lottery information site with affiliate links to TheLotter. Two apps live in this repo:
+
+- `backend/`: Laravel 13 on PHP 8.4. It serves the JSON API (`/api/...`), the admin panel (`/admin`) and the scraper commands. See `backend/CLAUDE.md`.
+- `frontend/`: Next.js 16 (App Router), the public site. It reads from the backend API (`NEXT_PUBLIC_API_URL`, which defaults to `http://127.0.0.1:8000/api`). See `frontend/CLAUDE.md`.
+
+## Hosting
+
+| Piece | Where |
+|---|---|
+| Backend web app | Render, built from `backend/Dockerfile` (php:8.4-apache) |
+| Scrapes | Render Cron Job **"Lottery Scrapes"** (Docker), runs `php artisan schedule:run` every minute |
+| Database | Supabase Postgres (session pooler, us-east-1) |
+| Images | Supabase Storage, bucket `images` |
+| Frontend | Vercel (worldlotterysite.com redirects to www) |
+
+None of the Render setup is in this repo. It lives in the Render dashboard.
+
+`backend/routes/console.php` schedules `lotteries:jackpots` and `lotteries:results` every 15 minutes. The cron job's `schedule:run` is what triggers them.
+
+## Deploying
+
+- **Render deploys from the `prod` branch, not `main`.** Work on `main` (or a feature branch), then merge or fast-forward `main` into `prod` and push to go live.
+- Changes that need a migration have to run against the production DB (see below).
+
+## Running locally (Windows)
+
+PHP 8.4 and Composer come from Herd (`C:\Users\jeffe\.config\herd\bin`). They're on the PATH in PowerShell but not in Git Bash.
+
+```powershell
+# terminal 1: API + admin on http://127.0.0.1:8000 (admin at /admin)
+cd backend
+php artisan serve
+
+# terminal 2: site on http://localhost:3000
+cd frontend
+npm run dev
+```
+
+Optional commands:
+
+- `php artisan schedule:work` runs the scheduler locally, or run `php artisan lotteries:jackpots` / `php artisan lotteries:results` once.
+- `php artisan admin:create <email> [--name=Admin]` creates the admin user, or **resets the password** if it already exists.
+
+## ⚠ The local backend uses the LIVE database
+
+`backend/.env` points at the production Supabase Postgres. This is deliberate for now. While it does:
+
+- admin edits made locally change the real site
+- `php artisan migrate` changes the production schema
+- `admin:create` against an existing email resets the real admin password
+
+API requests are slow locally (4–5 s) because every query goes over the internet to Supabase.
+
+## Affiliate links (`/go/...`)
+
+- `/go/{slug}/{placement}` is a Next.js redirect (`frontend/app/go/[...path]/route.ts`) to theLotter with affiliate ID 8436. It records a row in `link_clicks`, which shows in the admin's Clicks page.
+- `{slug}` is **theLotter's** slug (`lotteries.thelotter_slug`, e.g. `usa-megamillions`), not our lottery slug (`usa-mega-millions`).
+- Unknown slugs fall back to theLotter's homepage (still with the affiliate ID). The click is logged under the slug that was used, so bad links show up in Clicks.
+- Hitting `/go/` locally writes real click rows to the live DB. Avoid it when testing.
+
+## Admin editor (TinyMCE, `backend/resources/views/admin/partials/tinymce.blade.php`)
+
+- **Image upload:** goes to `POST /admin/editor-images` and then Supabase Storage at `images/content/YYYY/MM/`.
+- **Button toggle:** sets `<p class="button">`, which the site renders as a pink pill (`.prose p.button a` in `frontend/app/globals.css`).
+- **Link list:** ready-made links (play links with placement `article`, lottery pages, guides, news), served from `GET /admin/editor-links`.
+- **Cleanup on save:** `App\Services\ContentCleaner` runs in `PageRequest`/`PostRequest`. It strips images with unusable `src` values (`blob:`, pasted embed code, empty) and empty leftovers. It returns the HTML untouched if nothing needs removing.
+- The Dockerfile raises PHP's upload limit (8M) so the 5 MB image rule actually works.
+
+## Results pages (SEO)
+
+- `/results` lists every lottery's latest result (newest first) plus an A–Z index by country. `/results/{slug}` is one lottery's results page, titled "{Name} Results – Latest Winning Numbers", with the latest numbers in the meta description.
+- Number types from the scraper: `main`, `bonus`, `additional` (e.g. Powerball, Mega Ball, Euro numbers) and `multiplier` (Powerball's Power Play). Use `splitNumbers` / `isBonusBall` from `frontend/lib/results.ts`. Multipliers aren't balls.
+- `draw_date` is a calendar date stored as midnight UTC. Format it with `formatDrawDay` (UTC) or it shows the previous day west of UTC.
+- `GET /api/lotteries/{slug}` returns the 8 latest draws plus `number_stats` (`App\Services\NumberStats`), which counts numbers across **every** stored draw. Draw history starts in late September 2026.
+- `/check-my-results` is the results checker. It's a GET form (`?lottery=…&n=…&x=…`) that loads every draw from `GET /api/lotteries/{slug}/draws` and ranks matches in `frontend/lib/checker.ts`. Pages with query strings are `noindex`.
+  - The checker's pick boxes come from the lottery's latest draw. `main` sets how many main numbers you pick. `additional` numbers (Powerball, Lucky Stars) are picked separately. `bonus` balls (Jolly, supplementaries) are matched against your main numbers.
+- The site URL is `https://www.worldlotterysite.com` (`frontend/lib/site.ts`; override with `NEXT_PUBLIC_SITE_URL`). The bare domain redirects to www on Vercel. This drives the canonical URLs, `/sitemap.xml` and `/robots.txt`, which blocks `/go/`.
+
+## Database / tests
+
+- `thelotter_slug`, `thelotter_id` and `jackpot_usd` were added to production by hand. Migration `2026_12_14_000000_sync_thelotter_columns...` adds them only if missing, so it's a no-op on production.
+- `php artisan test` uses in-memory SQLite (phpunit.xml), so it never touches the live DB.
+
+## Known loose ends
+
+- `backend/toJson())` is a stray file left by a Tinker typo. It's safe to delete.
+- Next.js warns about a stray `C:\Users\jeffe\package-lock.json` outside the repo. It's harmless; delete that file to silence the warning.
+- Branches `feat/admin` and `feat/claude-design` are both already merged into `main` and can be deleted.
