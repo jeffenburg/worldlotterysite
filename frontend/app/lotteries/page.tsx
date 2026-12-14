@@ -6,7 +6,7 @@ import { SectionHeading } from '@/components/section-heading'
 
 export const metadata: Metadata = {
   title: 'All Lotteries',
-  description: 'Browse every lottery we track, with live jackpots, next draw dates and recent results.',
+  description: 'Every lottery we track, from Powerball and EuroMillions to SuperEnalotto and El Gordo, with live jackpots, next draw dates and the latest results.',
   // Country-filtered views (?country=...) point back to the main list.
   alternates: { canonical: '/lotteries' },
 }
@@ -25,6 +25,7 @@ export default async function LotteriesPage({
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <SectionHeading
+        as="h1"
         kicker="Full lineup"
         title={country ? `Lotteries in ${country}` : 'All lotteries'}
         description="Every lottery we track, updated as jackpots and draws change."

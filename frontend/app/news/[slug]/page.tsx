@@ -6,7 +6,9 @@ import { ArrowUpRight, ChevronRight, Newspaper } from 'lucide-react'
 import { getLotteries, getPost, getPosts } from '@/lib/api'
 import { formatDrawDate } from '@/lib/format'
 import { accentFor, SPHERE_HEXES } from '@/lib/theme'
-import { SITE_NAME } from '@/lib/site'
+import { bestDescription, pageTitle, SITE_NAME, textSnippet } from '@/lib/site'
+import { postStructuredData } from '@/lib/structured-data'
+import { JsonLd } from '@/components/json-ld'
 import type { Lottery, Post } from '@/lib/types'
 import { LotteryCard } from '@/components/lottery-card'
 import { SectionHeading } from '@/components/section-heading'
@@ -18,6 +20,12 @@ function lotteriesFor(post: Post, lotteries: Lottery[], count: number): Lottery[
   const mentioned = lotteries.filter((l) => text.includes(l.name.toLowerCase()))
   const rest = lotteries.filter((l) => !mentioned.includes(l))
   return [...mentioned, ...rest].slice(0, count)
+}
+
+// No pages are built ahead of time: each one is built on its first visit, then served from the
+// cache and rebuilt in the background at most every 5 minutes (ISR; see API_REVALIDATE_SECONDS).
+export function generateStaticParams() {
+  return []
 }
 
 export async function generateMetadata({
@@ -33,8 +41,8 @@ export async function generateMetadata({
   }
 
   return {
-    title: post.meta_title || post.title,
-    description: post.meta_description || post.excerpt || undefined,
+    title: pageTitle(post.meta_title || post.title),
+    description: bestDescription(post.meta_description, post.excerpt, textSnippet(post.content)),
     alternates: { canonical: `/news/${post.slug}` },
     openGraph: {
       type: 'article',
@@ -64,6 +72,7 @@ export default async function NewsPage({
 
   return (
     <>
+    <JsonLd data={postStructuredData(post, bestDescription(post.meta_description, post.excerpt, textSnippet(post.content)))} />
     {/* Header: the featured image as a full-bleed card with the headline over it, or a dark stage without one. */}
     <header className="mx-auto max-w-6xl px-4 pt-3 sm:px-6 sm:pt-8">
       <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink text-white">

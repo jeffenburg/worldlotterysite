@@ -13,7 +13,7 @@ import { Sphere } from '@/components/sphere'
 export const metadata: Metadata = {
   title: 'Latest Lottery Results – Winning Numbers Today',
   description:
-    'The latest lottery results and winning numbers from around the world: Powerball, Mega Millions, EuroMillions, SuperEnalotto, EuroJackpot and more, updated after every draw.',
+    'Latest lottery results and winning numbers from around the world: Powerball, Mega Millions, EuroMillions, SuperEnalotto and more, updated after every draw.',
   alternates: { canonical: '/results' },
 }
 

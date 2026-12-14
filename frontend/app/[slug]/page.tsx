@@ -2,6 +2,13 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { BookOpen } from 'lucide-react'
 import { getPage } from '@/lib/api'
+import { bestDescription, textSnippet } from '@/lib/site'
+
+// No pages are built ahead of time: each one is built on its first visit, then served from the
+// cache and rebuilt in the background at most every 5 minutes (ISR; see API_REVALIDATE_SECONDS).
+export function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({
   params,
@@ -14,7 +21,7 @@ export async function generateMetadata({
 
   return {
     title: page?.meta_title || page?.title,
-    description: page?.meta_description || page?.excerpt,
+    description: bestDescription(page?.meta_description, page?.excerpt, textSnippet(page?.content)),
     // Guides also load at /{slug}; the site links to /pages/{slug}, so that's the official address.
     alternates: page ? { canonical: `/pages/${page.slug}` } : undefined,
   }

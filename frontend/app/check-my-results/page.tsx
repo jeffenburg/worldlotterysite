@@ -19,7 +19,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return {
     title: 'Check My Lottery Numbers – Free Results Checker',
     description:
-      'Check your lottery numbers against past draws for Powerball, Mega Millions, EuroMillions, SuperEnalotto and more. See every draw your numbers matched, best matches first.',
+      'Check your lottery numbers against past draws for Powerball, EuroMillions, SuperEnalotto and more. See every draw your numbers matched, best matches first.',
     alternates: { canonical: '/check-my-results' },
     // Someone's own numbers make an endless set of URLs: keep those out of search results.
     ...(Object.keys(params).length > 0 ? { robots: { index: false, follow: true } } : {}),

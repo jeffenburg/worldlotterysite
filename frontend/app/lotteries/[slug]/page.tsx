@@ -9,6 +9,9 @@ import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, form
 import { theLotterPlayUrl } from '@/lib/thelotter'
 import { isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
+import { bestDescription, pageTitle } from '@/lib/site'
+import { lotteryStructuredData } from '@/lib/structured-data'
+import { JsonLd } from '@/components/json-ld'
 import { LotteryBall } from '@/components/lottery-ball'
 import { SectionHeading } from '@/components/section-heading'
 import { NumberFrequency } from '@/components/number-frequency'
@@ -35,6 +38,12 @@ function renderTemplatedContent(content: string, sections: Partial<Record<Sectio
   })
 }
 
+// No pages are built ahead of time: each one is built on its first visit, then served from the
+// cache and rebuilt in the background at most every 5 minutes (ISR; see API_REVALIDATE_SECONDS).
+export function generateStaticParams() {
+  return []
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -47,13 +56,19 @@ export async function generateMetadata({
     return { title: 'Lottery not found' }
   }
 
+  const where = lottery.country && !lottery.name.toLowerCase().includes(lottery.country.toLowerCase()) ? ` (${lottery.country})` : ''
+  const jackpot = lottery.jackpot ? ` now ${formatCompactMoney(lottery.jackpot, lottery.jackpot_currency)}` : ''
+
   return {
     // "Results" searches belong to /results/{slug}, so this page targets jackpot / how-to-play searches.
-    title: page?.meta_title || `${lottery.name} Jackpot, Next Draw & How to Play`,
-    description:
-      page?.meta_description ||
-      lottery.description ||
-      `Current ${lottery.name} jackpot, next draw time and how the game works, plus the latest winning numbers.`,
+    title: pageTitle(page?.meta_title || `${lottery.name} Jackpot, Next Draw & How to Play`),
+    // The stored lottery descriptions are mostly a few words ("Polish Lotto"), so a full sentence
+    // is built unless the CMS page has a proper one.
+    description: bestDescription(
+      page?.meta_description,
+      lottery.description,
+      `${lottery.name}${where} jackpot${jackpot}: how to play, odds, next draw time and the latest winning numbers.${lottery.thelotter_slug ? ' Play online from anywhere.' : ''}`,
+    ),
     alternates: { canonical: `/lotteries/${lottery.slug}` },
   }
 }
@@ -273,6 +288,7 @@ export default async function LotteryPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 sm:pt-8">
+      <JsonLd data={lotteryStructuredData(lottery, page, page?.meta_description ?? undefined)} />
       {templateContent
         ? renderTemplatedContent(templateContent, sections)
         : SECTION_TOKENS.map((token) => <Fragment key={token}>{sections[token]}</Fragment>)}

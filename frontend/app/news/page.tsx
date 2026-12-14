@@ -11,7 +11,7 @@ import { Sphere } from '@/components/sphere'
 
 export const metadata: Metadata = {
   title: 'Lottery News',
-  description: 'The latest lottery news, jackpot updates and winner stories.',
+  description: 'The latest lottery news: record jackpots, big winners, rule changes and draw updates from Powerball, EuroMillions, SuperEnalotto and lotteries worldwide.',
   alternates: { canonical: '/news' },
 }
 

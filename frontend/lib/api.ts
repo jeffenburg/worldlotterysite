@@ -2,11 +2,21 @@ import type { Lottery, LotteryDraw, Page, Post } from './types'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api'
 
-async function getJson<T>(path: string): Promise<T | null> {
-  const response = await fetch(`${API_BASE}${path}`, { cache: 'no-store' })
+// How long API data (and so every page built from it) is cached, in seconds. Scrapes run every
+// 15 minutes, so 5 minutes keeps pages fresh while serving almost every visit from the cache.
+// Admin edits show up on the site within this time.
+export const API_REVALIDATE_SECONDS = 300
 
-  if (!response.ok) {
+async function getJson<T>(path: string): Promise<T | null> {
+  const response = await fetch(`${API_BASE}${path}`, { next: { revalidate: API_REVALIDATE_SECONDS } })
+
+  // Not found is a real answer (the page 404s). Server errors throw instead, so a cached page
+  // keeps being served rather than being replaced by an empty one while the API is down.
+  if (response.status === 404) {
     return null
+  }
+  if (!response.ok) {
+    throw new Error(`API ${path} returned ${response.status}`)
   }
 
   return response.json() as Promise<T>

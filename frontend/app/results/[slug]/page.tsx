@@ -6,6 +6,9 @@ import { getLotteries, getLottery } from '@/lib/api'
 import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney } from '@/lib/format'
 import { numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
+import { pageTitle } from '@/lib/site'
+import { resultsStructuredData } from '@/lib/structured-data'
+import { JsonLd } from '@/components/json-ld'
 import { accentFor, GOLD_HEX } from '@/lib/theme'
 import { DrawCountdown } from '@/components/draw-countdown'
 import { LotteryBall } from '@/components/lottery-ball'
@@ -13,6 +16,12 @@ import { NumberFrequency } from '@/components/number-frequency'
 import { RoundFlag } from '@/components/round-flag'
 import { SectionHeading } from '@/components/section-heading'
 import { Sphere } from '@/components/sphere'
+
+// No pages are built ahead of time: each one is built on its first visit, then served from the
+// cache and rebuilt in the background at most every 5 minutes (ISR; see API_REVALIDATE_SECONDS).
+export function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
@@ -27,9 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   return {
     // e.g. "Powerball Results – Latest Winning Numbers | World Lottery"
-    title: `${lottery.name} Results – Latest Winning Numbers`,
+    title: pageTitle(`${lottery.name} Results – Latest Winning Numbers`),
     description: latest
-      ? `Latest ${lottery.name} result${where}: ${numbersText(latest)}, drawn ${formatDrawDay(latest.draw_date, 'long')}. See previous ${lottery.name} winning numbers, jackpots and the next draw.`
+      ? `Latest ${lottery.name} result${where}: ${numbersText(latest)}, drawn ${formatDrawDay(latest.draw_date, 'long')}. See previous winning numbers, jackpots and the next draw.`
       : `${lottery.name} results${where}: winning numbers, jackpots and next draw times, updated after every draw.`,
     alternates: { canonical: `/results/${lottery.slug}` },
   }
@@ -57,6 +66,7 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 sm:pt-8">
+      <JsonLd data={resultsStructuredData(lottery)} />
       <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1 text-sm text-muted">
         <Link href="/results" className="transition hover:text-foreground">
           Results

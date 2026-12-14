@@ -78,6 +78,14 @@ API requests are slow locally (4–5 s) because every query goes over the intern
   - The checker's pick boxes come from the lottery's latest draw. `main` sets how many main numbers you pick. `additional` numbers (Powerball, Lucky Stars) are picked separately. `bonus` balls (Jolly, supplementaries) are matched against your main numbers.
 - The site URL is `https://www.worldlotterysite.com` (`frontend/lib/site.ts`; override with `NEXT_PUBLIC_SITE_URL`). The bare domain redirects to www on Vercel. This drives the canonical URLs, `/sitemap.xml` and `/robots.txt`, which blocks `/go/`.
 
+## Caching and SEO plumbing (frontend)
+
+- **Pages are cached for 5 minutes** (ISR). API fetches use `next: { revalidate: 300 }` (`API_REVALIDATE_SECONDS` in `lib/api.ts`), the root layout sets `revalidate = 300`, and each `[slug]` route returns `[]` from `generateStaticParams` so pages are built on first visit and then cached. **Admin edits take up to 5 minutes to appear on the site.** Only `/lotteries` (country filter) and `/check-my-results` render per request, and their API data is still cached.
+- `getJson` returns `null` only on a 404. Other API errors throw, so a cached page keeps being served while the backend is down. The Vercel build now calls the API (for `/`, `/results`, `/news`, `/guides`, the sitemap), so a deploy fails if the backend is unreachable; the previous deploy stays live.
+- Old-site URLs (`/powerball`, `/megamillions`, `/top-lottery-jackpots`, …) are 308-redirected in `frontend/next.config.ts`. Redirects win over the `/[slug]` guide route, so don't add one for a guide's slug.
+- Titles: `pageTitle()` in `lib/site.ts` drops the " | World Lottery" suffix when it would push a title past ~62 characters. Descriptions: `bestDescription()` skips candidates under 70 characters (the stored lottery descriptions are only a few words).
+- Structured data (JSON-LD) comes from `lib/structured-data.ts` via `components/json-ld.tsx`: Organization + WebSite on every page, BreadcrumbList on lottery/results/news/guide pages, Article on lottery pages with written CMS content, NewsArticle on posts, and FAQPage built from a CMS page's "FAQ" `<h2>` section (`<h3>` questions, answers until the next question).
+
 ## Database / tests
 
 - `thelotter_slug`, `thelotter_id` and `jackpot_usd` were added to production by hand. Migration `2026_12_14_000000_sync_thelotter_columns...` adds them only if missing, so it's a no-op on production.

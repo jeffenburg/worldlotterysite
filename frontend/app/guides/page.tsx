@@ -8,7 +8,7 @@ import { accentFor } from '@/lib/theme'
 
 export const metadata: Metadata = {
   title: 'Lottery Guides',
-  description: 'Straightforward guides to help you understand how lotteries work.',
+  description: 'Straightforward lottery guides: how draws work, what the odds really mean, how to play from abroad and how prizes are paid and taxed.',
   alternates: { canonical: '/guides' },
 }
 
@@ -17,7 +17,7 @@ export default async function GuidesIndexPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <SectionHeading kicker="Play smarter" title="Lottery guides" description="No-nonsense explainers to help you understand the games you play." />
+      <SectionHeading as="h1" kicker="Play smarter" title="Lottery guides" description="No-nonsense explainers to help you understand the games you play." />
 
       {pages.length > 0 ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

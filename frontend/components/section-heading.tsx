@@ -5,11 +5,14 @@ export function SectionHeading({
   title,
   description,
   action,
+  as: Heading = 'h2',
 }: {
   kicker?: string
   title: string
   description?: string
   action?: ReactNode
+  // The page's main heading when it has no other h1.
+  as?: 'h1' | 'h2'
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -20,7 +23,7 @@ export function SectionHeading({
             {kicker}
           </p>
         )}
-        <h2 className="font-display text-3xl font-extrabold leading-[1.05] sm:text-[2.75rem]">{title}</h2>
+        <Heading className="font-display text-3xl font-extrabold leading-[1.05] sm:text-[2.75rem]">{title}</Heading>
         {description && <p className="mt-2 max-w-2xl text-muted">{description}</p>}
       </div>
       {action}
