@@ -3,7 +3,7 @@ import { ArrowUpRight, Clock, Ticket } from 'lucide-react'
 import type { Lottery } from '@/lib/types'
 import { accentFor, accentPanelStyle } from '@/lib/theme'
 import { formatCompactMoney, hasJackpot } from '@/lib/format'
-import { theLotterPlayUrl } from '@/lib/thelotter'
+import { playPath } from '@/lib/thelotter'
 import { isBonusBall } from '@/lib/results'
 import { DecorativeCircles } from './decorative-circles'
 import { DrawCountdown } from './draw-countdown'
@@ -17,7 +17,7 @@ export function LotteryCard({ lottery, rank }: { lottery: Lottery; rank?: number
   const numbers = lottery.latest_draw?.numbers ?? []
   const mainNumbers = numbers.filter((n) => n.type === 'main').sort((a, b) => a.position - b.position)
   const bonusNumbers = numbers.filter(isBonusBall).sort((a, b) => a.position - b.position)
-  const playUrl = theLotterPlayUrl(lottery.thelotter_slug)
+  const playUrl = playPath(lottery.thelotter_slug, 'card')
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-[1.75rem] bg-surface shadow-[0_1px_0_rgb(0_0_0/0.04),0_12px_30px_-18px_rgb(29_21_48/0.45)] ring-1 ring-black/5 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_1px_0_rgb(0_0_0/0.04),0_24px_40px_-20px_rgb(29_21_48/0.5)]">
@@ -81,7 +81,7 @@ export function LotteryCard({ lottery, rank }: { lottery: Lottery; rank?: number
             <a
               href={playUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
               className="font-display relative z-20 inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition hover:bg-rose-600"
             >
               <Ticket size={15} /> Play now

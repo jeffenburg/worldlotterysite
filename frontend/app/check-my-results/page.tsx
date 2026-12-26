@@ -95,7 +95,7 @@ export default async function CheckMyResultsPage({ searchParams }: { searchParam
               <a
                 href={`/go/${lottery.thelotter_slug}/checker`}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="font-display group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-base font-bold text-white transition hover:bg-rose-500"
               >
                 <Ticket size={18} /> Play {lottery.name}
