@@ -196,21 +196,6 @@ class TheLotterScraper
         );
 
         /*
-         * One result is kept per lottery and day. Where there are several draws a day
-         * (Chispazo: 15:00 and 21:15), that is the last one, so the history never mixes them.
-         */
-        foreach ($viewModel['drawsInfo']['draws'] ?? [] as $otherDraw) {
-            $otherDateTime = substr($otherDraw['localDrawDate'] ?? '', 0, 19);
-
-            if (
-                str_starts_with($otherDateTime, $drawDate)
-                && $otherDateTime > substr($drawDateTime, 0, 19)
-            ) {
-                throw new RuntimeException('Not the last draw of the day, so not saved.');
-            }
-        }
-
-        /*
          * Result numbers
          */
         $game = $draw['drawGameResultsInfo'][0] ?? null;
