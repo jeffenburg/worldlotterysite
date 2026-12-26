@@ -1,7 +1,9 @@
 import type { Lottery, LotteryDraw } from './types'
 
-// Top prizes that stay the same or are set draw by draw, so "rollovers" would mean nothing.
-const FIXED_PRIZE = new Set([
+// Lotteries whose jackpot can't tell us whether it was won. Most have a top prize that stays the same or is set
+// draw by draw. France Loto's drops after special draws even when nobody won, about one drop in five.
+const NO_RUN = new Set([
+  'france-loto',
   'australia-saturday-lotto',
   'australia-weekday-windfall',
   'canada-lotto-649',
@@ -28,7 +30,7 @@ export interface JackpotRun {
 // a win makes it drop. `draws` must be newest first. Returns null when the figures can't answer the question.
 export function jackpotRun(lottery: Lottery, draws: LotteryDraw[]): JackpotRun | null {
   let next = Number(lottery.jackpot)
-  if (FIXED_PRIZE.has(lottery.slug) || !(next > 0) || draws.length === 0) return null
+  if (NO_RUN.has(lottery.slug) || !(next > 0) || draws.length === 0) return null
 
   let rollovers = 0
   for (const draw of draws) {

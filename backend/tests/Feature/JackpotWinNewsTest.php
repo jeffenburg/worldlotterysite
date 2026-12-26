@@ -64,6 +64,16 @@ class JackpotWinNewsTest extends TestCase
         $this->assertSame(1, Post::count());
     }
 
+    public function test_a_lottery_whose_jackpot_can_drop_unwon_gets_no_post(): void
+    {
+        $lottery = $this->lottery(2_000_000, 2_200_000, ['name' => 'France Loto', 'slug' => 'france-loto']);
+        $this->draw($lottery, now()->subDays(1)->toDateString(), 20_000_000 * 2);
+
+        $this->artisan('news:jackpot-wins')->assertSuccessful();
+
+        $this->assertSame(0, Post::count());
+    }
+
     public function test_a_deleted_post_is_not_written_again(): void
     {
         $lottery = $this->lottery(20_000_000, 20_000_000);

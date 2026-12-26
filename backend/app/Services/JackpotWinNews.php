@@ -81,6 +81,9 @@ class JackpotWinNews
     public function detect(Lottery $lottery): array
     {
         $config = config('news.jackpot_wins');
+        if (in_array($lottery->slug, $config['skip'], true)) {
+            return [];
+        }
         $current = (float) $lottery->jackpot;
 
         // No current jackpot (not announced, or a scrape that found nothing) isn't evidence of a win,
