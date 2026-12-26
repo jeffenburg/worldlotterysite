@@ -31,6 +31,248 @@
       "meta_title": "EuroMillions vs EuroJackpot: What's the Difference?",
       "meta_description": "EuroMillions vs EuroJackpot: same 5-from-50 format and jackpot odds, but different caps, prices, prize odds and tax. Here's which one suits you.",
       "excerpt": "Same format, same jackpot odds, very different caps and prizes. Here's how Europe's two big lotteries compare, and which one suits you."
+    },
+    "mexico-melate": {
+      "file": "lotteries/mexico-melate.html",
+      "page_type": "lottery",
+      "title": "Melate",
+      "meta_title": "Melate: Mexico's Biggest Lottery Explained",
+      "meta_description": "Melate explained: pick 6 from 56, draws on Wednesday, Friday and Sunday, a MXN 30 million starting jackpot, and how Revancha and Revanchita work.",
+      "excerpt": "Mexico's three-nights-a-week lottery: one set of numbers, three possible jackpots, and a record of MXN 639.5 million.",
+      "lottery": {
+        "name": "Melate",
+        "country": "Mexico",
+        "thelotter_slug": "mexico-melate",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Mexico's 6-from-56 lottery, drawn three nights a week"
+      }
+    },
+    "portugal-totoloto": {
+      "file": "lotteries/portugal-totoloto.html",
+      "page_type": "lottery",
+      "title": "Totoloto",
+      "meta_title": "Totoloto: Portugal's Lottery, Odds and Prizes",
+      "meta_description": "Totoloto explained: 5 numbers from 49 plus a Lucky Number from 13, €1 a line, draws on Wednesday and Saturday, and 20% tax above €5,000.",
+      "excerpt": "Portugal's €1 lottery: a jackpot from €1 million, and your stake back about once in every 14 lines.",
+      "lottery": {
+        "name": "Totoloto",
+        "country": "Portugal",
+        "thelotter_slug": "portugal-totoloto",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 1,
+        "description": "Portugal's national lottery, with a refund for matching the Lucky Number"
+      }
+    },
+    "colombia-baloto": {
+      "file": "lotteries/colombia-baloto.html",
+      "page_type": "lottery",
+      "title": "Baloto",
+      "meta_title": "Baloto: Colombia's Lottery Rules, Odds and Tax",
+      "meta_description": "Baloto explained: 5 numbers from 43 plus a Superbalota from 16, COP 6,000 a line, draws on Monday, Wednesday and Saturday, and 20% tax on prizes.",
+      "excerpt": "How Colombia's Baloto works: the Superbalota, the Revancha second draw, and what the winner of a COP 61.6 billion jackpot really keeps.",
+      "lottery": {
+        "name": "Baloto",
+        "country": "Colombia",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 1,
+        "description": "Colombia's national jackpot lottery, now drawn three nights a week"
+      }
+    },
+    "brazil-mega-sena": {
+      "file": "lotteries/brazil-mega-sena.html",
+      "page_type": "lottery",
+      "title": "Mega-Sena",
+      "meta_title": "Mega-Sena: Brazil's Lottery and Mega da Virada",
+      "meta_description": "Mega-Sena explained: 6 numbers from 60, R$6 a bet, draws on Tuesday, Thursday and Sunday, plus the R$1 billion Mega da Virada on 1 January 2027.",
+      "excerpt": "Brazil's biggest lottery, and the New Year draw that has to pay out.",
+      "lottery": {
+        "name": "Mega-Sena",
+        "country": "Brazil",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 0,
+        "description": "Brazil's biggest lottery, home of the New Year Mega da Virada draw"
+      }
+    },
+    "swiss-lotto": {
+      "file": "lotteries/swiss-lotto.html",
+      "page_type": "lottery",
+      "title": "Swiss Lotto",
+      "meta_title": "Swiss Lotto: Rules, Odds and Tax-Free Limit",
+      "meta_description": "Swiss Lotto explained: 6 numbers from 42 plus a Lucky Number from 6, CHF 2.50 a line, draws on Wednesday and Saturday, and tax above CHF 1,071,000.",
+      "excerpt": "How Swiss Lotto works, what the Replay number does, and where the taxman steps in.",
+      "lottery": {
+        "name": "Swiss Lotto",
+        "country": "Switzerland",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Switzerland's national lottery, with prizes tax-free up to about CHF 1 million"
+      }
+    },
+    "germany-lotto": {
+      "file": "lotteries/germany-lotto.html",
+      "page_type": "lottery",
+      "title": "German Lotto 6aus49",
+      "meta_title": "German Lotto 6aus49: Rules, Odds and €50M Cap",
+      "meta_description": "German Lotto 6aus49 explained: 6 numbers from 49 plus a Superzahl, €1.20 a line, draws on Wednesday and Saturday, and why the jackpot can sit at €50 million.",
+      "excerpt": "Germany's Lotto 6aus49: the Superzahl, the €50 million cap, and the record 39-draw run of 2026.",
+      "lottery": {
+        "name": "German Lotto 6aus49",
+        "country": "Germany",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Germany's Lotto 6aus49, with a jackpot capped at €50 million"
+      }
+    },
+    "ireland-lotto": {
+      "file": "lotteries/ireland-lotto.html",
+      "page_type": "lottery",
+      "title": "Irish Lotto",
+      "meta_title": "Irish Lotto: New 45-Ball Rules and Odds",
+      "meta_description": "Irish Lotto explained after the September 2026 changes: 45 balls, a new Monday draw, jackpot odds of 1 in 8.1 million, a €16 million cap and Lotto Plus.",
+      "excerpt": "Ireland changed its Lotto in September 2026. Here's what is different and whether it's a better deal.",
+      "lottery": {
+        "name": "Irish Lotto",
+        "country": "Ireland",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Ireland's national lottery, relaunched with 45 balls in September 2026"
+      }
+    },
+    "sweden-lotto": {
+      "file": "lotteries/sweden-lotto.html",
+      "page_type": "lottery",
+      "title": "Swedish Lotto",
+      "meta_title": "Swedish Lotto: Rules, Odds and Drömvinsten",
+      "meta_description": "Swedish Lotto explained: 7 numbers from 35, SEK 4 a row, two draws every Wednesday and Saturday, and how the SEK 25 million Drömvinsten is won.",
+      "excerpt": "Seven numbers, two draws a night, and a SEK 25 million prize that needs a second game to unlock.",
+      "lottery": {
+        "name": "Swedish Lotto",
+        "country": "Sweden",
+        "main_numbers_count": 7,
+        "bonus_numbers_count": 0,
+        "description": "Sweden's 7-from-35 lottery with a fixed SEK 25 million dream prize"
+      }
+    },
+    "chile-clasico-loto": {
+      "file": "lotteries/chile-clasico-loto.html",
+      "page_type": "lottery",
+      "title": "Loto Chile",
+      "meta_title": "Loto Chile: Rules, Odds, Prices and Extras",
+      "meta_description": "Loto Chile explained: 6 numbers from 41, CLP 1,000 a play, draws on Tuesday, Thursday and Sunday, and what Recargado, Revancha and Jubilazo add.",
+      "excerpt": "Chile's Loto starts at CLP 1,000 and has six optional extras. Here's what each one buys.",
+      "lottery": {
+        "name": "Loto Chile",
+        "country": "Chile",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Polla Chilena's 6-from-41 lottery with a ladder of extra draws"
+      }
+    },
+    "new-zealand-powerball": {
+      "file": "lotteries/new-zealand-powerball.html",
+      "page_type": "lottery",
+      "title": "New Zealand Powerball",
+      "meta_title": "New Zealand Powerball: New Rules, Odds, Prizes",
+      "meta_description": "New Zealand Powerball explained after the September 2026 changes: 14 Powerballs, NZ$60 million jackpots, 1 in 53.7 million odds and a new NZ$12 prize.",
+      "excerpt": "New Zealand's Powerball got bigger and harder to win in September 2026. What changed, line by line.",
+      "lottery": {
+        "name": "New Zealand Powerball",
+        "country": "New Zealand",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Lotto NZ's Powerball, with 14 Powerballs and a NZ$60 million limit since September 2026"
+      }
+    },
+    "greece-joker": {
+      "file": "lotteries/greece-joker.html",
+      "page_type": "lottery",
+      "title": "Greek Joker",
+      "meta_title": "Greek Joker (Tzoker): Rules, Odds and Record",
+      "meta_description": "Greek Joker explained: 5 numbers from 45 plus a Joker from 20, draws on Tuesday, Thursday and Sunday, 1 in 24.4 million odds, and its €25 million record.",
+      "excerpt": "Greece's Tzoker: a small pool, no jackpot limit, and the 40-rollover summer of 2025.",
+      "lottery": {
+        "name": "Greek Joker",
+        "country": "Greece",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 1,
+        "description": "Greece's Tzoker, a 5-from-45 lottery with no jackpot limit"
+      }
+    },
+    "lotto-texas": {
+      "file": "lotteries/lotto-texas.html",
+      "page_type": "lottery",
+      "title": "Lotto Texas",
+      "meta_title": "Lotto Texas: Odds, Prizes and How Extra! Works",
+      "meta_description": "Lotto Texas explained: 6 numbers from 54, $1 a play, draws on Monday, Wednesday and Saturday, 1 in 25.8 million odds, and what the $1 Extra! adds.",
+      "excerpt": "Texas's homegrown jackpot game: one dollar, six numbers, no bonus ball.",
+      "lottery": {
+        "name": "Lotto Texas",
+        "country": "United States",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 0,
+        "description": "Texas's own state jackpot game, $1 a play with no bonus ball"
+      }
+    },
+    "new-york-lotto": {
+      "file": "lotteries/new-york-lotto.html",
+      "page_type": "lottery",
+      "title": "New York Lotto",
+      "meta_title": "New York Lotto: Odds, Prizes and Draw Times",
+      "meta_description": "New York Lotto explained: 6 numbers from 59, two plays for $1, draws on Wednesday and Saturday, the $90 million record, and what replaced Cash4Life.",
+      "excerpt": "New York's 50-cent lottery, its long odds, and what happened to Cash4Life.",
+      "lottery": {
+        "name": "New York Lotto",
+        "country": "United States",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "New York's own lottery: two plays for $1 and a jackpot from $2 million"
+      }
+    },
+    "illinois-lotto": {
+      "file": "lotteries/illinois-lotto.html",
+      "page_type": "lottery",
+      "title": "Illinois Lotto",
+      "meta_title": "Illinois Lotto: Odds, Extra Shot, Million Draws",
+      "meta_description": "Illinois Lotto explained: 6 numbers from 50, draws on Monday, Thursday and Saturday, two free $1 million draws, and what the $1 Extra Shot adds.",
+      "excerpt": "One Illinois Lotto ticket goes into three draws. Here's how the numbers stack up.",
+      "lottery": {
+        "name": "Illinois Lotto",
+        "country": "United States",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 0,
+        "description": "Illinois's state lottery, with two extra $1 million draws on every ticket"
+      }
+    },
+    "uk-lotto": {
+      "file": "lotteries/uk-lotto.html",
+      "page_type": "lottery",
+      "title": "UK Lotto",
+      "meta_title": "UK Lotto: Two Rounds a Night, Odds and Prizes",
+      "meta_description": "UK Lotto explained after the June 2026 changes: 6 numbers from 59, two rounds for £2, prizes from two matches, Must Be Won draws and the new odds.",
+      "excerpt": "The UK's Lotto now draws twice a night for the same £2. How the two rounds, the shared jackpot and Must Be Won draws work.",
+      "lottery": {
+        "name": "UK Lotto",
+        "country": "United Kingdom",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "The UK National Lottery's Lotto, with two draws a night since June 2026"
+      }
+    },
+    "turkey-sayisal-loto": {
+      "file": "lotteries/turkey-sayisal-loto.html",
+      "page_type": "lottery",
+      "title": "Çılgın Sayısal Loto",
+      "meta_title": "Çılgın Sayısal Loto: Turkey's 6 From 90 Lottery",
+      "meta_description": "Çılgın Sayısal Loto explained: 6 numbers from 90, draws on Monday, Wednesday and Saturday, 1 in 622 million odds, and how it compares to SuperEnalotto.",
+      "excerpt": "Turkey's \"crazy\" lottery has some of the longest odds on Earth. What the Joker and SuperStar do, and why jackpots get so big.",
+      "lottery": {
+        "name": "Çılgın Sayısal Loto",
+        "country": "Turkey",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Turkey's 6-from-90 lottery, with the same giant odds as SuperEnalotto"
+      }
     }
   },
   "posts": {
