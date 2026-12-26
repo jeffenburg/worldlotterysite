@@ -26,12 +26,18 @@ export const en = {
     currentJackpots: 'Current jackpots',
     resultsFor: (name: string) => `${name} results`,
     play: (name: string) => `Play ${name}`,
+    playShort: 'Play',
     lotteryCount: (n: number) => `${n} ${n === 1 ? 'lottery' : 'lotteries'}`,
   },
 
   footer: {
     countries: 'Countries',
     allLotteries: 'View all lotteries',
+    tools: 'Tools',
+    hotCold: (name: string) => `${name} hot and cold numbers`,
+    jackpots: 'Biggest jackpots right now',
+    drawTimes: 'Draw times where you live',
+    tax: 'Lottery tax calculator',
     allGuides: 'All guides',
     allNews: 'All news',
     tagline: 'Independent results & information site.',
@@ -59,7 +65,7 @@ export const en = {
     upForGrabs: 'up for grabs',
     seeAll: (n: number) => `See all ${n} lotteries`,
     drawsToday: 'Drawing in the next 24 hours',
-    drawCount: (n: number) => `${n} draws`,
+    allDrawTimes: 'All draw times',
     jackpotTba: 'Jackpot TBA',
     drawsIn: 'Draws in',
     biggest: { kicker: "Don't miss out", title: 'Biggest jackpots right now', description: 'The lotteries with the most life-changing prizes on the table today.' },
@@ -229,27 +235,131 @@ export const en = {
     oneMissing: (list: string) => `Only ${list} hasn't come up at all yet.`,
     missing: (n: number, list: string, all: boolean) => `${n} main numbers haven't come up at all yet${all ? ': ' : ', including '}${list}.`,
     noneMissing: 'Every main number has now come up at least once.',
-    allPowerball: 'See every Powerball number, counted since 2015',
+    seeAll: (name: string) => `See every ${name} number, counted over several years`,
+  },
+
+  jackpots: {
+    metaTitle: 'Biggest Lottery Jackpots Right Now, Ranked',
+    metaDescription: (list: string) => `Today’s biggest lottery jackpots: ${list}. See how many draws each has rolled over, when it was last won and the odds.`,
+    crumb: 'Biggest jackpots',
+    heading: ['Biggest lottery jackpots ', 'right now'],
+    intro: 'Every jackpot we track, ranked by its value in US dollars, with how long it has been growing and how hard it is to win.',
+    top: (name: string, amount: string) => `${name} leads with ${amount}.`,
+    list: { title: 'The ranking', description: 'Amounts are the advertised jackpots. The dollar figure is approximate.' },
+    about: (usd: string) => `about ${usd}`,
+    odds: (odds: string) => `Odds 1 in ${odds}`,
+    rolled: (n: number, atLeast: boolean) => `${atLeast ? 'At least ' : ''}${n} ${n === 1 ? 'draw' : 'draws'} without a winner`,
+    lastWon: (amount: string, date: string) => `Last won: ${amount} on ${date}`,
+    fresh: { title: 'Jackpots won most recently', description: 'These have just started again, so their prizes are small for now.' },
+    value: {
+      title: 'Big jackpot or better odds?',
+      text: (big: string, bigOdds: string, small: string, smallOdds: string, times: string) =>
+        `The biggest prizes usually come with the longest odds. ${big} is 1 in ${bigOdds}, while ${small} is 1 in ${smallOdds}, which makes its jackpot ${times} times easier to win.`,
+    },
+    how: {
+      title: 'How we count rollovers',
+      text: 'When nobody wins, the next jackpot is bigger. When somebody does, it drops back. We compare the jackpot on offer at each draw to find the last drop. Our records start in September 2026, so a longer run is shown as “at least”. We leave the count out for prizes that don’t grow this way.',
+    },
+    faqTitle: 'Jackpot questions',
+    faq: {
+      biggest: { question: 'What is the biggest lottery jackpot right now?', answer: (name: string, amount: string, second: string, secondAmount: string) => `${name}, at ${amount}. ${second} is next, at ${secondAmount}.` },
+      won: {
+        question: (name: string) => `Has the ${name} jackpot been won?`,
+        yes: (amount: string, date: string, next: string) => `Yes. The latest draw, on ${date}, had a jackpot of ${amount}, and it was won. The next one is ${next}.`,
+        no: (n: number, atLeast: boolean, next: string, last: string | null) => `Not in the latest draw. It has gone ${atLeast ? 'at least ' : ''}${n} ${n === 1 ? 'draw' : 'draws'} without a winner and now stands at ${next}.${last ? ` ${last}.` : ''}`,
+      },
+    },
+    links: { times: 'When is each lottery drawn?', tax: 'How much would you keep after tax?' },
+  },
+
+  drawTimes: {
+    metaTitle: 'Lottery Draw Times in Your Time Zone',
+    metaDescription: 'What time is the lottery drawn where you live? Powerball, Mega Millions, EuroMillions and more, shown in your own time zone, with today’s draws first.',
+    crumb: 'Draw times',
+    heading: ['Lottery draw times ', 'where you live'],
+    intro: 'Every lottery we track, in the order they are drawn next. Times switch to your own clock, or pick another place.',
+    schedule: { title: 'Next draws' },
+    big: { title: 'The big draws around the world', description: 'The day can change with the time zone. A Saturday night draw in New York is on Sunday morning in London.' },
+    lottery: 'Lottery',
+    daysAt: (days: string, time: string) => `${days} at ${time}`,
+    // Columns of the table: a name and its time zone.
+    places: [
+      ['UK and Ireland', 'Europe/London'],
+      ['New York', 'America/New_York'],
+      ['South Africa', 'Africa/Johannesburg'],
+      ['Sydney', 'Australia/Sydney'],
+      ['New Zealand', 'Pacific/Auckland'],
+    ] as [string, string][],
+    note: 'Times are for the coming week and are the ones theLotter lists, so a broadcast can start a few minutes earlier or later. Ticket sales close before the draw. Holidays can move a draw to another day.',
+    faqTitle: 'Draw time questions',
+    faq: {
+      where: { question: (name: string, place: string) => `What time is the ${name} draw in ${place}?`, answer: (name: string, times: string, place: string) => `In ${place}, this week’s ${name} draws are on ${times}.` },
+      // [lottery slug, place name, time zone]
+      asked: [
+        ['usa-powerball', 'the UK', 'Europe/London'],
+        ['usa-mega-millions', 'the UK', 'Europe/London'],
+        ['euromillions', 'Ireland', 'Europe/Dublin'],
+        ['usa-powerball', 'New Zealand', 'Pacific/Auckland'],
+      ] as [string, string, string][],
+      change: {
+        question: 'Why do draw times change during the year?',
+        answer: 'Clocks don’t change on the same dates everywhere. The US moves its clocks in March and November, and Europe a few weeks apart from it, so for those weeks US draws are an hour earlier than usual in the UK. Australia and New Zealand change the other way round. This page works it out for each draw.',
+      },
+    },
+  },
+
+  tax: {
+    metaTitle: 'Lottery Tax Calculator: What Would You Keep?',
+    metaDescription: 'Work out what is left of a lottery win after tax. Powerball, EuroMillions, SuperEnalotto and more, for winners in the UK, Ireland, Australia, Canada and New Zealand.',
+    crumb: 'Tax calculator',
+    heading: ['Lottery tax calculator: ', 'what would you keep?'],
+    intro: 'Two countries can matter: the one where the ticket is sold, and the one where you live. Pick both to see what reaches you.',
+    table: {
+      title: 'What is left of a 1 million prize',
+      description: 'By where the ticket is sold, before any tax in your own country. For US tickets this is a cash prize won by someone living abroad, before state tax.',
+      soldIn: 'Ticket sold in',
+      rule: 'Rule',
+      left: 'You are paid',
+      none: 'No tax on the prize',
+      above: (rate: string, amount: string) => `${rate} of the part above ${amount}`,
+      all: (rate: string) => `${rate} of the prize`,
+    },
+    home: {
+      title: 'Tax where you live',
+      items: [
+        ['UK', 'Lottery prizes aren’t taxed, including foreign ones. Interest you earn on the money later is.'],
+        ['Ireland', 'Lottery prizes are outside capital gains tax, and there is no tax on EuroMillions prizes.'],
+        ['Australia', 'You don’t need to declare a prize from an ordinary lottery.'],
+        ['Canada', 'Prizes aren’t taxed, but that also means you can’t use Canadian tax to offset what the US takes.'],
+        ['New Zealand', 'A lottery win isn’t normally income. For a large prize from abroad, speak to an accountant first.'],
+        ['Anywhere else', 'We haven’t confirmed the rules, so the calculator stops at what the lottery pays you.'],
+      ] as [string, string][],
+    },
+    faqTitle: 'Lottery tax questions',
+    faqs: [
+      { question: 'Do UK residents pay tax on a Powerball win?', answer: 'Not in the UK. The US normally holds back 30% before paying you. Its tax treaty with the UK generally exempts gambling winnings, so you can usually claim that back by filing a US tax return (form 1040-NR), and you need a US taxpayer number (ITIN) to do it. State tax, if there is any, is separate.' },
+      { question: 'Are EuroMillions winnings taxed?', answer: 'It depends on where the ticket was bought. The UK, Ireland, France, Austria, Belgium and Luxembourg take nothing. Spain takes 20% of the part above €40,000, and Portugal 20% of the part above €5,000. Switzerland taxes very large prizes.' },
+      { question: 'Why is a US jackpot worth less than advertised?', answer: 'The advertised figure is the total of 30 yearly payments. Most winners take the cash value at once instead. For the $113 million Powerball jackpot of 26 December 2026, that was $47.5 million.' },
+      { question: 'How much tax is there on a SuperEnalotto win?', answer: 'Italy takes 20% of the part above €500 before you are paid. The jackpot is the real cash amount, not a series of payments.' },
+    ],
+    sources: 'Sources:',
+    disclaimer: 'Last checked 26 December 2026. This is general information, not tax advice. Rules change and depend on your situation, so check with a tax adviser before you act on a real win.',
   },
 
   hotCold: {
-    metaTitle: 'Powerball Hot and Cold Numbers',
-    metaDescription: (hot: string, hotRed: number, cold: string, total: string, date: string) =>
-      `Hottest Powerball numbers: ${hot} and Powerball ${hotRed}. Coldest: ${cold}. Counted from ${total} draws up to ${date}.`,
+    metaTitle: (name: string) => `${name} Hot and Cold Numbers`,
+    metaDescription: (name: string, extra: string, hot: string, hotExtra: number, cold: string, total: string, date: string) =>
+      `Hottest ${name} numbers: ${hot} and ${extra} ${hotExtra}. Coldest: ${cold}. Counted from ${total} draws up to ${date}.`,
     crumb: 'Hot and cold numbers',
-    heading: 'Powerball hot and cold numbers',
-    intro: (total: string, from: string, to: string) =>
-      `How often every US Powerball number has come up in ${total} draws, from ${from} to ${to}. Updated after every draw.`,
+    heading: (name: string) => `${name} hot and cold numbers`,
     hottest: 'Hottest',
     coldest: 'Coldest',
-    key: 'Red is hot and blue is cold. The gold ball is the Powerball, which is drawn from its own set of 26.',
     lastCounted: 'Last draw counted:',
     onDate: (date: string) => `on ${date}`,
     main: {
       title: 'Hottest and coldest main numbers',
       description: (n: number) => `If every number came up equally often, each would have been drawn about ${n} times by now.`,
     },
-    red: { title: 'Hottest and coldest Powerballs', description: (n: number) => `Each of the 26 Powerballs would be expected about ${n} times.` },
     mostDrawn: 'Most drawn',
     leastDrawn: 'Least drawn',
     recent: { title: 'Recent form', description: 'What has been coming up lately, and what has gone missing.' },
@@ -257,41 +367,79 @@ export const en = {
     longest: 'Longest since last drawn',
     times: (n: number) => `${n} times`,
     missed: (n: number) => `${n} draws missed`,
-    every: { title: 'Every Powerball number', description: 'How many times each ball has been drawn, and when it last came up.' },
-    mainTable: 'Main numbers, 1 to 69',
-    redTable: 'Powerball, 1 to 26',
+    luck: {
+      title: 'Is the hottest number special?',
+      text: (n: number, count: number, expected: number, low: number, high: number, inRange: number, pool: number) =>
+        `Number ${n} has come up ${count} times, against about ${expected} expected. That gap looks big, but some spread is normal. Chance alone should put roughly two thirds of the numbers between ${low} and ${high} appearances, and ${inRange} of the ${pool} are in that range.`,
+    },
+    every: { title: (name: string) => `Every ${name} number`, description: 'How many times each ball has been drawn, and when it last came up.' },
+    mainTable: (pool: number) => `Main numbers, 1 to ${pool}`,
+    extraTable: (extra: string, pool: number) => `${extra}, 1 to ${pool}`,
     never: 'Not drawn yet',
     source: 'Source:',
-    sourceLink: 'New York Lottery winning numbers on data.ny.gov',
-    sourceAfter: ', plus our own results for the newest draws. Double Play draws are not counted.',
-    faqTitle: 'Powerball hot and cold numbers FAQ',
-    latestResults: 'Latest Powerball results',
-    howItWorks: 'How Powerball works',
+    faqTitle: (name: string) => `${name} hot and cold numbers FAQ`,
+    latestResults: (name: string) => `Latest ${name} results`,
+    howItWorks: (name: string) => `How ${name} works`,
+    others: 'More hot and cold numbers:',
     faq: {
       common: {
-        question: 'What are the most common Powerball numbers?',
-        answer: (since: string, list: string, red: number, count: number) =>
-          `Since ${since}, the most drawn main numbers are ${list}. The most drawn Powerball is ${red}, which has come up ${count} times.`,
+        question: (name: string) => `What are the most common ${name} numbers?`,
+        answer: (since: string, list: string) => `Since ${since}, the most drawn main numbers are ${list}.`,
       },
       rare: {
-        question: 'What are the least common Powerball numbers?',
-        answer: (list: string, red: number, count: number) =>
-          `The least drawn main numbers are ${list}. The least drawn Powerball is ${red}, with ${count} appearances.`,
+        question: (name: string) => `What are the least common ${name} numbers?`,
+        answer: (list: string) => `The least drawn main numbers are ${list}.`,
       },
       overdue: {
-        question: 'Which Powerball number is most overdue?',
-        answer: (main: number, mainDraws: number, red: number, redDraws: number) =>
-          `Main number ${main} has waited longest: ${mainDraws} draws without coming up. Among the Powerballs it is ${red}, at ${redDraws} draws.`,
+        question: (name: string) => `Which ${name} number is most overdue?`,
+        answer: (main: number, draws: number) => `Main number ${main} has waited longest: ${draws} draws without coming up.`,
       },
       chances: {
         question: 'Do hot or cold numbers improve your chances?',
-        answer:
-          'No. Every draw is random and the balls have no memory, so every number has the same chance each time. The jackpot odds are 1 in 292,201,338 whichever numbers you choose.',
+        answer: (odds: string) =>
+          `No. Every draw is random and the balls have no memory, so every number has the same chance each time. The jackpot odds are 1 in ${odds} whichever numbers you choose.`,
       },
-      start: {
-        question: 'Why do the counts start in October 2015?',
-        answer:
-          'That is when Powerball moved to its current format: five main numbers from 1 to 69 and one Powerball from 1 to 26. Older draws used different ranges, so mixing them in would make some numbers look hot or cold when they are not.',
+    },
+    // What differs from one lottery to the next.
+    games: {
+      powerball: {
+        name: 'Powerball',
+        extra: 'Powerball',
+        intro: (total: string, from: string, to: string) =>
+          `How often every US Powerball number has come up in ${total} draws, from ${from} to ${to}. Updated after every draw.`,
+        key: 'Red is hot and blue is cold. The gold ball is the Powerball, which is drawn from its own set of 26.',
+        extraTitle: 'Hottest and coldest Powerballs',
+        extraDescription: (expected: number) => `Each of the 26 Powerballs would be expected about ${expected} times.`,
+        extraMost: (n: number, count: number) => `The most drawn Powerball is ${n}, which has come up ${count} times.`,
+        extraLeast: (n: number, count: number) => `The least drawn Powerball is ${n}, with ${count} appearances.`,
+        extraOverdue: (n: number, draws: number) => `Among the Powerballs it is ${n}, at ${draws} draws.`,
+        sourceLink: 'New York Lottery winning numbers on data.ny.gov',
+        sourceAfter: ', plus our own results for the newest draws. Double Play draws are not counted.',
+        start: {
+          question: 'Why do the counts start in October 2015?',
+          answer:
+            'That is when Powerball moved to its current format: five main numbers from 1 to 69 and one Powerball from 1 to 26. Older draws used different ranges, so mixing them in would make some numbers look hot or cold when they are not.',
+        },
+      },
+      megaMillions: {
+        name: 'Mega Millions',
+        extra: 'Mega Ball',
+        intro: (total: string, from: string, to: string) =>
+          `How often each main number has come up in ${total} Mega Millions draws, from ${from} to ${to}. Mega Balls are counted from April 2025, when their range changed.`,
+        key: 'Red is hot and blue is cold. The gold ball is the Mega Ball, which is drawn from its own set of 24.',
+        extraTitle: 'Hottest and coldest Mega Balls',
+        extraDescription: (expected: number, draws: number) =>
+          `Counted from the ${draws} draws since 8 April 2025, when ball 25 was removed. Each of the 24 left would be expected about ${expected} times, so a gap of a few draws means little.`,
+        extraMost: (n: number, count: number) => `The most drawn Mega Ball since April 2025 is ${n}, which has come up ${count} times.`,
+        extraLeast: (n: number, count: number) => `The least drawn Mega Ball since April 2025 is ${n}, with ${count} appearances.`,
+        extraOverdue: (n: number, draws: number) => `Among the Mega Balls it is ${n}, at ${draws} draws.`,
+        sourceLink: 'New York Lottery winning numbers on data.ny.gov',
+        sourceAfter: ', plus our own results for the newest draws.',
+        start: {
+          question: 'Why are main numbers and Mega Balls counted from different dates?',
+          answer:
+            'The main numbers have run from 1 to 70 since 31 October 2017, so every draw since then is comparable. The Mega Ball ran from 1 to 25 until April 2025, when ticket prices rose to $5 and the range was cut to 24. Each remaining Mega Ball now comes up slightly more often, so older counts would not be a fair comparison.',
+        },
       },
     },
   },

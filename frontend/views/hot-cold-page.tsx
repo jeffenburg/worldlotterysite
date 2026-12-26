@@ -8,17 +8,19 @@ import { messages } from '@/lib/messages'
 import { playPath } from '@/lib/thelotter'
 import { formatDrawDay } from '@/lib/format'
 import {
+  allDraws,
   coldest,
+  extraDraws,
+  extraStats,
+  HOT_COLD_GAMES,
   hottest,
-  MAIN_POOL,
   mainStats,
   mostOverdue,
-  POWERBALL_POOL,
-  POWERBALL_SOURCE_URL,
-  powerballDraws,
-  powerballStats,
   type BallStat,
-} from '@/lib/powerball-history'
+  type HotColdGame,
+  type HotColdKey,
+} from '@/lib/draw-history'
+import { jackpotOdds } from '@/lib/odds'
 import { pageTitle } from '@/lib/site'
 import { hotColdStructuredData } from '@/lib/structured-data'
 import { accentFor, COLD_ACCENT, HOT_ACCENT, type Accent } from '@/lib/theme'
@@ -28,72 +30,86 @@ import { RoundFlag } from '@/components/round-flag'
 import { SectionHeading } from '@/components/section-heading'
 import { Sphere } from '@/components/sphere'
 
-const SLUG = 'usa-powerball'
-const PATH = '/powerball-hot-cold-numbers'
 const RECENT_DRAWS = 100
-const accent = accentFor(SLUG)
 
 const list = (stats: BallStat[]) => stats.map((s) => s.number).join(', ')
 
-async function loadStats() {
-  const draws = powerballDraws(await getLotteryDraws(SLUG))
-  return { draws, main: mainStats(draws), red: powerballStats(draws) }
+async function loadStats(game: HotColdGame) {
+  const draws = allDraws(game, await getLotteryDraws(game.slug))
+  return { draws, main: mainStats(game, draws), extra: extraStats(game, draws) }
 }
 
-export async function hotColdMetadata(locale: Locale): Promise<Metadata> {
-  const { draws, main, red } = await loadStats()
+export async function hotColdMetadata(locale: Locale, gameKey: HotColdKey): Promise<Metadata> {
+  const game = HOT_COLD_GAMES[gameKey]
+  const { draws, main, extra } = await loadStats(game)
   const t = messages(locale).hotCold
+  const words = t.games[gameKey]
 
   return {
-    title: pageTitle(t.metaTitle),
+    title: pageTitle(t.metaTitle(words.name)),
     description: t.metaDescription(
+      words.name,
+      words.extra,
       list(hottest(main, 5)),
-      hottest(red, 1)[0].number,
+      hottest(extra, 1)[0].number,
       list(coldest(main, 5)),
       draws.length.toLocaleString(INTL_LOCALE[locale]),
       formatDrawDay(draws[0].date, false, locale),
     ),
-    alternates: alternates(locale, PATH),
+    alternates: alternates(locale, game.path),
   }
 }
 
-export async function PowerballHotColdPage({ locale }: { locale: Locale }) {
+export async function HotColdPage({ locale, gameKey }: { locale: Locale; gameKey: HotColdKey }) {
+  const game: HotColdGame = HOT_COLD_GAMES[gameKey]
+  const accent = accentFor(game.slug)
   const { hotCold: t, common } = messages(locale)
+  const words = t.games[gameKey]
   const day = (date: string) => formatDrawDay(date, false, locale)
-  const [{ draws, main, red }, lottery] = await Promise.all([loadStats(), getLottery(SLUG)])
+  const [{ draws, main, extra }, lottery] = await Promise.all([loadStats(game), getLottery(game.slug)])
   const recent = draws.slice(0, RECENT_DRAWS)
-  const recentMain = mainStats(recent)
+  const recentMain = mainStats(game, recent)
   const latest = draws[0]
   const first = draws[draws.length - 1]
   const total = draws.length.toLocaleString(INTL_LOCALE[locale])
-  const expectedMain = Math.round((draws.length * 5) / MAIN_POOL)
-  const expectedRed = Math.round(draws.length / POWERBALL_POOL)
+  const extraCounted = extraDraws(game, draws).length
+  const expectedExtra = Math.round(extraCounted / game.extraPool)
+
+  // How far counts stray from the average by chance alone: about two thirds fall within one standard deviation.
+  const chance = 5 / game.mainPool
+  const average = draws.length * chance
+  const spread = Math.sqrt(draws.length * chance * (1 - chance))
+  const [low, high] = [Math.ceil(average - spread), Math.floor(average + spread)]
+  const inRange = main.filter((s) => s.count >= low && s.count <= high).length
+
   const hot = hottest(main, 10)
   const cold = coldest(main, 10)
-  const hotRed = hottest(red, 5)
-  const coldRed = coldest(red, 5)
+  const hotExtra = hottest(extra, 5)
+  const coldExtra = coldest(extra, 5)
   const overdue = mostOverdue(main, 5)
-  const overdueRed = mostOverdue(red, 1)[0]
+  const overdueExtra = mostOverdue(extra, 1)[0]
   const playHref = playPath(lottery?.thelotter_slug, 'hot-cold', locale)
+  const others = Object.entries(HOT_COLD_GAMES).filter(([k]) => k !== gameKey) as [HotColdKey, HotColdGame][]
 
+  const odds = jackpotOdds(game.slug)
   const faqs = [
-    { question: t.faq.common.question, answer: t.faq.common.answer(day(first.date), list(hot.slice(0, 5)), hotRed[0].number, hotRed[0].count) },
-    { question: t.faq.rare.question, answer: t.faq.rare.answer(list(cold.slice(0, 5)), coldRed[0].number, coldRed[0].count) },
-    { question: t.faq.overdue.question, answer: t.faq.overdue.answer(overdue[0].number, overdue[0].drawsSince, overdueRed.number, overdueRed.drawsSince) },
-    t.faq.chances,
-    t.faq.start,
+    { question: t.faq.common.question(words.name), answer: `${t.faq.common.answer(day(first.date), list(hot.slice(0, 5)))} ${words.extraMost(hotExtra[0].number, hotExtra[0].count)}` },
+    { question: t.faq.rare.question(words.name), answer: `${t.faq.rare.answer(list(cold.slice(0, 5)))} ${words.extraLeast(coldExtra[0].number, coldExtra[0].count)}` },
+    { question: t.faq.overdue.question(words.name), answer: `${t.faq.overdue.answer(overdue[0].number, overdue[0].drawsSince)} ${words.extraOverdue(overdueExtra.number, overdueExtra.drawsSince)}` },
+    ...(odds ? [{ question: t.faq.chances.question, answer: t.faq.chances.answer(odds.toLocaleString(INTL_LOCALE[locale])) }] : []),
+    words.start,
   ]
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 sm:pt-8">
-      <JsonLd data={hotColdStructuredData(PATH, faqs, locale)} />
+      <JsonLd data={hotColdStructuredData(game.slug, words.name, game.path, faqs, locale)} />
       <nav aria-label={common.breadcrumb} className="mb-3 flex items-center gap-1 text-sm text-muted">
         <Link href={localePath(locale, '/results')} className="transition hover:text-foreground">
           {common.results}
         </Link>
         <ChevronRight size={14} />
-        <Link href={localePath(locale, `/results/${SLUG}`)} className="transition hover:text-foreground">
-          Powerball
+        <Link href={localePath(locale, `/results/${game.slug}`)} className="transition hover:text-foreground">
+          {words.name}
         </Link>
         <ChevronRight size={14} />
         <span className="truncate text-foreground">{t.crumb}</span>
@@ -106,23 +122,23 @@ export async function PowerballHotColdPage({ locale }: { locale: Locale }) {
 
         <div className="px-5 pb-6 pt-6 sm:px-10 sm:py-10">
           <h1 className="font-display flex items-center gap-2.5 text-[2rem] font-extrabold leading-[1] tracking-[-0.03em] sm:gap-3 sm:text-5xl">
-            <RoundFlag locale={locale} country="United States" size="lg" />
-            {t.heading}
+            <RoundFlag locale={locale} country={game.country} size="lg" />
+            {t.heading(words.name)}
           </h1>
           <p className="mt-4 max-w-2xl text-white/75 sm:text-lg">
-            {t.intro(total, day(first.date), day(latest.date))}
+            {words.intro(total, day(first.date), day(latest.date))}
           </p>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <HeroRow icon={<Flame size={14} />} label={t.hottest} tone={HOT_ACCENT} main={hot.slice(0, 5)} red={hotRed[0]} bonusLabel={common.bonusNumber} />
-            <HeroRow icon={<Snowflake size={14} />} label={t.coldest} tone={COLD_ACCENT} main={cold.slice(0, 5)} red={coldRed[0]} bonusLabel={common.bonusNumber} />
+            <HeroRow icon={<Flame size={14} />} label={t.hottest} tone={HOT_ACCENT} main={hot.slice(0, 5)} extra={hotExtra[0]} bonusLabel={common.bonusNumber} />
+            <HeroRow icon={<Snowflake size={14} />} label={t.coldest} tone={COLD_ACCENT} main={cold.slice(0, 5)} extra={coldExtra[0]} bonusLabel={common.bonusNumber} />
           </div>
-          <p className="mt-4 text-xs text-white/55">{t.key}</p>
+          <p className="mt-4 text-xs text-white/55">{words.key}</p>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 bg-white/[0.04] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <p className="text-sm text-white/70">
-            {t.lastCounted} <strong className="text-white">{latest.main.join(', ')} + {latest.powerball}</strong> {t.onDate(day(latest.date))}
+            {t.lastCounted} <strong className="text-white">{latest.main.join(', ')} + {latest.extra}</strong> {t.onDate(day(latest.date))}
           </p>
           {playHref && (
             <a
@@ -131,7 +147,7 @@ export async function PowerballHotColdPage({ locale }: { locale: Locale }) {
               rel="noopener noreferrer"
               className="font-display group inline-flex items-center justify-center gap-2 rounded-full bg-rose-500 px-6 py-3.5 text-base font-bold text-white transition hover:bg-rose-400"
             >
-              <Ticket size={18} /> {common.play('Powerball')}
+              <Ticket size={18} /> {common.play(words.name)}
               <ArrowRight size={16} className="transition group-hover:translate-x-1" />
             </a>
           )}
@@ -141,7 +157,7 @@ export async function PowerballHotColdPage({ locale }: { locale: Locale }) {
       <section className="pt-12">
         <SectionHeading
           title={t.main.title}
-          description={t.main.description(expectedMain)}
+          description={t.main.description(Math.round(average))}
         />
         <div className="grid gap-5 lg:grid-cols-2">
           <BarCard locale={locale} title={t.mostDrawn} tone={HOT_ACCENT} rows={hot} max={hot[0].count} />
@@ -151,12 +167,12 @@ export async function PowerballHotColdPage({ locale }: { locale: Locale }) {
 
       <section className="pt-12">
         <SectionHeading
-          title={t.red.title}
-          description={t.red.description(expectedRed)}
+          title={words.extraTitle}
+          description={words.extraDescription(expectedExtra, extraCounted)}
         />
         <div className="grid gap-5 lg:grid-cols-2">
-          <BarCard locale={locale} title={t.mostDrawn} tone={HOT_ACCENT} rows={hotRed} max={hotRed[0].count} variant="bonus" />
-          <BarCard locale={locale} title={t.leastDrawn} tone={COLD_ACCENT} rows={coldRed} max={hotRed[0].count} variant="bonus" />
+          <BarCard locale={locale} title={t.mostDrawn} tone={HOT_ACCENT} rows={hotExtra} max={hotExtra[0].count} variant="bonus" />
+          <BarCard locale={locale} title={t.leastDrawn} tone={COLD_ACCENT} rows={coldExtra} max={hotExtra[0].count} variant="bonus" />
         </div>
       </section>
 
@@ -187,23 +203,32 @@ export async function PowerballHotColdPage({ locale }: { locale: Locale }) {
       </section>
 
       <section className="pt-12">
-        <SectionHeading {...t.every} />
+        <div className="rounded-[1.75rem] bg-surface p-6 ring-1 ring-black/5 sm:p-8">
+          <h2 className="font-display text-2xl font-extrabold">{t.luck.title}</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed text-muted">
+            {t.luck.text(hot[0].number, hot[0].count, Math.round(average), low, high, inRange, game.mainPool)}
+          </p>
+        </div>
+      </section>
+
+      <section className="pt-12">
+        <SectionHeading title={t.every.title(words.name)} description={t.every.description} />
         <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
-          <StatTable locale={locale} caption={t.mainTable} stats={main} columns="sm:columns-2" />
-          <StatTable locale={locale} caption={t.redTable} stats={red} />
+          <StatTable locale={locale} caption={t.mainTable(game.mainPool)} stats={main} columns="sm:columns-2" />
+          <StatTable locale={locale} caption={t.extraTable(words.extra, game.extraPool)} stats={extra} />
         </div>
         <p className="mt-4 text-sm text-muted">
           {t.source}{' '}
-          <a href={POWERBALL_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
-            {t.sourceLink}
+          <a href={game.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
+            {words.sourceLink}
           </a>
-          {t.sourceAfter}
+          {words.sourceAfter}
         </p>
       </section>
 
       <section className="pt-12">
         <div className="rounded-[1.75rem] bg-surface p-6 ring-1 ring-black/5 sm:p-8">
-          <h2 className="font-display text-2xl font-extrabold">{t.faqTitle}</h2>
+          <h2 className="font-display text-2xl font-extrabold">{t.faqTitle(words.name)}</h2>
           <div className="mt-5 space-y-5">
             {faqs.map((f) => (
               <div key={f.question}>
@@ -213,20 +238,33 @@ export async function PowerballHotColdPage({ locale }: { locale: Locale }) {
             ))}
           </div>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-            <Link href={localePath(locale, `/results/${SLUG}`)} className={`font-display inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
-              {t.latestResults} <ChevronRight size={16} />
+            <Link href={localePath(locale, `/results/${game.slug}`)} className={`font-display inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
+              {t.latestResults(words.name)} <ChevronRight size={16} />
             </Link>
-            <Link href={localePath(locale, `/lotteries/${SLUG}`)} className={`font-display inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
-              {t.howItWorks} <ChevronRight size={16} />
+            <Link href={localePath(locale, `/lotteries/${game.slug}`)} className={`font-display inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
+              {t.howItWorks(words.name)} <ChevronRight size={16} />
             </Link>
           </div>
+          {others.length > 0 && (
+            <p className="mt-4 text-sm text-muted">
+              {t.others}{' '}
+              {others.map(([k, g], i) => (
+                <span key={k}>
+                  {i > 0 && ', '}
+                  <Link href={localePath(locale, g.path)} className="font-semibold underline underline-offset-2">
+                    {t.games[k].name}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       </section>
     </div>
   )
 }
 
-function HeroRow({ icon, label, tone, main, red, bonusLabel }: { icon: ReactNode; label: string; tone: Accent; main: BallStat[]; red: BallStat; bonusLabel: string }) {
+function HeroRow({ icon, label, tone, main, extra, bonusLabel }: { icon: ReactNode; label: string; tone: Accent; main: BallStat[]; extra: BallStat; bonusLabel: string }) {
   return (
     <div>
       <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white/60">
@@ -237,7 +275,7 @@ function HeroRow({ icon, label, tone, main, red, bonusLabel }: { icon: ReactNode
           <LotteryBall key={s.number} number={s.number} accent={tone} index={i} />
         ))}
         <span aria-hidden className="mx-0.5 h-8 w-px bg-white/20" />
-        <LotteryBall number={red.number} accent={tone} variant="bonus" bonusLabel={bonusLabel} index={main.length} />
+        <LotteryBall number={extra.number} accent={tone} variant="bonus" bonusLabel={bonusLabel} index={main.length} />
       </div>
     </div>
   )

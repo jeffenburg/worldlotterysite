@@ -29,12 +29,18 @@ export const es: Messages = {
     currentJackpots: 'Premios mayores actuales',
     resultsFor: (name) => `Resultados de ${name}`,
     play: (name) => `Jugar a ${name}`,
+    playShort: 'Jugar',
     lotteryCount: (n) => `${n} ${n === 1 ? 'lotería' : 'loterías'}`,
   },
 
   footer: {
     countries: 'Países',
     allLotteries: 'Ver todas las loterías',
+    tools: 'Herramientas',
+    hotCold: (name) => `Números calientes y fríos de ${name}`,
+    jackpots: 'Premios mayores más grandes',
+    drawTimes: 'Horarios de sorteos',
+    tax: 'Calculadora de impuestos',
     allGuides: 'Todas las guías',
     allNews: 'Todas las noticias',
     tagline: 'Sitio independiente de resultados e información.',
@@ -62,7 +68,7 @@ export const es: Messages = {
     upForGrabs: 'en juego',
     seeAll: (n) => `Ver las ${n} loterías`,
     drawsToday: 'Sorteos en las próximas 24 horas',
-    drawCount: (n) => `${n} ${n === 1 ? 'sorteo' : 'sorteos'}`,
+    allDrawTimes: 'Todos los horarios',
     jackpotTba: 'Por anunciar',
     drawsIn: 'Faltan',
     biggest: { kicker: 'No te los pierdas', title: 'Los premios más grandes del momento', description: 'Las loterías con los premios mayores más altos hoy.' },
@@ -225,27 +231,129 @@ export const es: Messages = {
     oneMissing: (list) => `Solo el ${list} no ha salido todavía.`,
     missing: (n, list, all) => `Hay ${n} números principales que todavía no han salido${all ? ': ' : ', entre ellos '}${list}.`,
     noneMissing: 'Todos los números principales ya han salido al menos una vez.',
-    allPowerball: 'Ver todos los números de Powerball, contados desde 2015',
+    seeAll: (name) => `Ver todos los números de ${name}, contados durante varios años`,
+  },
+
+  jackpots: {
+    metaTitle: 'Los premios mayores de lotería más grandes hoy',
+    metaDescription: (list) => `Los premios mayores más grandes de hoy: ${list}. Mira cuántos sorteos llevan acumulando, cuándo se ganaron por última vez y su probabilidad.`,
+    crumb: 'Premios mayores más grandes',
+    heading: ['Los premios mayores ', 'más grandes hoy'],
+    intro: 'Todos los premios mayores que seguimos, ordenados por su valor en dólares, con el tiempo que llevan creciendo y lo difícil que es ganarlos.',
+    top: (name, amount) => `${name} va en cabeza con ${amount}.`,
+    list: { title: 'La clasificación', description: 'Las cantidades son los premios mayores anunciados. El valor en dólares es aproximado.' },
+    about: (usd) => `unos ${usd}`,
+    odds: (odds) => `Probabilidad: 1 entre ${odds}`,
+    rolled: (n, atLeast) => `${atLeast ? 'Al menos ' : ''}${n} ${n === 1 ? 'sorteo' : 'sorteos'} sin ganador`,
+    lastWon: (amount, date) => `Último premio ganado: ${amount}, el ${date}`,
+    fresh: { title: 'Los que se ganaron hace menos', description: 'Acaban de empezar de nuevo, así que por ahora sus premios son pequeños.' },
+    value: {
+      title: '¿Premio enorme o mejor probabilidad?',
+      text: (big, bigOdds, small, smallOdds, times) =>
+        `Los premios más grandes suelen ser los más difíciles de ganar. En ${big} la probabilidad es de 1 entre ${bigOdds}; en ${small}, de 1 entre ${smallOdds}, es decir, su premio mayor es ${times} veces más fácil de ganar.`,
+    },
+    how: {
+      title: 'Cómo contamos los sorteos sin ganador',
+      text: 'Cuando nadie gana, el siguiente premio mayor es más grande. Cuando alguien gana, vuelve a bajar. Comparamos el premio de cada sorteo para encontrar la última bajada. Nuestros datos empiezan en septiembre de 2026, así que las rachas más largas aparecen como “al menos”. No mostramos la cuenta en los premios que no crecen así.',
+    },
+    faqTitle: 'Preguntas sobre los premios mayores',
+    faq: {
+      biggest: { question: '¿Cuál es el premio mayor de lotería más grande ahora mismo?', answer: (name, amount, second, secondAmount) => `${name}, con ${amount}. Le sigue ${second}, con ${secondAmount}.` },
+      won: {
+        question: (name) => `¿Ya se ganó el premio mayor de ${name}?`,
+        yes: (amount, date, next) => `Sí. En el último sorteo, el ${date}, había un premio mayor de ${amount} y se ganó. El próximo es de ${next}.`,
+        no: (n, atLeast, next, last) => `No en el último sorteo. Lleva ${atLeast ? 'al menos ' : ''}${n} ${n === 1 ? 'sorteo' : 'sorteos'} sin ganador y ahora es de ${next}.${last ? ` ${last}.` : ''}`,
+      },
+    },
+    links: { times: '¿Cuándo se sortea cada lotería?', tax: '¿Cuánto te quedaría después de impuestos?' },
+  },
+
+  drawTimes: {
+    metaTitle: 'Horarios de sorteos de lotería en tu hora local',
+    metaDescription: '¿A qué hora es el sorteo donde vives? Powerball, Mega Millions, EuroMillones y más, en tu propia zona horaria y empezando por los sorteos de hoy.',
+    crumb: 'Horarios de sorteos',
+    heading: ['Horarios de sorteos ', 'en tu hora local'],
+    intro: 'Todas las loterías que seguimos, en el orden en que se sortean. Las horas se ajustan a tu reloj, o puedes elegir otro lugar.',
+    schedule: { title: 'Próximos sorteos' },
+    big: { title: 'Los grandes sorteos en cada país', description: 'El día puede cambiar con la zona horaria. Un sorteo del sábado por la noche en Nueva York ya es domingo en Madrid.' },
+    lottery: 'Lotería',
+    daysAt: (days, time) => `${days}, ${time}`,
+    places: [
+      ['México (centro)', 'America/Mexico_City'],
+      ['Colombia y Perú', 'America/Bogota'],
+      ['Argentina', 'America/Argentina/Buenos_Aires'],
+      ['Nueva York', 'America/New_York'],
+      ['España', 'Europe/Madrid'],
+    ],
+    note: 'Las horas son las de la próxima semana, según las publica theLotter, así que una transmisión puede empezar unos minutos antes o después. La venta de boletos cierra antes del sorteo. Los días festivos pueden mover un sorteo a otra fecha.',
+    faqTitle: 'Preguntas sobre los horarios',
+    faq: {
+      where: { question: (name, place) => `¿A qué hora es el sorteo de ${name} en ${place}?`, answer: (name, times, place) => `En ${place}, los sorteos de ${name} de esta semana son: ${times}.` },
+      asked: [
+        ['usa-powerball', 'México', 'America/Mexico_City'],
+        ['usa-mega-millions', 'México', 'America/Mexico_City'],
+        ['usa-powerball', 'Colombia', 'America/Bogota'],
+        ['euromillions', 'Argentina', 'America/Argentina/Buenos_Aires'],
+      ],
+      change: {
+        question: '¿Por qué cambian los horarios durante el año?',
+        answer: 'No todos los países cambian la hora, ni lo hacen en las mismas fechas. Estados Unidos adelanta y atrasa el reloj en marzo y noviembre, y Europa lo hace con unas semanas de diferencia. En la mayor parte de México, Colombia, Perú y Argentina la hora no cambia, así que allí los sorteos de Estados Unidos se mueven una hora. Esta página lo calcula para cada sorteo.',
+      },
+    },
+  },
+
+  tax: {
+    metaTitle: 'Calculadora de impuestos de lotería',
+    metaDescription: 'Calcula cuánto queda de un premio de lotería después de impuestos: Powerball, Mega Millions, EuroMillones, La Primitiva, SuperEnalotto y más.',
+    crumb: 'Calculadora de impuestos',
+    heading: ['Calculadora de impuestos: ', '¿cuánto te quedaría?'],
+    intro: 'Pueden contar dos países: donde se vende el boleto y donde vives. Elige los dos para ver cuánto te llegaría.',
+    table: {
+      title: 'Lo que queda de un premio de 1 millón',
+      description: 'Según dónde se vende el boleto y antes de los impuestos de tu país. En los boletos de Estados Unidos, es un premio en efectivo que gana alguien que vive en el extranjero, sin contar el impuesto estatal.',
+      soldIn: 'Boleto vendido en',
+      rule: 'Regla',
+      left: 'Te pagan',
+      none: 'El premio no paga impuestos',
+      above: (rate, amount) => `${rate} de lo que pase de ${amount}`,
+      all: (rate) => `${rate} del premio`,
+    },
+    home: {
+      title: 'Impuestos donde vives',
+      items: [
+        ['Reino Unido', 'Los premios de lotería no pagan impuestos, tampoco los extranjeros. Los intereses que genere después ese dinero sí.'],
+        ['Irlanda', 'Los premios de lotería no pagan el impuesto sobre ganancias de capital, y los de EuroMillones no pagan impuestos.'],
+        ['Australia', 'No hace falta declarar un premio de una lotería normal.'],
+        ['Canadá', 'Los premios no pagan impuestos, pero por eso mismo no puedes compensar lo que retiene Estados Unidos.'],
+        ['Nueva Zelanda', 'Ganar la lotería no suele contar como ingreso. Si el premio es grande y viene del extranjero, consulta antes con un contador.'],
+        ['Otros países', 'No hemos confirmado las reglas, así que la calculadora llega solo hasta lo que te paga la lotería. En muchos países de Latinoamérica los premios pagan impuestos.'],
+      ],
+    },
+    faqTitle: 'Preguntas sobre los impuestos',
+    faqs: [
+      { question: '¿Cuánto retiene Estados Unidos si gano Powerball desde otro país?', answer: 'Lo normal es que retenga el 30% antes de pagarte. Algunos países tienen un tratado fiscal que permite recuperarlo presentando una declaración en Estados Unidos. Además, algunos estados cobran su propio impuesto.' },
+      { question: '¿Cuánto se paga de impuestos por un premio en España?', answer: 'Los primeros €40,000 están libres de impuestos y se retiene el 20% de lo que pase de esa cantidad. Vale para La Primitiva, El Gordo, BonoLoto y los boletos de EuroMillones y EuroJackpot vendidos en España.' },
+      { question: '¿Por qué un premio mayor de Estados Unidos vale menos de lo anunciado?', answer: 'La cantidad anunciada es la suma de 30 pagos anuales. La mayoría elige cobrar de una vez el valor en efectivo. En el premio mayor de Powerball de $113 millones del 26 de diciembre de 2026, eran $47.5 millones.' },
+      { question: '¿Cuánto se paga por un premio de SuperEnalotto?', answer: 'Italia retiene el 20% de lo que pase de €500 antes de pagarte. El premio mayor es la cantidad real en efectivo, no una serie de pagos.' },
+    ],
+    sources: 'Fuentes:',
+    disclaimer: 'Última revisión: 26 de diciembre de 2026. Es información general, no asesoría fiscal. Las reglas cambian y dependen de tu situación, así que consulta con un asesor antes de actuar ante un premio real.',
   },
 
   hotCold: {
-    metaTitle: 'Números calientes y fríos de Powerball',
-    metaDescription: (hot, hotRed, cold, total, date) =>
-      `Los números de Powerball que más salen: ${hot} y Powerball ${hotRed}. Los que menos: ${cold}. Datos de ${total} sorteos hasta el ${date}.`,
+    metaTitle: (name) => `Números calientes y fríos de ${name}`,
+    metaDescription: (name, extra, hot, hotExtra, cold, total, date) =>
+      `Los números de ${name} que más salen: ${hot} y ${extra} ${hotExtra}. Los que menos: ${cold}. Datos de ${total} sorteos hasta el ${date}.`,
     crumb: 'Números calientes y fríos',
-    heading: 'Números calientes y fríos de Powerball',
-    intro: (total, from, to) =>
-      `Cuántas veces ha salido cada número del Powerball de Estados Unidos en ${total} sorteos, del ${from} al ${to}. Se actualiza después de cada sorteo.`,
+    heading: (name) => `Números calientes y fríos de ${name}`,
     hottest: 'Más calientes',
     coldest: 'Más fríos',
-    key: 'Rojo es caliente y azul es frío. La bola dorada es el Powerball, que sale de su propio grupo de 26.',
     lastCounted: 'Último sorteo contado:',
     onDate: (date) => `del ${date}`,
     main: {
       title: 'Números principales más calientes y más fríos',
       description: (n) => `Si todos los números salieran con la misma frecuencia, cada uno habría salido unas ${n} veces.`,
     },
-    red: { title: 'Powerballs más calientes y más fríos', description: (n) => `Lo esperado para cada uno de los 26 Powerballs es salir unas ${n} veces.` },
     mostDrawn: 'Los que más salen',
     leastDrawn: 'Los que menos salen',
     recent: { title: 'Racha reciente', description: 'Lo que ha salido últimamente y lo que lleva tiempo sin aparecer.' },
@@ -253,41 +361,78 @@ export const es: Messages = {
     longest: 'Más tiempo sin salir',
     times: (n) => `${n} ${n === 1 ? 'vez' : 'veces'}`,
     missed: (n) => `${n} sorteos sin salir`,
-    every: { title: 'Todos los números de Powerball', description: 'Cuántas veces ha salido cada bola y cuándo fue la última.' },
-    mainTable: 'Números principales, del 1 al 69',
-    redTable: 'Powerball, del 1 al 26',
+    luck: {
+      title: '¿Tiene algo de especial el número más caliente?',
+      text: (n, count, expected, low, high, inRange, pool) =>
+        `El ${n} ha salido ${count} veces, cuando lo esperado eran unas ${expected}. Parece mucha diferencia, pero cierta variación es normal. Por puro azar, unos dos tercios de los números deberían haber salido entre ${low} y ${high} veces, y ${inRange} de los ${pool} están en ese rango.`,
+    },
+    every: { title: (name) => `Todos los números de ${name}`, description: 'Cuántas veces ha salido cada bola y cuándo fue la última.' },
+    mainTable: (pool) => `Números principales, del 1 al ${pool}`,
+    extraTable: (extra, pool) => `${extra}, del 1 al ${pool}`,
     never: 'Aún no ha salido',
     source: 'Fuente:',
-    sourceLink: 'números ganadores de la Lotería de Nueva York en data.ny.gov',
-    sourceAfter: ', más nuestros propios resultados para los sorteos más recientes. No se cuentan los sorteos de Double Play.',
-    faqTitle: 'Preguntas frecuentes sobre los números calientes y fríos',
-    latestResults: 'Últimos resultados de Powerball',
-    howItWorks: 'Cómo funciona Powerball',
+    faqTitle: () => 'Preguntas frecuentes sobre los números calientes y fríos',
+    latestResults: (name) => `Últimos resultados de ${name}`,
+    howItWorks: (name) => `Cómo funciona ${name}`,
+    others: 'Más números calientes y fríos:',
     faq: {
       common: {
-        question: '¿Cuáles son los números que más salen en Powerball?',
-        answer: (since, list, red, count) =>
-          `Desde el ${since}, los números principales que más han salido son ${list}. El Powerball que más ha salido es el ${red}, con ${count} apariciones.`,
+        question: (name) => `¿Cuáles son los números que más salen en ${name}?`,
+        answer: (since, list) => `Desde el ${since}, los números principales que más han salido son ${list}.`,
       },
       rare: {
-        question: '¿Cuáles son los números que menos salen en Powerball?',
-        answer: (list, red, count) =>
-          `Los números principales que menos han salido son ${list}. El Powerball que menos ha salido es el ${red}, con ${count} apariciones.`,
+        question: (name) => `¿Cuáles son los números que menos salen en ${name}?`,
+        answer: (list) => `Los números principales que menos han salido son ${list}.`,
       },
       overdue: {
-        question: '¿Qué número de Powerball lleva más tiempo sin salir?',
-        answer: (main, mainDraws, red, redDraws) =>
-          `Entre los números principales, el ${main}, con ${mainDraws} sorteos sin salir. Entre los Powerballs, el ${red}, con ${redDraws} sorteos.`,
+        question: (name) => `¿Qué número de ${name} lleva más tiempo sin salir?`,
+        answer: (main, draws) => `Entre los números principales, el ${main}, con ${draws} sorteos sin salir.`,
       },
       chances: {
         question: '¿Jugar números calientes o fríos mejora tus probabilidades?',
-        answer:
-          'No. Cada sorteo es aleatorio y las bolas no tienen memoria, así que todos los números tienen siempre la misma probabilidad. La probabilidad de ganar el premio mayor es de 1 entre 292,201,338, elijas los números que elijas.',
+        answer: (odds) =>
+          `No. Cada sorteo es aleatorio y las bolas no tienen memoria, así que todos los números tienen siempre la misma probabilidad. La probabilidad de ganar el premio mayor es de 1 entre ${odds}, elijas los números que elijas.`,
       },
-      start: {
-        question: '¿Por qué el conteo empieza en octubre de 2015?',
-        answer:
-          'Porque entonces Powerball adoptó su formato actual: cinco números principales del 1 al 69 y un Powerball del 1 al 26. Los sorteos anteriores usaban otros rangos, y mezclarlos haría que algunos números parecieran calientes o fríos sin serlo.',
+    },
+    games: {
+      powerball: {
+        name: 'Powerball',
+        extra: 'Powerball',
+        intro: (total, from, to) =>
+          `Cuántas veces ha salido cada número del Powerball de Estados Unidos en ${total} sorteos, del ${from} al ${to}. Se actualiza después de cada sorteo.`,
+        key: 'Rojo es caliente y azul es frío. La bola dorada es el Powerball, que sale de su propio grupo de 26.',
+        extraTitle: 'Powerballs más calientes y más fríos',
+        extraDescription: (expected) => `Lo esperado para cada uno de los 26 Powerballs es salir unas ${expected} veces.`,
+        extraMost: (n, count) => `El Powerball que más ha salido es el ${n}, con ${count} apariciones.`,
+        extraLeast: (n, count) => `El Powerball que menos ha salido es el ${n}, con ${count} apariciones.`,
+        extraOverdue: (n, draws) => `Entre los Powerballs, el ${n}, con ${draws} sorteos.`,
+        sourceLink: 'números ganadores de la Lotería de Nueva York en data.ny.gov',
+        sourceAfter: ', más nuestros propios resultados para los sorteos más recientes. No se cuentan los sorteos de Double Play.',
+        start: {
+          question: '¿Por qué el conteo empieza en octubre de 2015?',
+          answer:
+            'Porque entonces Powerball adoptó su formato actual: cinco números principales del 1 al 69 y un Powerball del 1 al 26. Los sorteos anteriores usaban otros rangos, y mezclarlos haría que algunos números parecieran calientes o fríos sin serlo.',
+        },
+      },
+      megaMillions: {
+        name: 'Mega Millions',
+        extra: 'Mega Ball',
+        intro: (total, from, to) =>
+          `Cuántas veces ha salido cada número principal en ${total} sorteos de Mega Millions, del ${from} al ${to}. La Mega Ball se cuenta desde abril de 2025, cuando cambió su rango.`,
+        key: 'Rojo es caliente y azul es frío. La bola dorada es la Mega Ball, que sale de su propio grupo de 24.',
+        extraTitle: 'Mega Balls más calientes y más frías',
+        extraDescription: (expected, draws) =>
+          `Datos de los ${draws} sorteos desde el 8 de abril de 2025, cuando se eliminó la bola 25. Lo esperado para cada una de las 24 restantes es salir unas ${expected} veces, así que una diferencia de pocos sorteos dice poco.`,
+        extraMost: (n, count) => `La Mega Ball que más ha salido desde abril de 2025 es la ${n}, con ${count} apariciones.`,
+        extraLeast: (n, count) => `La Mega Ball que menos ha salido desde abril de 2025 es la ${n}, con ${count} apariciones.`,
+        extraOverdue: (n, draws) => `Entre las Mega Balls, la ${n}, con ${draws} sorteos.`,
+        sourceLink: 'números ganadores de la Lotería de Nueva York en data.ny.gov',
+        sourceAfter: ', más nuestros propios resultados para los sorteos más recientes.',
+        start: {
+          question: '¿Por qué los números principales y la Mega Ball se cuentan desde fechas distintas?',
+          answer:
+            'Los números principales van del 1 al 70 desde el 31 de octubre de 2017, así que todos los sorteos desde entonces son comparables. La Mega Ball iba del 1 al 25 hasta abril de 2025, cuando el boleto subió a $5 y el rango bajó a 24. Ahora cada Mega Ball sale un poco más a menudo, y sumar los datos antiguos no sería una comparación justa.',
+        },
       },
     },
   },
