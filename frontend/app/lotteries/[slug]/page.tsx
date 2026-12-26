@@ -6,7 +6,7 @@ import { ArrowRight, Calendar, ChevronRight, Clock, MapPin, SearchCheck, Sparkle
 import { getLottery, getLotteries, getPage } from '@/lib/api'
 import { accentFor, accentPanelStyle, GOLD_HEX } from '@/lib/theme'
 import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney, hasJackpot } from '@/lib/format'
-import { theLotterPlayUrl } from '@/lib/thelotter'
+import { playPath } from '@/lib/thelotter'
 import { isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
 import { bestDescription, pageTitle } from '@/lib/site'
@@ -93,7 +93,7 @@ export default async function LotteryPage({
   const [latestDraw, ...previousDraws] = draws
   // Section headings get ids so the hero's "On this page" links can jump to them.
   const { html: templateContent, headings } = withHeadingIds(page?.content?.trim() ?? '')
-  const playUrl = theLotterPlayUrl(lottery.thelotter_slug)
+  const playUrl = playPath(lottery.thelotter_slug, 'hero')
 
   const mainNumbers = (latestDraw?.numbers ?? [])
     .filter((n) => n.type === 'main')
@@ -131,7 +131,7 @@ export default async function LotteryPage({
                 id="hero-play"
                 href={playUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="font-display group mt-5 inline-flex sm:mt-7 items-center gap-2 rounded-full bg-white px-6 py-3.5 text-base font-extrabold text-ink sm:px-7 sm:py-4 sm:text-lg shadow-[0_12px_30px_-12px_rgb(0_0_0/0.6)] transition hover:bg-gold"
               >
                 <Ticket size={20} /> Play {lottery.name} now

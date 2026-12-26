@@ -1,4 +1,5 @@
 import type { Lottery, LotteryDraw, Page, Post } from './types'
+import { routePlayLinks } from './thelotter'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api'
 
@@ -22,6 +23,11 @@ async function getJson<T>(path: string): Promise<T | null> {
   return response.json() as Promise<T>
 }
 
+// Sends direct theLotter links in written content through /go/, so they carry the tags too.
+function withPlayLinks<T extends { content: string | null } | null>(item: T): T {
+  return item?.content ? { ...item, content: routePlayLinks(item.content) } : item
+}
+
 export function getLotteries() {
   return getJson<Lottery[]>('/lotteries').then((data) => data ?? [])
 }
@@ -36,11 +42,11 @@ export function getLotteryDraws(slug: string) {
 }
 
 export function getPages() {
-  return getJson<Page[]>('/pages').then((data) => data ?? [])
+  return getJson<Page[]>('/pages').then((data) => (data ?? []).map((page) => withPlayLinks(page)))
 }
 
 export function getPage(slug: string) {
-  return getJson<Page>(`/pages/${slug}`)
+  return getJson<Page>(`/pages/${slug}`).then(withPlayLinks)
 }
 
 // Newest first. The API sorts too; sorting here keeps the order right even against an older backend.
@@ -51,7 +57,7 @@ export function getPosts() {
 }
 
 export function getPost(slug: string) {
-  return getJson<Post>(`/posts/${slug}`)
+  return getJson<Post>(`/posts/${slug}`).then(withPlayLinks)
 }
 
 // theLotter slugs of active lotteries, used to check /go/ links. Cached for 5 minutes so

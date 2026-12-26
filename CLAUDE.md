@@ -58,7 +58,9 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 - `/go/{slug}/{placement}` is a Next.js redirect (`frontend/app/go/[...path]/route.ts`) to theLotter with affiliate ID 8436. It records a row in `link_clicks`, which shows in the admin's Clicks page.
 - `{slug}` is **theLotter's** slug (`lotteries.thelotter_slug`, e.g. `usa-megamillions`), not our lottery slug (`usa-mega-millions`).
 - Unknown slugs fall back to theLotter's homepage (still with the affiliate ID). The click is logged under the slug that was used, so bad links show up in Clicks.
-- Hitting `/go/` locally writes real click rows to the live DB. Avoid it when testing.
+- **Every link to theLotter must go through `/go/`** (use `playPath()` from `frontend/lib/thelotter.ts`), because the country is only known at click time. Don't add `noreferrer` to these links: the page tag comes from the referring page. Links in CMS content that go straight to theLotter with our ID are rewritten to `/go/` when the page or post is loaded.
+- Tags on the redirect: `chan` is the visitor's country as a lowercase code (`gb`, `in`), the affiliate panel's "channel". `data1` is the page the click came from (`lotteries-usa-powerball`, `home`), or `unknown-{placement}` when the browser hides it. `chan` is in theLotter's affiliate FAQ; `data1` is the default name in the affiliate software theirs resembles, and theLotter hasn't confirmed it records it.
+- **Only `www.worldlotterysite.com` and the bare domain redirect and record clicks.** Any other host (localhost, Vercel previews) shows the address it would have used and sends nothing. If the site's domain changes, update `LIVE_HOSTS` in `frontend/lib/thelotter.ts` or the links stop working.
 
 ## Admin editor (TinyMCE, `backend/resources/views/admin/partials/tinymce.blade.php`)
 
