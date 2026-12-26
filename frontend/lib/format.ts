@@ -108,6 +108,16 @@ export function formatRelativeDraw(value: string | null | undefined, locale: Loc
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: 'short', day: 'numeric', year: 'numeric', timeZone }).format(target)
 }
 
+// "Ireland Time" for Europe/Dublin, or null if the zone's name is wrong (it can be typed by hand in a guide).
+export function timeZoneLabel(timeZone: string, locale: Locale): string | null {
+  try {
+    const parts = new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: 'numeric', timeZone, timeZoneName: 'longGeneric' }).formatToParts(new Date())
+    return parts.find((p) => p.type === 'timeZoneName')?.value ?? null
+  } catch {
+    return null
+  }
+}
+
 // Draw dates are calendar dates stored as midnight UTC, so format them in UTC or they can
 // show as the previous day in timezones behind UTC. e.g. "Sat, Dec 12, 2026"
 export function formatDrawDay(value: string | null | undefined, weekday: 'short' | 'long' | false = 'short', locale: Locale = 'en'): string {

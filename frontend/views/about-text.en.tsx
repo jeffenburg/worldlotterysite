@@ -63,9 +63,13 @@ export const aboutEn: AboutText = {
         <>
         <p>There are no accounts, no newsletter and no advertising cookies here.</p>
         <p>
-          The one thing we record is clicks on links to theLotter: which link was clicked and on which page, the time, your browser type and your
-          approximate location (worked out from your IP address). We use it to see which links are useful. We don&apos;t sell it or share it with
-          anyone. Once you&apos;re on theLotter&apos;s site, their own privacy policy applies.
+          We count visits to our pages without cookies, using Vercel, the company that hosts this site. It records the page, the site you came from,
+          your country and city, and your type of device and browser. We only see totals, not who you are.
+        </p>
+        <p>
+          We also record clicks on links to theLotter: which link was clicked and on which page, the time, your browser type, your IP address and the
+          approximate location it gives. We use it to see which links are useful and to leave out automated clicks. We don&apos;t sell any of this or
+          share it with anyone else. Once you&apos;re on theLotter&apos;s site, their own privacy policy applies.
         </p>
         </>
       ),

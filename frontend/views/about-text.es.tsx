@@ -67,9 +67,13 @@ export const aboutEs: AboutText = {
         <>
         <p>Aquí no hay cuentas, ni boletín de noticias, ni cookies publicitarias.</p>
         <p>
-          Lo único que registramos son los clics en los enlaces a theLotter: qué enlace se usó y en qué página, la hora, el tipo de navegador y tu
-          ubicación aproximada (calculada a partir de tu dirección IP). Nos sirve para saber qué enlaces son útiles. No vendemos esos datos ni los
-          compartimos con nadie. Una vez en el sitio de theLotter, se aplica su propia política de privacidad.
+          Contamos las visitas a nuestras páginas sin usar cookies, a través de Vercel, la empresa que aloja este sitio. Se registran la página, el
+          sitio del que vienes, tu país y ciudad, y el tipo de dispositivo y navegador. Solo vemos totales, no quién eres.
+        </p>
+        <p>
+          También registramos los clics en los enlaces a theLotter: qué enlace se usó y en qué página, la hora, el tipo de navegador, tu dirección IP
+          y la ubicación aproximada que indica. Nos sirve para saber qué enlaces son útiles y para descartar los clics automáticos. No vendemos nada
+          de esto ni lo compartimos con nadie más. Una vez en el sitio de theLotter, se aplica su propia política de privacidad.
         </p>
         </>
       ),

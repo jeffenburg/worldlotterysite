@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getLotteries, getPages, getPosts } from '@/lib/api'
-import { guidePages } from '@/lib/content'
+import { guidePages, guidePath } from '@/lib/content'
 import { HOT_COLD_GAMES } from '@/lib/draw-history'
 import { alternates, isTranslated, LOCALES, localePath } from '@/lib/i18n'
 import { isAvailableIn } from '@/lib/reviews'
@@ -63,8 +63,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
 
-    ...guidePages(pages).map((p) => ({
-      url: url(`/pages/${p.slug}`),
+    ...[...guidePages(pages), ...guidePages(pages, 'es')].map((p) => ({
+      url: url(guidePath(p)),
       lastModified: date(p.updated_at),
       changeFrequency: 'monthly' as const,
       priority: 0.5,

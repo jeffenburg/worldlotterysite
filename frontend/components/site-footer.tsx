@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { LogoMark } from './site-header'
+import { guidePath } from '@/lib/content'
 import { HOT_COLD_GAMES, type HotColdKey } from '@/lib/draw-history'
 import { countryName, localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
@@ -31,7 +32,7 @@ export function SiteFooter({ lotteries, pages, posts, locale = 'en' }: { lotteri
     <footer className="relative mt-16 overflow-hidden bg-ink text-white">
       <div aria-hidden className="grain absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className={`grid grid-cols-2 gap-8 ${locale === 'en' ? 'sm:grid-cols-3 lg:grid-cols-6' : 'sm:grid-cols-4'}`}>
+        <div className={`grid grid-cols-2 gap-8 ${locale === 'en' ? 'sm:grid-cols-3 lg:grid-cols-6' : pages.length > 0 ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'}`}>
           <FooterColumn title={t.countries}>
             {countries.slice(0, 8).map((country) => (
               <li key={country}>
@@ -82,39 +83,42 @@ export function SiteFooter({ lotteries, pages, posts, locale = 'en' }: { lotteri
             ))}
           </FooterColumn>
 
-          {/* Guides and news are only written in English. */}
-          {locale === 'en' && (
-            <>
-              <FooterColumn title={common.guides}>
-                {pages.slice(0, 8).map((page) => (
-                  <li key={page.id}>
-                    <Link href={`/pages/${page.slug}`} className="text-white/65 transition hover:text-white">
-                      {page.title}
-                    </Link>
-                  </li>
-                ))}
+          {(locale === 'en' || pages.length > 0) && (
+            <FooterColumn title={common.guides}>
+              {pages.slice(0, 8).map((page) => (
+                <li key={page.id}>
+                  <Link href={guidePath(page)} className="text-white/65 transition hover:text-white">
+                    {page.title}
+                  </Link>
+                </li>
+              ))}
+              {/* Only English has a page that lists the guides. */}
+              {locale === 'en' && (
                 <li>
                   <Link href="/guides" className="font-semibold text-rose-400 transition hover:text-rose-300">
                     {t.allGuides}
                   </Link>
                 </li>
-              </FooterColumn>
+              )}
+            </FooterColumn>
+          )}
 
-              <FooterColumn title={common.news}>
-                {posts.slice(0, 8).map((post) => (
-                  <li key={post.id}>
-                    <Link href={`/news/${post.slug}`} className="text-white/65 transition hover:text-white">
-                      {post.title}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link href="/news" className="font-semibold text-rose-400 transition hover:text-rose-300">
-                    {t.allNews}
+          {/* News is only written in English. */}
+          {locale === 'en' && (
+            <FooterColumn title={common.news}>
+              {posts.slice(0, 8).map((post) => (
+                <li key={post.id}>
+                  <Link href={`/news/${post.slug}`} className="text-white/65 transition hover:text-white">
+                    {post.title}
                   </Link>
                 </li>
-              </FooterColumn>
-            </>
+              ))}
+              <li>
+                <Link href="/news" className="font-semibold text-rose-400 transition hover:text-rose-300">
+                  {t.allNews}
+                </Link>
+              </li>
+            </FooterColumn>
           )}
         </div>
 

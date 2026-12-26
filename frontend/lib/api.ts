@@ -86,6 +86,9 @@ export async function getPlayableSlugs(): Promise<Set<string> | null> {
   }
 }
 
+// Whether the browser says somebody clicked or tapped to get here. "none" means it doesn't say.
+export type Gesture = 'yes' | 'no' | 'none'
+
 export interface ClickPayload {
   slug: string
   placement: string | null
@@ -96,6 +99,7 @@ export interface ClickPayload {
   city: string | null
   user_agent: string | null
   referer: string | null
+  gesture: Gesture
 }
 
 export async function trackClick(payload: ClickPayload): Promise<void> {

@@ -477,6 +477,22 @@
         "bonus_numbers_count": 0,
         "description": "Italy's daily 6-from-40 lottery that funds its Olympic athletes"
       }
+    },
+    "play-from-ireland": {
+      "file": "play-from-ireland.html",
+      "page_type": "guide",
+      "title": "How to Play Powerball and Mega Millions from Ireland",
+      "meta_title": "How to Play Powerball and Mega Millions from Ireland",
+      "meta_description": "How to play US lotteries from Ireland: how theLotter buys your ticket, draw times on the Irish clock, what it costs, and what tax you’d pay on a win.",
+      "excerpt": "No shop in Ireland sells US lottery tickets. theLotter takes orders from Irish residents and buys the ticket in America for you. Here’s how it works, what a win would really pay, and what to check first."
+    },
+    "jugar-desde-peru": {
+      "file": "jugar-desde-peru.html",
+      "page_type": "guide_es",
+      "title": "Cómo jugar Powerball y Mega Millions desde Perú",
+      "meta_title": "Cómo jugar Powerball y Mega Millions desde Perú",
+      "meta_description": "Cómo jugar Powerball y Mega Millions desde Perú: cómo compra tu boleto theLotter, a qué hora son los sorteos en Lima, cuánto cuesta y qué impuestos hay.",
+      "excerpt": "En Perú no se venden boletos de las loterías de Estados Unidos. theLotter acepta pedidos desde Perú y compra el boleto allá por ti. Te contamos cómo funciona, cuánto recibirías de verdad si ganas y qué revisar antes."
     }
   },
   "posts": {

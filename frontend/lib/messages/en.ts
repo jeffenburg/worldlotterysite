@@ -71,6 +71,18 @@ export const en = {
     commission: 'We earn a commission when you buy tickets through our links to theLotter.',
   },
 
+  guide: {
+    kicker: 'Guide',
+    minutes: (n: number) => `${n} min read`,
+    updated: (date: string) => `Updated ${date}`,
+    sections: 'In this guide',
+    jackpot: 'Jackpot',
+    drawn: (times: string, zone: string) => `Drawn ${times} (${zone})`,
+    daysAt: (days: string, time: string) => `${days} at ${time}`,
+    odds: (odds: string) => `Jackpot odds 1 in ${odds}`,
+    about: (name: string) => `About ${name}`,
+  },
+
   notFound: {
     title: 'That draw didn’t come up',
     text: 'We couldn’t find the page you were looking for. It may have moved, or never existed.',
