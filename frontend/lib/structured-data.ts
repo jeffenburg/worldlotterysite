@@ -1,5 +1,7 @@
 // schema.org structured data (JSON-LD). It tells search engines and AI tools what a page is:
 // the site itself, an article, its FAQs and where the page sits in the site.
+import { LOCALES, localePath, type Locale } from './i18n'
+import { messages } from './messages'
 import type { Lottery, Page, Post } from './types'
 import { absoluteUrl, SITE_NAME, SITE_URL } from './site'
 
@@ -14,20 +16,20 @@ export function siteStructuredData(): Thing {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'Organization', '@id': ORGANIZATION_ID, name: SITE_NAME, url: SITE_URL },
-      { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: SITE_URL, publisher: { '@id': ORGANIZATION_ID }, inLanguage: 'en' },
+      { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: SITE_URL, publisher: { '@id': ORGANIZATION_ID }, inLanguage: LOCALES },
     ],
   }
 }
 
-// [name, path] pairs from the homepage down, e.g. [['Results', '/results'], ['Powerball', '/results/usa-powerball']].
-export function breadcrumbs(trail: [string, string][]): Thing {
+// [name, English path] pairs from the homepage down, e.g. [['Results', '/results'], ['Powerball', '/results/usa-powerball']].
+export function breadcrumbs(trail: [string, string][], locale: Locale = 'en'): Thing {
   return {
     '@type': 'BreadcrumbList',
-    itemListElement: [['Home', '/'] as [string, string], ...trail].map(([name, path], i) => ({
+    itemListElement: [[messages(locale).common.home, '/'] as [string, string], ...trail].map(([name, path], i) => ({
       '@type': 'ListItem',
       position: i + 1,
       name,
-      item: absoluteUrl(path),
+      item: absoluteUrl(localePath(locale, path)),
     })),
   }
 }
@@ -88,26 +90,31 @@ function faqPage(faqs: { question: string; answer: string }[]): Thing {
 
 const graph = (...things: (Thing | null)[]): Thing => ({ '@context': 'https://schema.org', '@graph': things.filter(Boolean) })
 
-export function lotteryStructuredData(lottery: Lottery, page: Page | null, description?: string): Thing {
+export function lotteryStructuredData(lottery: Lottery, page: Page | null, description?: string, locale: Locale = 'en'): Thing {
   const path = `/lotteries/${lottery.slug}`
   // Only pages with written CMS content count as articles; the rest are data pages.
   const hasArticle = Boolean(page?.content && page.content.replace(/\{[a-z]+\}/g, '').replace(/<[^>]+>/g, '').trim().length > 200)
   const faqs = faqFromHtml(page?.content)
 
   return graph(
-    breadcrumbs([['Lotteries', '/lotteries'], [lottery.name, path]]),
+    breadcrumbs([[messages(locale).common.lotteries, '/lotteries'], [lottery.name, path]], locale),
     hasArticle && page ? article('Article', { headline: page.meta_title || page.title, path, description, modified: page.updated_at }) : null,
     faqs.length > 0 ? faqPage(faqs) : null,
   )
 }
 
-export function resultsStructuredData(lottery: Lottery): Thing {
-  return graph(breadcrumbs([['Results', '/results'], [`${lottery.name} results`, `/results/${lottery.slug}`]]))
+export function resultsStructuredData(lottery: Lottery, locale: Locale = 'en'): Thing {
+  const t = messages(locale).common
+  return graph(breadcrumbs([[t.results, '/results'], [t.resultsFor(lottery.name), `/results/${lottery.slug}`]], locale))
 }
 
 // The Powerball hot and cold numbers page.
-export function hotColdStructuredData(path: string, faqs: { question: string; answer: string }[]): Thing {
-  return graph(breadcrumbs([['Results', '/results'], ['Powerball results', '/results/usa-powerball'], ['Hot and cold numbers', path]]), faqPage(faqs))
+export function hotColdStructuredData(path: string, faqs: { question: string; answer: string }[], locale: Locale = 'en'): Thing {
+  const t = messages(locale)
+  return graph(
+    breadcrumbs([[t.common.results, '/results'], [t.common.resultsFor('Powerball'), '/results/usa-powerball'], [t.hotCold.crumb, path]], locale),
+    faqPage(faqs),
+  )
 }
 
 export function postStructuredData(post: Post, description?: string): Thing {
