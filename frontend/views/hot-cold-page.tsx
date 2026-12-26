@@ -143,7 +143,7 @@ export async function HotColdPage({ locale, gameKey }: { locale: Locale; gameKey
             <a
               href={playHref}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
               className="font-display group inline-flex items-center justify-center gap-2 rounded-full bg-rose-500 px-6 py-3.5 text-base font-bold text-white transition hover:bg-rose-400"
             >
               <Ticket size={18} /> {common.play(words.name)}
