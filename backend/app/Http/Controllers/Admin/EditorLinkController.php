@@ -37,10 +37,10 @@ class EditorLinkController extends Controller
 
         $guides = Page::query()
             ->where('active', true)
-            ->where('page_type', Page::TYPE_GUIDE)
+            ->whereIn('page_type', [Page::TYPE_GUIDE, Page::TYPE_GUIDE_ES])
             ->orderBy('title')
-            ->get(['title', 'slug'])
-            ->map(fn (Page $p) => ['title' => $p->title, 'value' => "/pages/{$p->slug}"]);
+            ->get(['title', 'slug', 'page_type'])
+            ->map(fn (Page $p) => ['title' => $p->title, 'value' => ($p->page_type === Page::TYPE_GUIDE_ES ? '/es/guias/' : '/pages/').$p->slug]);
 
         $news = Post::query()
             ->where('active', true)

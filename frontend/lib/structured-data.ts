@@ -1,5 +1,6 @@
 // schema.org structured data (JSON-LD). It tells search engines and AI tools what a page is:
 // the site itself, an article, its FAQs and where the page sits in the site.
+import { guidePath } from './content'
 import { LOCALES, localePath, type Locale } from './i18n'
 import { messages } from './messages'
 import type { Review } from './reviews'
@@ -131,12 +132,13 @@ export function postStructuredData(post: Post, description?: string): Thing {
   )
 }
 
-export function guideStructuredData(page: Page, description?: string): Thing {
-  const path = `/pages/${page.slug}`
+export function guideStructuredData(page: Page, description?: string, locale: Locale = 'en'): Thing {
+  const path = guidePath(page)
   const faqs = faqFromHtml(page.content)
   return graph(
-    breadcrumbs([['Guides', '/guides'], [page.title, path]]),
-    article('Article', { headline: page.title, path, description, modified: page.updated_at }),
+    // Spanish guides have no list page to sit under.
+    breadcrumbs([...(locale === 'en' ? [['Guides', '/guides'] as [string, string]] : []), [page.title, path]], locale),
+    article('Article', { headline: page.title, path, locale, description, modified: page.updated_at }),
     faqs.length > 0 ? faqPage(faqs) : null,
   )
 }
