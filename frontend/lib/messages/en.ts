@@ -156,6 +156,7 @@ export const en = {
     country: 'Country',
     explore: 'Keep exploring',
     related: 'Related lotteries',
+    more: 'More lotteries',
     stickyName: (name: string) => `${name} jackpot`,
   },
 

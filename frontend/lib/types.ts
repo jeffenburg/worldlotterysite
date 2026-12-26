@@ -55,7 +55,7 @@ export interface Lottery {
   number_stats?: NumberStats
 }
 
-export type PageType = 'guide' | 'guide_es' | 'lottery' | 'homepage'
+export type PageType = 'guide' | 'guide_es' | 'lottery' | 'lottery_es' | 'homepage'
 
 export interface Page {
   id: number

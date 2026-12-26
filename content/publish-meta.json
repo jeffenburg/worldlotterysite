@@ -493,6 +493,86 @@
       "meta_title": "Cómo jugar Powerball y Mega Millions desde Perú",
       "meta_description": "Cómo jugar Powerball y Mega Millions desde Perú: cómo compra tu boleto theLotter, a qué hora son los sorteos en Lima, cuánto cuesta y qué impuestos hay.",
       "excerpt": "En Perú no se venden boletos de las loterías de Estados Unidos. theLotter acepta pedidos desde Perú y compra el boleto allá por ti. Te contamos cómo funciona, cuánto recibirías de verdad si ganas y qué revisar antes."
+    },
+    "chile-clasico-loto-es": {
+      "file": "lotteries/es/chile-clasico-loto.html",
+      "page_type": "lottery_es",
+      "title": "Loto Chile",
+      "meta_title": "Loto de Chile: reglas, probabilidades, precios y extras",
+      "meta_description": "Cómo se juega el Loto de Chile: 6 números del 1 al 41, desde 1,000 pesos, sorteos martes, jueves y domingo, y qué suman Recargado, Revancha y Jubilazo.",
+      "excerpt": "El Loto de Chile cuesta desde 1,000 pesos y tiene seis extras opcionales. Te contamos qué compras con cada uno."
+    },
+    "colombia-baloto-es": {
+      "file": "lotteries/es/colombia-baloto.html",
+      "page_type": "lottery_es",
+      "title": "Baloto",
+      "meta_title": "Baloto: reglas, probabilidades e impuestos en Colombia",
+      "meta_description": "Cómo se juega Baloto: 5 números del 1 al 43 y una Superbalota del 1 al 16, 6,000 pesos por jugada, sorteos lunes, miércoles y sábado, y 20% de impuesto.",
+      "excerpt": "Cómo funciona Baloto: la Superbalota, el sorteo Revancha y cuánto se queda de verdad quien gana un acumulado de 61,600 millones de pesos."
+    },
+    "mexico-chispazo-es": {
+      "file": "lotteries/es/mexico-chispazo.html",
+      "page_type": "lottery_es",
+      "title": "Chispazo",
+      "meta_title": "Chispazo: cómo se juega, horarios y probabilidades",
+      "meta_description": "Cómo se juega Chispazo: 5 números del 1 al 28, dos sorteos al día a las 15:00 y 21:15, premios desde dos aciertos y 1 en 98,280 de acertar los cinco.",
+      "excerpt": "Dos sorteos al día, una probabilidad de 1 en 98,280 y una bolsa que siempre se reparte."
+    },
+    "mexico-melate-retro-es": {
+      "file": "lotteries/es/mexico-melate-retro.html",
+      "page_type": "lottery_es",
+      "title": "Melate Retro",
+      "meta_title": "Melate Retro: cómo se juega, bolsa y probabilidades",
+      "meta_description": "Cómo se juega Melate Retro: 6 números del 1 al 39 por 10 pesos, sorteos martes y sábado, bolsa inicial de 5 millones y 1 en 3.3 millones de ganarla.",
+      "excerpt": "El Melate más antiguo y más pequeño: diez veces más fácil de ganar, con una bolsa acorde."
+    },
+    "mexico-melate-es": {
+      "file": "lotteries/es/mexico-melate.html",
+      "page_type": "lottery_es",
+      "title": "Melate",
+      "meta_title": "Melate: cómo se juega, precios, Revancha y Revanchita",
+      "meta_description": "Cómo se juega Melate: 6 números del 1 al 56, sorteos miércoles, viernes y domingo, bolsa inicial de 30 millones de pesos, y cómo funcionan Revancha y Revanchita.",
+      "excerpt": "Una sola combinación, tres bolsas posibles y un récord de 639.5 millones de pesos. Así funciona la lotería mexicana de tres noches por semana."
+    },
+    "mexico-tris-clasico-es": {
+      "file": "lotteries/es/mexico-tris-clasico.html",
+      "page_type": "lottery_es",
+      "title": "Tris Clásico",
+      "meta_title": "Tris Clásico: apuestas, cuánto paga y horarios",
+      "meta_description": "Cómo se juega Tris Clásico: cinco cifras del 0 al 9, cuánto paga cada tipo de apuesta por peso, la probabilidad de cada una y los horarios de los sorteos.",
+      "excerpt": "Aquí no hay bolsa acumulada: son cinco cifras en orden, con pagos fijos por cada peso."
+    },
+    "peru-kabala-es": {
+      "file": "lotteries/es/peru-kabala.html",
+      "page_type": "lottery_es",
+      "title": "Kábala",
+      "meta_title": "Kábala: cómo se juega, premios y Chau Chamba",
+      "meta_description": "Cómo se juega Kábala: 6 números del 1 al 40, sorteos martes, jueves y sábado, 1 en 3.8 millones de ganar el Pozo Buenazo, y cuánto paga Chau Chamba.",
+      "excerpt": "Tres sorteos por semana, un Pozo Buenazo que va creciendo y un extra que paga un sueldo mensual."
+    },
+    "spain-bonoloto-es": {
+      "file": "lotteries/es/spain-bonoloto.html",
+      "page_type": "lottery_es",
+      "title": "BonoLoto",
+      "meta_title": "BonoLoto: sorteo diario, probabilidades y premios",
+      "meta_description": "BonoLoto explicada: la lotería española de todas las noches, 6 números de 49 a 0.50 € por apuesta. Comparación con La Primitiva, probabilidades e impuestos.",
+      "excerpt": "Cómo funciona la lotería española de todas las noches y en qué se diferencia de La Primitiva."
+    },
+    "spain-el-gordo-es": {
+      "file": "lotteries/es/spain-el-gordo.html",
+      "page_type": "lottery_es",
+      "title": "El Gordo de la Primitiva",
+      "meta_title": "El Gordo de la Primitiva: cómo se juega y probabilidades",
+      "meta_description": "El Gordo de la Primitiva: 5 números del 1 al 54 y un número clave por 1.50 €, sorteo cada domingo. Premios, probabilidades, impuestos y cómo jugar en línea.",
+      "excerpt": "La lotería española de los domingos: 1.50 € por apuesta y la mejor probabilidad de ganar el premio mayor entre las grandes loterías que reseñamos."
+    },
+    "spain-la-primitiva-es": {
+      "file": "lotteries/es/spain-la-primitiva.html",
+      "page_type": "lottery_es",
+      "title": "La Primitiva",
+      "meta_title": "La Primitiva: cómo se juega, premios y probabilidades",
+      "meta_description": "La Primitiva explicada: 6 números del 1 al 49 por 1 €, sorteos lunes, jueves y sábado. Premios, probabilidades, reintegro, impuestos y el récord de 126.5 M €.",
+      "excerpt": "La lotería clásica de España: 1 € por apuesta, tres sorteos por semana y un récord de 126.5 millones de euros en 2026."
     }
   },
   "posts": {

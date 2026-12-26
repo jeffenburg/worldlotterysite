@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { getPage } from '@/lib/api'
+import { guidePath } from '@/lib/content'
 import { GuideArticle } from '@/components/guide-article'
 import { bestDescription, pageTitle, textSnippet } from '@/lib/site'
 import { guideStructuredData } from '@/lib/structured-data'
@@ -39,6 +40,10 @@ export default async function ContentPage({
   const { slug } = await params
   const page = await getPage(slug)
 
+  // A Spanish guide first saved as an English one leaves this address behind, so send visitors and Google on.
+  if (page?.page_type === 'guide_es') {
+    permanentRedirect(guidePath(page))
+  }
   if (!page || page.page_type !== 'guide') {
     notFound()
   }

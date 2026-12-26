@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
 import { notFound, redirect } from 'next/navigation'
 import { ArrowRight, Calendar, ChevronRight, Clock, MapPin, SearchCheck, Sparkles, Ticket, TrendingUp } from 'lucide-react'
-import { getLottery, getLotteries, getPage } from '@/lib/api'
+import { getLottery, getLotteries, getPage, getPages } from '@/lib/api'
 import { alternates, countryName, countrySuffix, localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import { ui } from '@/lib/messages/ui'
@@ -11,7 +11,7 @@ import { accentFor, accentPanelStyle, GOLD_HEX } from '@/lib/theme'
 import { drawZone } from '@/lib/draw-zones'
 import { formatCompactMoney, formatDraw, formatMoney, hasJackpot } from '@/lib/format'
 import { playPath } from '@/lib/thelotter'
-import { isAvailableIn, translatedReview } from '@/lib/reviews'
+import { isAvailableIn, reviewSlug } from '@/lib/reviews'
 import { hasLiveData, isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
 import { bestDescription, pageTitle } from '@/lib/site'
@@ -47,13 +47,15 @@ function renderTemplatedContent(content: string, sections: Partial<Record<Sectio
   })
 }
 
-// English reviews are CMS pages. Other languages have theirs in content/, or use the default layout and the
-// built-in descriptions when there is none.
-const getReview = (slug: string, locale: Locale) => (locale === 'en' ? getPage(slug) : translatedReview(slug, locale))
+// A lottery without a written page in this language uses the default layout and the built-in descriptions.
+async function getReview(slug: string, locale: Locale) {
+  const page = await getPage(reviewSlug(slug, locale))
+  return locale === 'en' || page?.page_type === `lottery_${locale}` ? page : null
+}
 
 export async function lotteryMetadata(locale: Locale, slug: string): Promise<Metadata> {
   const t = messages(locale).lottery
-  const [lottery, page] = await Promise.all([getLottery(slug, locale), getReview(slug, locale)])
+  const [lottery, page, pages] = await Promise.all([getLottery(slug, locale), getReview(slug, locale), getPages()])
 
   if (!lottery) {
     return { title: t.notFound }
@@ -72,7 +74,7 @@ export async function lotteryMetadata(locale: Locale, slug: string): Promise<Met
       t.metaDescription(lottery.name, countrySuffix(lottery, locale), jackpot, Boolean(lottery.thelotter_slug)),
     ),
     // Lotteries that aren't in the other languages get no hreflang links.
-    alternates: isAvailableIn(lottery, 'es') ? alternates(locale, `/lotteries/${lottery.slug}`) : { canonical: `/lotteries/${lottery.slug}` },
+    alternates: isAvailableIn(lottery, 'es', pages) ? alternates(locale, `/lotteries/${lottery.slug}`) : { canonical: `/lotteries/${lottery.slug}` },
   }
 }
 
@@ -84,7 +86,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
     notFound()
   }
   // Written-only lotteries have nothing to show in other languages until their text is translated.
-  if (!isAvailableIn(lottery, locale)) {
+  if (locale !== 'en' && !hasLiveData(lottery) && !page) {
     redirect(localePath(locale, '/lotteries'))
   }
 
@@ -94,6 +96,8 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
   // Section headings get ids so the hero's "On this page" links can jump to them.
   const { html: templateContent, headings } = withHeadingIds(page?.content?.trim() ?? '')
   const live = hasLiveData(lottery)
+  // The stored descriptions are English.
+  const intro = page?.excerpt || (locale === 'en' ? lottery.description : null)
   const playUrl = playPath(lottery.thelotter_slug, 'hero', locale)
   const stickyUrl = playPath(lottery.thelotter_slug, 'sticky', locale)
 
@@ -108,6 +112,13 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
     .filter((l) => l.id !== lottery.id)
     .sort((a, b) => (a.country === lottery.country ? -1 : 0) - (b.country === lottery.country ? -1 : 0))
     .slice(0, 3)
+
+  // The next lotteries in the list, wrapping round at the end, so every lottery page is linked from several
+  // others. Without this, search engines only reach the smaller ones through the list of all lotteries.
+  const position = allLotteries.findIndex((l) => l.id === lottery.id)
+  const more = [...allLotteries.slice(position + 1), ...allLotteries.slice(0, Math.max(position, 0))]
+    .filter((l) => !related.includes(l))
+    .slice(0, 8)
 
   const sections: Record<SectionToken, ReactNode> = {
     // Only shown where a CMS page places {hotcold}; the default layout below leaves it out.
@@ -132,8 +143,8 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
                 </p>
               </>
             ) : (
-              (page?.excerpt || lottery.description) && (
-                <p className="mt-4 max-w-2xl text-lg leading-snug text-white/90 sm:mt-6 sm:text-2xl">{page?.excerpt || lottery.description}</p>
+              intro && (
+                <p className="mt-4 max-w-2xl text-lg leading-snug text-white/90 sm:mt-6 sm:text-2xl">{intro}</p>
               )
             )}
             {playUrl && (
@@ -340,6 +351,24 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
             <LotteryCard key={l.id} lottery={l} locale={locale} />
           ))}
         </div>
+        {more.length > 0 && (
+          <nav aria-label={t.more} className="mt-6">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{t.more}</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {more.map((l) => (
+                <li key={l.id}>
+                  <Link
+                    href={localePath(locale, `/lotteries/${l.slug}`)}
+                    className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
+                  >
+                    <RoundFlag locale={locale} country={l.country} size="sm" />
+                    {l.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </section>
     ),
   }
