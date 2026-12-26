@@ -3,7 +3,9 @@
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search } from 'lucide-react'
-import { CHECKER_PATH, type PickShape } from '@/lib/checker'
+import type { PickShape } from '@/lib/checker'
+import { countryName, localePath, type Locale } from '@/lib/i18n'
+import { ui } from '@/lib/messages/ui'
 
 export interface CheckerLottery {
   slug: string
@@ -20,6 +22,7 @@ export function TicketCheckerForm({
   main,
   extra,
   locked = false,
+  locale = 'en',
 }: {
   lotteries: CheckerLottery[]
   selected?: string
@@ -27,7 +30,10 @@ export function TicketCheckerForm({
   extra: number[]
   // One lottery only (e.g. on its results page): no lottery picker, and the steps aren't numbered.
   locked?: boolean
+  locale?: Locale
 }) {
+  const t = ui(locale)
+  const action = localePath(locale, '/check-my-results')
   const router = useRouter()
   const [slug, setSlug] = useState(selected ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -36,7 +42,7 @@ export function TicketCheckerForm({
 
   const byCountry = new Map<string, CheckerLottery[]>()
   for (const l of [...lotteries].sort((a, b) => a.name.localeCompare(b.name))) {
-    const country = l.country ?? 'Other'
+    const country = countryName(l.country ?? 'Other', locale)
     byCountry.set(country, [...(byCountry.get(country) ?? []), l])
   }
 
@@ -47,15 +53,15 @@ export function TicketCheckerForm({
     const n = values('n')
     const x = values('x')
 
-    if (!slug) return setError('Choose a lottery first.')
-    if (n.length === 0) return setError('Enter at least one of your numbers.')
-    if (new Set(n).size !== n.length) return setError('Each main number can only be used once.')
+    if (!slug) return setError(t.errorNoLottery)
+    if (n.length === 0) return setError(t.errorNoNumbers)
+    if (new Set(n).size !== n.length) return setError(t.errorRepeated)
 
     setError(null)
     const query = new URLSearchParams({ lottery: slug })
     n.forEach((v) => query.append('n', v))
     x.forEach((v) => query.append('x', v))
-    router.push(`${CHECKER_PATH}?${query}`, { scroll: false })
+    router.push(`${action}?${query}`, { scroll: false })
   }
 
   // Jump to the next box once two digits are in.
@@ -67,13 +73,13 @@ export function TicketCheckerForm({
   }
 
   return (
-    <form action={CHECKER_PATH} method="get" onSubmit={onSubmit} className="rounded-[1.5rem] bg-white p-4 text-foreground shadow-[0_20px_40px_-24px_rgb(0_0_0/0.6)] sm:p-6">
+    <form action={action} method="get" onSubmit={onSubmit} className="rounded-[1.5rem] bg-white p-4 text-foreground shadow-[0_20px_40px_-24px_rgb(0_0_0/0.6)] sm:p-6">
       {locked ? (
         <input type="hidden" name="lottery" value={slug} />
       ) : (
       <>
       <label htmlFor="lottery" className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
-        1. Your lottery
+        1. {t.yourLottery}
       </label>
       <select
         id="lottery"
@@ -85,7 +91,7 @@ export function TicketCheckerForm({
         }}
         className="font-display mt-2 block w-full rounded-2xl bg-background px-4 py-3 text-base font-bold ring-1 ring-black/10 focus:outline-none focus:ring-2 focus:ring-rose-500"
       >
-        <option value="">Choose a lottery…</option>
+        <option value="">{t.chooseLottery}</option>
         {[...byCountry.keys()].sort((a, b) => a.localeCompare(b)).map((country) => (
           <optgroup key={country} label={country}>
             {byCountry.get(country)!.map((l) => (
@@ -102,28 +108,29 @@ export function TicketCheckerForm({
       {lottery && (
         <div key={lottery.slug}>
           <p className={`${locked ? '' : 'mt-5 '}text-xs font-bold uppercase tracking-[0.16em] text-muted`}>
-            {locked ? '' : '2. '}Your {lottery.shape.main} numbers
+            {locked ? '' : '2. '}
+            {t.yourNumbers(lottery.shape.main)}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {Array.from({ length: lottery.shape.main }, (_, i) => (
-              <BallInput key={i} name="n" label={`Number ${i + 1}`} defaultValue={keepValues ? main[i] : undefined} onInput={onInput} />
+              <BallInput key={i} name="n" label={t.numberLabel(i + 1)} defaultValue={keepValues ? main[i] : undefined} onInput={onInput} />
             ))}
           </div>
 
           {lottery.shape.extra > 0 && (
             <>
               <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-muted">
-                Your extra number{lottery.shape.extra === 1 ? '' : 's'}
-                <span className="ml-1 font-medium normal-case tracking-normal">(e.g. Powerball, Mega Ball, Lucky Stars)</span>
+                {t.yourExtra(lottery.shape.extra)}
+                <span className="ml-1 font-medium normal-case tracking-normal">{t.extraExamples}</span>
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {Array.from({ length: lottery.shape.extra }, (_, i) => (
-                  <BallInput key={i} name="x" label={`Extra number ${i + 1}`} gold defaultValue={keepValues ? extra[i] : undefined} onInput={onInput} />
+                  <BallInput key={i} name="x" label={t.extraLabel(i + 1)} gold defaultValue={keepValues ? extra[i] : undefined} onInput={onInput} />
                 ))}
               </div>
             </>
           )}
-          <p className="mt-3 text-xs text-muted">Leave boxes empty to check fewer numbers.</p>
+          <p className="mt-3 text-xs text-muted">{t.leaveEmpty}</p>
         </div>
       )}
 
@@ -137,7 +144,7 @@ export function TicketCheckerForm({
         type="submit"
         className="font-display mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-rose-500 px-6 py-3.5 text-base font-bold text-white transition hover:bg-rose-400 sm:w-auto"
       >
-        <Search size={18} /> Check my numbers
+        <Search size={18} /> {t.checkNumbers}
       </button>
     </form>
   )

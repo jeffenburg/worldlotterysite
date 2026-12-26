@@ -5,6 +5,8 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
+import { switchPath, type Locale } from '@/lib/i18n'
+import { ui } from '@/lib/messages/ui'
 
 type NavLink = { href: string; label: string; icon: ReactNode }
 
@@ -38,7 +40,27 @@ export function DesktopNav({ links }: { links: NavLink[] }) {
   )
 }
 
-export function MobileNav({ links }: { links: NavLink[] }) {
+// Links to this same page in the other language, or to that language's homepage if it isn't translated.
+export function LanguageLink({ locale }: { locale: Locale }) {
+  const pathname = usePathname()
+  const other = locale === 'en' ? 'es' : 'en'
+
+  return (
+    // A plain link: each language has its own root layout, so switching is a full page load anyway.
+    <a
+      href={switchPath(pathname, other)}
+      hrefLang={other}
+      lang={other}
+      aria-label={ui(locale).switchToLabel}
+      title={ui(locale).switchToLabel}
+      className="font-display flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-sm font-bold text-white transition hover:bg-white/25"
+    >
+      {other.toUpperCase()}
+    </a>
+  )
+}
+
+export function MobileNav({ links, locale }: { links: NavLink[]; locale: Locale }) {
   const [open, setOpen] = useState(false)
   const isActive = useIsActive()
 
@@ -48,7 +70,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label="Toggle menu"
+        aria-label={ui(locale).toggleMenu}
         className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
       >
         {open ? <X size={20} /> : <Menu size={20} />}
