@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { LogoMark } from './site-header'
+import { COUNTRY_GUIDES } from '@/lib/country-guides'
 import { HOT_COLD_GAMES, type HotColdKey } from '@/lib/draw-history'
 import { countryName, localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
@@ -24,6 +25,7 @@ export function SiteFooter({ lotteries, pages, posts, locale = 'en' }: { lotteri
     ['/lottery-tax-calculator', t.tax],
     ['/check-my-results', common.checkMyResults],
     ...Object.entries(HOT_COLD_GAMES).map(([key, game]) => [game.path, t.hotCold(hotCold.games[key as HotColdKey].name)]),
+    ...Object.values(COUNTRY_GUIDES).filter((g) => g.locale === locale).map((g) => [g.path, g.footer]),
   ]
   const countries = [...new Set(lotteries.map((l) => l.country).filter(Boolean))] as string[]
 

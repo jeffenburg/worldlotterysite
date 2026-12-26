@@ -104,6 +104,12 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 - `/lottery-tax-calculator`: rates by country in `lib/lottery-tax.ts`, with its sources and the date they were checked. Only add places with a source, and change the date in the `tax` messages when you re-check.
 - `/biggest-lottery-jackpots`: live ranking. `lib/rollovers.ts` works out how many draws a jackpot has gone without a winner from the stored jackpots, and says nothing when they can't show it (fixed prizes, unchanged jackpots). Jackpot odds are in `lib/odds.ts`, which leaves out lotteries whose rules we haven't confirmed.
 
+## Country guides ("play from ...")
+
+- `/play-from-ireland` (English) and `/es/jugar-desde-peru` (Spanish): how to play through theLotter from one country, with live jackpots and draw times on that country's clock. Text is in `frontend/content/play-from/`, listed in `lib/country-guides.ts`, drawn by `views/country-guide-page.tsx`. Each exists in **one language only**, so it isn't in `PATHS` and has no hreflang links. The sitemap and footer follow by themselves.
+- Before adding a country, check that it's in theLotter's sign-up form, and check its tax and gambling advertising rules. The text must say what we couldn't confirm, and must not claim that playing is legal there unless a source says so.
+- They hold dated facts (theLotter's minimum orders, tax, law): re-check them with the quarterly fact check and change `updated` and `checked`.
+
 ## Caching and SEO plumbing (frontend)
 
 - **Pages are cached for 5 minutes** (ISR). API fetches use `next: { revalidate: 300 }` (`API_REVALIDATE_SECONDS` in `lib/api.ts`), the root layout sets `revalidate = 300`, and each `[slug]` route returns `[]` from `generateStaticParams` so pages are built on first visit and then cached. **Admin edits take up to 5 minutes to appear on the site.** Only `/lotteries` (country filter) and `/check-my-results` render per request, and their API data is still cached.

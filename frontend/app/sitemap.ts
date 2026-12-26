@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getLotteries, getPages, getPosts } from '@/lib/api'
 import { guidePages } from '@/lib/content'
+import { COUNTRY_GUIDES } from '@/lib/country-guides'
 import { HOT_COLD_GAMES } from '@/lib/draw-history'
 import { alternates, isTranslated, LOCALES, localePath } from '@/lib/i18n'
 import { isAvailableIn } from '@/lib/reviews'
@@ -36,6 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url('/biggest-lottery-jackpots'), lastModified: date(newestDraw), changeFrequency: 'daily', priority: 0.8 },
     { url: url('/lottery-draw-times'), changeFrequency: 'daily', priority: 0.8 },
     { url: url('/lottery-tax-calculator'), changeFrequency: 'monthly', priority: 0.7 },
+    // Each is in one language only, at its own address.
+    ...Object.values(COUNTRY_GUIDES).map((g) => ({ url: url(g.path), lastModified: date(g.updated), changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: url('/news'), lastModified: date(posts[0]?.published_at), changeFrequency: 'daily', priority: 0.7 },
     { url: url('/guides'), changeFrequency: 'weekly', priority: 0.5 },
     { url: url('/about'), changeFrequency: 'yearly', priority: 0.3 },
