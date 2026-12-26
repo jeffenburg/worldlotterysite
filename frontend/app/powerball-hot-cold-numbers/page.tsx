@@ -18,7 +18,7 @@ import {
 } from '@/lib/powerball-history'
 import { pageTitle } from '@/lib/site'
 import { hotColdStructuredData } from '@/lib/structured-data'
-import { accentFor } from '@/lib/theme'
+import { accentFor, COLD_ACCENT, HOT_ACCENT, type Accent } from '@/lib/theme'
 import { JsonLd } from '@/components/json-ld'
 import { LotteryBall } from '@/components/lottery-ball'
 import { RoundFlag } from '@/components/round-flag'
@@ -68,15 +68,15 @@ export default async function PowerballHotColdPage() {
   const faqs = [
     {
       question: 'What are the most common Powerball numbers?',
-      answer: `Since ${day(first.date)}, the most drawn white balls are ${list(hot.slice(0, 5))}. The most drawn red Powerball is ${hotRed[0].number}, which has come up ${hotRed[0].count} times.`,
+      answer: `Since ${day(first.date)}, the most drawn main numbers are ${list(hot.slice(0, 5))}. The most drawn Powerball is ${hotRed[0].number}, which has come up ${hotRed[0].count} times.`,
     },
     {
       question: 'What are the least common Powerball numbers?',
-      answer: `The least drawn white balls are ${list(cold.slice(0, 5))}. The least drawn red Powerball is ${coldRed[0].number}, with ${coldRed[0].count} appearances.`,
+      answer: `The least drawn main numbers are ${list(cold.slice(0, 5))}. The least drawn Powerball is ${coldRed[0].number}, with ${coldRed[0].count} appearances.`,
     },
     {
       question: 'Which Powerball number is most overdue?',
-      answer: `White ball ${overdue[0].number} has waited longest: ${overdue[0].drawsSince} draws without coming up. Among the red Powerballs it is ${overdueRed.number}, at ${overdueRed.drawsSince} draws.`,
+      answer: `Main number ${overdue[0].number} has waited longest: ${overdue[0].drawsSince} draws without coming up. Among the Powerballs it is ${overdueRed.number}, at ${overdueRed.drawsSince} draws.`,
     },
     {
       question: 'Do hot or cold numbers improve your chances?',
@@ -86,7 +86,7 @@ export default async function PowerballHotColdPage() {
     {
       question: 'Why do the counts start in October 2015?',
       answer:
-        'That is when Powerball moved to its current format: five white balls from 1 to 69 and one red Powerball from 1 to 26. Older draws used different ranges, so mixing them in would make some numbers look hot or cold when they are not.',
+        'That is when Powerball moved to its current format: five main numbers from 1 to 69 and one Powerball from 1 to 26. Older draws used different ranges, so mixing them in would make some numbers look hot or cold when they are not.',
     },
   ]
 
@@ -120,10 +120,10 @@ export default async function PowerballHotColdPage() {
           </p>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <HeroRow icon={<Flame size={14} />} label="Hottest" main={hot.slice(0, 5)} red={hotRed[0]} />
-            <HeroRow icon={<Snowflake size={14} />} label="Coldest" main={cold.slice(0, 5)} red={coldRed[0]} />
+            <HeroRow icon={<Flame size={14} />} label="Hottest" tone={HOT_ACCENT} main={hot.slice(0, 5)} red={hotRed[0]} />
+            <HeroRow icon={<Snowflake size={14} />} label="Coldest" tone={COLD_ACCENT} main={cold.slice(0, 5)} red={coldRed[0]} />
           </div>
-          <p className="mt-4 text-xs text-white/55">The gold ball is the red Powerball, which is drawn from its own set of 26.</p>
+          <p className="mt-4 text-xs text-white/55">Red is hot and blue is cold. The gold ball is the Powerball, which is drawn from its own set of 26.</p>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 bg-white/[0.04] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10">
@@ -146,23 +146,23 @@ export default async function PowerballHotColdPage() {
 
       <section className="pt-12">
         <SectionHeading
-          title="Hottest and coldest white balls"
+          title="Hottest and coldest main numbers"
           description={`If every number came up equally often, each would have been drawn about ${expectedMain} times by now.`}
         />
         <div className="grid gap-5 lg:grid-cols-2">
-          <BarCard title="Most drawn" rows={hot} max={hot[0].count} />
-          <BarCard title="Least drawn" rows={cold} max={hot[0].count} />
+          <BarCard title="Most drawn" tone={HOT_ACCENT} rows={hot} max={hot[0].count} />
+          <BarCard title="Least drawn" tone={COLD_ACCENT} rows={cold} max={hot[0].count} />
         </div>
       </section>
 
       <section className="pt-12">
         <SectionHeading
-          title="Hottest and coldest red Powerballs"
-          description={`Each of the 26 red balls would be expected about ${expectedRed} times.`}
+          title="Hottest and coldest Powerballs"
+          description={`Each of the 26 Powerballs would be expected about ${expectedRed} times.`}
         />
         <div className="grid gap-5 lg:grid-cols-2">
-          <BarCard title="Most drawn" rows={hotRed} max={hotRed[0].count} variant="bonus" />
-          <BarCard title="Least drawn" rows={coldRed} max={hotRed[0].count} variant="bonus" />
+          <BarCard title="Most drawn" tone={HOT_ACCENT} rows={hotRed} max={hotRed[0].count} variant="bonus" />
+          <BarCard title="Least drawn" tone={COLD_ACCENT} rows={coldRed} max={hotRed[0].count} variant="bonus" />
         </div>
       </section>
 
@@ -171,21 +171,21 @@ export default async function PowerballHotColdPage() {
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="rounded-[1.75rem] bg-surface p-6 ring-1 ring-black/5">
             <h3 className="font-display flex items-center gap-2 text-lg font-bold">
-              <Flame size={18} className={accent.text} /> Hot in the last {recent.length} draws
+              <Flame size={18} className={HOT_ACCENT.text} /> Hot in the last {recent.length} draws
             </h3>
             <ul className="mt-4 flex flex-wrap gap-3">
               {hottest(recentMain, 5).map((s) => (
-                <Chip key={s.number} stat={s} note={`${s.count} times`} />
+                <Chip key={s.number} stat={s} tone={HOT_ACCENT} note={`${s.count} times`} />
               ))}
             </ul>
           </div>
           <div className="rounded-[1.75rem] bg-surface p-6 ring-1 ring-black/5">
             <h3 className="font-display flex items-center gap-2 text-lg font-bold">
-              <Hourglass size={18} className={accent.text} /> Longest since last drawn
+              <Hourglass size={18} className={COLD_ACCENT.text} /> Longest since last drawn
             </h3>
             <ul className="mt-4 flex flex-wrap gap-3">
               {overdue.map((s) => (
-                <Chip key={s.number} stat={s} note={`${s.drawsSince} draws missed`} />
+                <Chip key={s.number} stat={s} tone={COLD_ACCENT} note={`${s.drawsSince} draws missed`} />
               ))}
             </ul>
           </div>
@@ -195,8 +195,8 @@ export default async function PowerballHotColdPage() {
       <section className="pt-12">
         <SectionHeading title="Every Powerball number" description="How many times each ball has been drawn, and when it last came up." />
         <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
-          <StatTable caption="White balls, 1 to 69" stats={main} columns="sm:columns-2" />
-          <StatTable caption="Red Powerball, 1 to 26" stats={red} />
+          <StatTable caption="Main numbers, 1 to 69" stats={main} columns="sm:columns-2" />
+          <StatTable caption="Powerball, 1 to 26" stats={red} />
         </div>
         <p className="mt-4 text-sm text-muted">
           Source:{' '}
@@ -232,7 +232,7 @@ export default async function PowerballHotColdPage() {
   )
 }
 
-function HeroRow({ icon, label, main, red }: { icon: ReactNode; label: string; main: BallStat[]; red: BallStat }) {
+function HeroRow({ icon, label, tone, main, red }: { icon: ReactNode; label: string; tone: Accent; main: BallStat[]; red: BallStat }) {
   return (
     <div>
       <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white/60">
@@ -240,25 +240,25 @@ function HeroRow({ icon, label, main, red }: { icon: ReactNode; label: string; m
       </p>
       <div className="mt-3 flex items-center gap-1.5 sm:gap-2">
         {main.map((s, i) => (
-          <LotteryBall key={s.number} number={s.number} accent={accent} index={i} />
+          <LotteryBall key={s.number} number={s.number} accent={tone} index={i} />
         ))}
         <span aria-hidden className="mx-0.5 h-8 w-px bg-white/20" />
-        <LotteryBall number={red.number} accent={accent} variant="bonus" index={main.length} />
+        <LotteryBall number={red.number} accent={tone} variant="bonus" index={main.length} />
       </div>
     </div>
   )
 }
 
-function BarCard({ title, rows, max, variant = 'main' }: { title: string; rows: BallStat[]; max: number; variant?: 'main' | 'bonus' }) {
+function BarCard({ title, tone, rows, max, variant = 'main' }: { title: string; tone: Accent; rows: BallStat[]; max: number; variant?: 'main' | 'bonus' }) {
   return (
     <div className="rounded-[1.75rem] bg-surface p-6 ring-1 ring-black/5">
       <h3 className="font-display text-lg font-bold">{title}</h3>
       <ul className="mt-4 space-y-3">
         {rows.map((s) => (
           <li key={s.number} className="flex items-center gap-3">
-            <LotteryBall number={s.number} accent={accent} size="sm" variant={variant} />
+            <LotteryBall number={s.number} accent={tone} size="sm" variant={variant} />
             <div aria-hidden className="h-3 flex-1 overflow-hidden rounded-full bg-background ring-1 ring-black/5">
-              <div className={`h-3 rounded-full ${variant === 'bonus' ? 'bg-gold' : accent.solid}`} style={{ width: `${(s.count / max) * 100}%` }} />
+              <div className={`h-3 rounded-full ${tone.solid}`} style={{ width: `${(s.count / max) * 100}%` }} />
             </div>
             <span className="w-20 shrink-0 text-right text-sm text-muted">{s.count} times</span>
           </li>
@@ -268,10 +268,10 @@ function BarCard({ title, rows, max, variant = 'main' }: { title: string; rows: 
   )
 }
 
-function Chip({ stat, note }: { stat: BallStat; note: string }) {
+function Chip({ stat, tone, note }: { stat: BallStat; tone: Accent; note: string }) {
   return (
     <li className="flex items-center gap-2 rounded-full bg-background py-1 pl-1 pr-3 ring-1 ring-black/5">
-      <LotteryBall number={stat.number} accent={accent} size="sm" />
+      <LotteryBall number={stat.number} accent={tone} size="sm" />
       <span className="text-sm text-muted">{note}</span>
     </li>
   )
