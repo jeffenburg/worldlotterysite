@@ -17,7 +17,6 @@ const en = {
   countdownLabel: (d: number, h: number, m: number, s: number) => `${d} days ${h} hours ${m} minutes ${s} seconds`,
 
   toggleMenu: 'Toggle menu',
-  switchTo: 'Español',
   switchToLabel: 'Ver en español',
 
   nextDraw: 'Next draw',
@@ -52,7 +51,6 @@ const es: typeof en = {
   countdownLabel: (d, h, m, s) => `${d} días ${h} horas ${m} minutos ${s} segundos`,
 
   toggleMenu: 'Abrir o cerrar el menú',
-  switchTo: 'English',
   switchToLabel: 'View in English',
 
   nextDraw: 'Próximo sorteo',

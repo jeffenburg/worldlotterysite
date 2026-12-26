@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Languages, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { switchPath, type Locale } from '@/lib/i18n'
 import { ui } from '@/lib/messages/ui'
 
@@ -44,7 +44,6 @@ export function DesktopNav({ links }: { links: NavLink[] }) {
 export function LanguageLink({ locale }: { locale: Locale }) {
   const pathname = usePathname()
   const other = locale === 'en' ? 'es' : 'en'
-  const t = ui(locale)
 
   return (
     // A plain link: each language has its own root layout, so switching is a full page load anyway.
@@ -52,12 +51,11 @@ export function LanguageLink({ locale }: { locale: Locale }) {
       href={switchPath(pathname, other)}
       hrefLang={other}
       lang={other}
-      aria-label={t.switchToLabel}
-      className="font-display flex h-10 items-center gap-1.5 rounded-full bg-white/15 px-3 text-sm font-bold text-white transition hover:bg-white/25"
+      aria-label={ui(locale).switchToLabel}
+      title={ui(locale).switchToLabel}
+      className="font-display flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-sm font-bold text-white transition hover:bg-white/25"
     >
-      <Languages size={16} />
-      <span className="sm:hidden">{other.toUpperCase()}</span>
-      <span className="hidden sm:inline">{t.switchTo}</span>
+      {other.toUpperCase()}
     </a>
   )
 }

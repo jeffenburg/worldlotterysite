@@ -42,12 +42,12 @@ export function SiteHeader({ locale = 'en' }: { locale?: Locale }) {
 
   return (
     <header className="site-header sticky top-0 z-30 text-white">
-      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 sm:py-3">
-        <Link href={localePath(locale, '/')} className="wiggle-on-hover flex items-center gap-2.5">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 py-2.5 sm:px-6 sm:py-3">
+        <Link href={localePath(locale, '/')} className="wiggle-on-hover flex items-center gap-2 min-[375px]:gap-2.5">
           <span className="wiggle-target">
             <LogoMark color="#ffc53d" iconClassName="text-ink" />
           </span>
-          <span className="font-display flex items-center gap-1.5 text-xl font-extrabold leading-none tracking-tight [text-shadow:0_2px_0_rgb(0_0_0/0.12)]">
+          <span className="font-display flex items-center gap-1.5 whitespace-nowrap text-base font-extrabold min-[345px]:text-lg min-[375px]:text-xl leading-none tracking-tight [text-shadow:0_2px_0_rgb(0_0_0/0.12)]">
             World Lottery
             <span className="inline-block -rotate-6 rounded-md bg-gold px-1.5 py-0.5 text-base text-ink shadow-[0_2px_0_rgb(0_0_0/0.18)] [text-shadow:none]">
               Site
@@ -56,7 +56,7 @@ export function SiteHeader({ locale = 'en' }: { locale?: Locale }) {
         </Link>
 
         <DesktopNav links={links} />
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <LanguageLink locale={locale} />
           <MobileNav links={links} locale={locale} />
         </div>
