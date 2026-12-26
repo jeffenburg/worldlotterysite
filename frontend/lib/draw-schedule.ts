@@ -10,6 +10,7 @@ const SCHEDULE: Record<string, { days: number[]; times: string[] }> = {
   'australia-saturday-lotto': { days: [6], times: ['21:30'] },
   'australia-weekday-windfall': { days: [1, 3, 5], times: ['21:30'] },
   'australian-powerball': { days: [4], times: ['21:30'] },
+  'austria-lotto': { days: [0, 3], times: ['18:47'] }, // plus every second Friday
   'canada-lotto-649': { days: [3, 6], times: ['22:30'] },
   'canada-ontario-49': { days: [3, 6], times: ['22:30'] },
   eurodreams: { days: [1, 4], times: ['21:00'] },
@@ -27,9 +28,10 @@ const SCHEDULE: Record<string, { days: number[]; times: string[] }> = {
   'mexico-chispazo': { days: EVERY_DAY, times: ['15:00', '21:15'] },
   'mexico-melate': { days: [0, 3, 5], times: ['21:15'] },
   'mexico-melate-retro': { days: [2, 6], times: ['21:15'] },
+  'peru-kabala': { days: [2, 4, 6], times: ['21:00'] },
   'peru-tinka': { days: [0, 3], times: ['21:00'] },
   'poland-lotto': { days: [2, 4, 6], times: ['21:50'] },
-  'poland-mini-lotto': { days: EVERY_DAY, times: ['22:00'] },
+  'poland-mini-lotto': { days: EVERY_DAY, times: ['21:50'] },
   'portugal-totoloto': { days: [3, 6], times: ['22:00'] },
   'romania-joker': { days: [0, 4], times: ['18:15'] },
   'romania-loto-649': { days: [0, 4], times: ['18:15'] },
@@ -89,8 +91,11 @@ export function weeklyDraws(lottery: Pick<Lottery, 'slug' | 'country'>, now: num
 export function upcomingDraws(lottery: Lottery, now: number): string[] {
   const live = lottery.next_draw_at && Date.parse(lottery.next_draw_at) > now ? new Date(lottery.next_draw_at).toISOString() : null
   const scheduled = weeklyDraws(lottery, now)
-  // With several draws a day, the live date can already be on the draw after the next one.
-  if (!live || (SCHEDULE[lottery.slug]?.times.length ?? 0) > 1) return scheduled.length > 0 ? scheduled : live ? [live] : []
+  if (!live) return scheduled
+  // theLotter moves on to the following draw when it stops selling tickets, hours before the balls come out. So
+  // a normal draw in the next day still counts if the live date is itself a normal one, rather than a moved draw.
+  const liveIsNormal = scheduled.some((at) => Math.abs(Date.parse(at) - Date.parse(live)) < HOUR)
+  if (liveIsNormal && Date.parse(scheduled[0]) < now + DAY) return scheduled
   return [live, ...scheduled.filter((at) => Date.parse(at) > Date.parse(live) + 12 * HOUR)]
 }
 

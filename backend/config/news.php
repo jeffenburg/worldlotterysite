@@ -14,6 +14,10 @@ return [
 
         // Only draws this recent are considered, so a first run never back-fills old wins.
         'max_age_days' => 7,
+
+        // Lotteries whose jackpot can drop without anyone winning it. France Loto resets after special draws
+        // such as the Grand Loto de Noël, and that draw's prize gets stored against the next ordinary one.
+        'skip' => ['france-loto'],
     ],
 
     // "Write with AI" in the admin: drafts news articles with Claude from the site's live data.
