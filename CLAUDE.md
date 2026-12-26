@@ -62,6 +62,13 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 - Tags on the redirect: `chan` is the visitor's country as a lowercase code (`gb`, `in`), the affiliate panel's "channel". `data1` is the page the click came from (`lotteries-usa-powerball`, `home`), or `unknown-{placement}` when the browser hides it. `chan` is in theLotter's affiliate FAQ; `data1` is the default name in the affiliate software theirs resembles, and theLotter hasn't confirmed it records it.
 - **Only `www.worldlotterysite.com` and the bare domain redirect and record clicks.** Any other host (localhost, Vercel previews) shows the address it would have used and sends nothing. If the site's domain changes, update `LIVE_HOSTS` in `frontend/lib/thelotter.ts` or the links stop working.
 
+## Visits and clicks
+
+- **Visits** are counted by Vercel Web Analytics (`frontend/components/visit-tracking.tsx`), shown on the project's Analytics tab in Vercel, not in our admin. It uses no cookies, only counts the live site, and leaves out query strings. It has to be enabled there, followed by a new deploy. On the free plan it covers 50,000 page views a month and shows the last month.
+- **Clicks** on play links are in our own `link_clicks` table and the admin's Clicks page, with a graph (`App\Services\ClickStats`, days in UTC).
+- **People or crawlers:** `App\Services\ClickClassifier` marks every click `person`, `unsure` or `crawler` (`visitor` column). It goes by the browser name (the `jaybizzle/crawler-detect` list), whether the browser reported a click or tap (`gesture`, from the `Sec-Fetch-User` header read in `/go/`), whether it came from one of our pages, and more than 10 clicks an hour from one IP address. The headline totals count `person` only. After changing a rule or updating the list, run `php artisan clicks:classify` to redo every stored click.
+- If what we record changes, update the privacy section in `views/about-text.en.tsx` and `about-text.es.tsx`.
+
 ## Languages (Spanish at `/es`)
 
 - English keeps its addresses at the root. Spanish has translated ones: `/es/loterias/{slug}`, `/es/resultados/{slug}`, `/es/comprobar-resultados`, `/es/numeros-calientes-y-frios-powerball`, `/es/quienes-somos`. Lottery slugs are the same in both. The map is `PATHS` in `frontend/lib/i18n.ts`.
@@ -127,6 +134,7 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 
 - `thelotter_slug`, `thelotter_id` and `jackpot_usd` were added to production by hand. Migration `2026_12_14_000000_sync_thelotter_columns...` adds them only if missing, so it's a no-op on production.
 - `lottery_draws.draw_time` (migration `2026_12_26_000000_add_draw_time...`) must exist in production **before** the code that uses it is deployed, because the API sorts by it.
+- `link_clicks.gesture` and `visitor` (migration `2026_12_27_000000_add_visitor...`) must also exist in production **before** their code is deployed, or clicks aren't saved. The migration classifies the clicks already stored.
 - `php artisan test` uses in-memory SQLite (phpunit.xml), so it never touches the live DB.
 
 ## Known loose ends

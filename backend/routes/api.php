@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\LinkClick;
 use App\Models\Lottery;
 use App\Models\Page;
 use App\Models\Post;
+use App\Services\ClickClassifier;
 use App\Services\NumberStats;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -65,7 +65,7 @@ Route::get('/posts/{slug}', function ($slug) {
 });
 
 // Called server-side by the Next.js /go/{slug} redirect handler.
-Route::post('/clicks', function (Request $request) {
+Route::post('/clicks', function (Request $request, ClickClassifier $classifier) {
     $data = $request->validate([
         'slug' => ['required', 'string', 'max:255'],
         'placement' => ['nullable', 'string', 'max:255'],
@@ -76,9 +76,10 @@ Route::post('/clicks', function (Request $request) {
         'city' => ['nullable', 'string', 'max:255'],
         'user_agent' => ['nullable', 'string', 'max:2000'],
         'referer' => ['nullable', 'string', 'max:2048'],
+        'gesture' => ['nullable', 'in:yes,no,none'],
     ]);
 
-    LinkClick::create($data);
+    $classifier->record($data);
 
     return response()->noContent();
 })->middleware('throttle:120,1');
