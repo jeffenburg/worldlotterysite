@@ -4,7 +4,7 @@ import type { Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import type { Lottery, LotteryDraw } from '@/lib/types'
 import { accentFor } from '@/lib/theme'
-import { formatDrawDay, formatMoney, hasJackpot } from '@/lib/format'
+import { formatDraw, formatMoney, hasJackpot } from '@/lib/format'
 import { isBonusBall, resultsPath } from '@/lib/results'
 import { LotteryBall } from './lottery-ball'
 import { RoundFlag } from './round-flag'
@@ -28,7 +28,7 @@ export function ResultRow({ draw, lottery, locale = 'en' }: { draw: LotteryDraw;
         <RoundFlag locale={locale} country={lottery.country} size="md" />
         <div className="min-w-0">
           <p className="font-display truncate font-bold">{lottery.name}</p>
-          <p className="text-xs text-muted">{formatDrawDay(draw.draw_date, 'short', locale)}</p>
+          <p className="text-xs text-muted">{formatDraw(draw, 'short', locale)}</p>
         </div>
       </div>
 

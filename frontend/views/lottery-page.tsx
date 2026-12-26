@@ -8,7 +8,8 @@ import { alternates, countryName, countrySuffix, localePath, type Locale } from 
 import { messages } from '@/lib/messages'
 import { ui } from '@/lib/messages/ui'
 import { accentFor, accentPanelStyle, GOLD_HEX } from '@/lib/theme'
-import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney, hasJackpot } from '@/lib/format'
+import { drawZone } from '@/lib/draw-zones'
+import { formatCompactMoney, formatDraw, formatMoney, hasJackpot } from '@/lib/format'
 import { playPath } from '@/lib/thelotter'
 import { hasLiveData, isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
@@ -23,6 +24,7 @@ import { SectionHeading } from '@/components/section-heading'
 import { NumberFrequency } from '@/components/number-frequency'
 import { LotteryCard } from '@/components/lottery-card'
 import { DrawCountdown } from '@/components/draw-countdown'
+import { NextDrawTime } from '@/components/next-draw-time'
 import { Sphere } from '@/components/sphere'
 import { RoundFlag } from '@/components/round-flag'
 
@@ -152,12 +154,32 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
                 <Calendar size={14} /> {common.nextDraw}
               </p>
               <div className="mt-2 sm:mt-3">
-                <DrawCountdown at={lottery.next_draw_at} variant="blocks" locale={locale} />
+                <DrawCountdown at={lottery.next_draw_at} variant="blocks" locale={locale} timeZone={drawZone(lottery)} />
               </div>
               {lottery.next_draw_at && (
                 <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
-                  <Clock size={13} /> {formatDrawDate(lottery.next_draw_at, locale)} · {formatDrawTime(lottery.next_draw_at, locale)}
+                  <Clock size={13} /> <span>
+                  <NextDrawTime at={lottery.next_draw_at} timeZone={drawZone(lottery)} locale={locale} />
+                </span>
                 </p>
+              )}
+              {/* Written pages can place the full results well down the page, so the numbers are answered here too. */}
+              {templateContent && latestDraw && mainNumbers.length > 0 && (
+                <div className="mt-4 border-t border-black/5 pt-4">
+                  <p className={`text-xs font-bold uppercase tracking-[0.16em] ${accent.text}`}>{t.latestNumbers}</p>
+                  <p className="mt-1 text-sm text-muted">{formatDraw(latestDraw, 'long', locale)}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {mainNumbers.map((n) => (
+                      <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" />
+                    ))}
+                    {otherNumbers.map((n) => (
+                      <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" variant="bonus" bonusLabel={common.bonusNumber} />
+                    ))}
+                  </div>
+                  <Link href={resultsPath(lottery.slug, locale)} className={`font-display mt-2 inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
+                    {t.allResultsFor(lottery.name)} <ChevronRight size={16} />
+                  </Link>
+                </div>
               )}
             </div>
           )}
@@ -187,7 +209,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
     latest: latestDraw && (
       <section className="pt-10">
         <SectionHeading
-          kicker={formatDrawDay(latestDraw.draw_date, 'short', locale)}
+          kicker={formatDraw(latestDraw, 'short', locale)}
           title={t.latestNumbers}
           description={hasJackpot(latestDraw.jackpot) ? t.drawJackpot(formatMoney(latestDraw.jackpot, latestDraw.jackpot_currency ?? lottery.jackpot_currency, locale)) : undefined}
         />
@@ -243,7 +265,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
                 key={draw.id}
                 className="flex flex-col gap-3 border-b border-black/5 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:gap-6 sm:px-6"
               >
-                <p className="font-display text-sm font-bold sm:w-32 sm:shrink-0">{formatDrawDay(draw.draw_date, 'short', locale)}</p>
+                <p className="font-display text-sm font-bold sm:w-32 sm:shrink-0">{formatDraw(draw, 'short', locale)}</p>
                 <div className="flex flex-1 flex-wrap gap-1.5">
                   {drawMain.map((n) => (
                     <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" />

@@ -36,7 +36,7 @@ Route::get('/lotteries/{slug}/draws', function ($slug) {
     $lottery = Lottery::where('slug', $slug)->where('active', true)->firstOrFail();
 
     return $lottery->draws()
-        ->select(['id', 'lottery_id', 'draw_date', 'jackpot', 'jackpot_currency'])
+        ->select(['id', 'lottery_id', 'draw_date', 'draw_time', 'jackpot', 'jackpot_currency'])
         ->with('numbers:id,lottery_draw_id,type,number,position')
         ->get();
 });

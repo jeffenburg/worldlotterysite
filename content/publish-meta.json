@@ -32,6 +32,51 @@
       "meta_description": "EuroMillions vs EuroJackpot: same 5-from-50 format and jackpot odds, but different caps, prices, prize odds and tax. Here's which one suits you.",
       "excerpt": "Same format, same jackpot odds, very different caps and prizes. Here's how Europe's two big lotteries compare, and which one suits you."
     },
+    "france-loto": {
+      "file": "lotteries/france-loto.html",
+      "page_type": "lottery",
+      "title": "France Loto",
+      "meta_title": "France Lotto: Jackpot, Odds, Draw Days & How to Play",
+      "meta_description": "French Lotto explained: 5 numbers from 49 plus a Chance number, draws Monday, Wednesday and Saturday, full odds, the €30 million record, and tax.",
+      "excerpt": "How France Loto works, what its jackpot tells you, and your chances at every prize level.",
+      "lottery": {
+        "name": "France Loto",
+        "country": "France",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 1,
+        "description": "France's national lottery, drawn three times a week"
+      }
+    },
+    "hungary-otoslotto": {
+      "file": "lotteries/hungary-otoslotto.html",
+      "page_type": "lottery",
+      "title": "Ötöslottó",
+      "meta_title": "Otoslotto: Hungary Lotto 5/90 Jackpot, Odds & Prizes",
+      "meta_description": "Ötöslottó explained: 5 numbers from 90, drawn every Saturday in Hungary. Odds, what each prize pays, the five biggest jackpots and the 2026 price rise.",
+      "excerpt": "How Hungary's oldest lottery works, why its jackpot runs for months, and its biggest wins.",
+      "lottery": {
+        "name": "Otoslotto",
+        "country": "Hungary",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 0,
+        "description": "Hungary's oldest number lottery, drawn every Saturday"
+      }
+    },
+    "spain-bonoloto": {
+      "file": "lotteries/spain-bonoloto.html",
+      "page_type": "lottery",
+      "title": "BonoLoto",
+      "meta_title": "BonoLoto Spain: Daily Draw, Odds, Prizes & Tax",
+      "meta_description": "BonoLoto explained: Spain's nightly 6-from-49 lottery at €0.50 a line. How it compares with La Primitiva, what each number means, the odds and the tax.",
+      "excerpt": "How Spain's nightly lottery works, and how it compares with La Primitiva.",
+      "lottery": {
+        "name": "BonoLoto",
+        "country": "Spain",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 2,
+        "description": "Spain's nightly 6-from-49 lottery"
+      }
+    },
     "mexico-melate": {
       "file": "lotteries/mexico-melate.html",
       "page_type": "lottery",

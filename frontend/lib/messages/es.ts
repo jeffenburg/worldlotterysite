@@ -146,6 +146,7 @@ export const es: Messages = {
   lotteryResults: {
     notFound: 'Resultados no encontrados',
     metaTitle: (name) => `Resultados de ${name}: últimos números ganadores`,
+    metaTitles: {},
     metaDescription: (name, where, numbers, date) =>
       `Último resultado de ${name}${where}: ${numbers}, sorteo del ${date}. Sorteos anteriores, premios y próximo sorteo.`,
     metaDescriptionEmpty: (name, where) =>
@@ -167,7 +168,7 @@ export const es: Messages = {
     aboutText: (name, country) =>
       `Publicamos aquí los números ganadores de ${name} poco después de cada sorteo${country ? `, junto con los resultados de otras loterías de ${country} y del resto del mundo` : ''}.`,
     aboutLatest: (name, numbers, date) => `El resultado más reciente de ${name} fue ${numbers}, en el sorteo del ${date}.`,
-    aboutNext: (name, date, jackpot) => `El próximo sorteo de ${name} es el ${date}${jackpot ? `, con un premio mayor estimado de ${jackpot}` : ''}.`,
+    aboutNext: (name, date, time, jackpot) => `El próximo sorteo de ${name} es el ${date}, ${time}${jackpot ? `, con un premio mayor estimado de ${jackpot}` : ''}.`,
     more: (name) => `Más sobre ${name}`,
     others: { kicker: 'Sigue comprobando', title: 'Más resultados de loterías' },
   },

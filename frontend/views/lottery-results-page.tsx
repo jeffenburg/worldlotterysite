@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, Calendar, ChevronRight, Clock, SearchCheck, Ticket } from 'lucide-react'
 import { getLotteries, getLottery } from '@/lib/api'
-import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney, hasJackpot } from '@/lib/format'
+import { drawZone } from '@/lib/draw-zones'
+import { formatCompactMoney, formatDraw, formatNextDrawDay, formatNextDrawTime, formatMoney, hasJackpot } from '@/lib/format'
 import { alternates, countryName, countrySuffix, localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import { playPath } from '@/lib/thelotter'
@@ -15,6 +16,7 @@ import { resultsStructuredData } from '@/lib/structured-data'
 import { JsonLd } from '@/components/json-ld'
 import { accentFor, GOLD_HEX } from '@/lib/theme'
 import { DrawCountdown } from '@/components/draw-countdown'
+import { NextDrawTime } from '@/components/next-draw-time'
 import { LotteryBall } from '@/components/lottery-ball'
 import { NumberFrequency } from '@/components/number-frequency'
 import { RoundFlag } from '@/components/round-flag'
@@ -34,9 +36,9 @@ export async function lotteryResultsMetadata(locale: Locale, slug: string): Prom
 
   return {
     // e.g. "Powerball Results – Latest Winning Numbers | World Lottery"
-    title: pageTitle(t.metaTitle(lottery.name)),
+    title: pageTitle(t.metaTitles[lottery.slug] ?? t.metaTitle(lottery.name)),
     description: latest
-      ? t.metaDescription(lottery.name, where, numbersText(latest), formatDrawDay(latest.draw_date, 'long', locale))
+      ? t.metaDescription(lottery.name, where, numbersText(latest), formatDraw(latest, 'long', locale))
       : t.metaDescriptionEmpty(lottery.name, where),
     alternates: alternates(locale, `/results/${lottery.slug}`),
   }
@@ -90,7 +92,7 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
           {latest ? (
             <>
               <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-white/60 sm:mt-6">
-                {t.latest} · {formatDrawDay(latest.draw_date, 'long', locale)}
+                {t.latest} · {formatDraw(latest, 'long', locale)}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-3">
                 {main.map((n, i) => (
@@ -143,11 +145,13 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
               )}
             </p>
             <div className="mt-2 text-white">
-              <DrawCountdown at={lottery.next_draw_at} variant="blocks" locale={locale} />
+              <DrawCountdown at={lottery.next_draw_at} variant="blocks" locale={locale} timeZone={drawZone(lottery)} />
             </div>
             {lottery.next_draw_at && (
               <p className="mt-2 flex items-center gap-1.5 text-xs text-white/55">
-                <Clock size={12} /> {formatDrawDate(lottery.next_draw_at, locale)} · {formatDrawTime(lottery.next_draw_at, locale)}
+                <Clock size={12} /> <span>
+                  <NextDrawTime at={lottery.next_draw_at} timeZone={drawZone(lottery)} locale={locale} />
+                </span>
               </p>
             )}
           </div>
@@ -200,7 +204,7 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
               const numbers = splitNumbers(draw)
               return (
                 <div key={draw.id} className="flex flex-col gap-3 border-b border-black/5 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:gap-6 sm:px-6">
-                  <p className="font-display text-sm font-bold sm:w-40 sm:shrink-0">{formatDrawDay(draw.draw_date, 'short', locale)}</p>
+                  <p className="font-display text-sm font-bold sm:w-40 sm:shrink-0">{formatDraw(draw, 'short', locale)}</p>
                   <div className="flex flex-1 flex-wrap gap-1.5">
                     {numbers.main.map((n) => (
                       <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" />
@@ -253,13 +257,14 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
           <div className="mt-3 space-y-3 leading-relaxed text-muted">
             <p>
               {t.aboutText(lottery.name, lottery.country && countryName(lottery.country, locale))}
-              {latest && ` ${t.aboutLatest(lottery.name, numbersText(latest), formatDrawDay(latest.draw_date, 'long', locale))}`}
+              {latest && ` ${t.aboutLatest(lottery.name, numbersText(latest), formatDraw(latest, 'long', locale))}`}
             </p>
             {lottery.next_draw_at && (
               <p>
                 {t.aboutNext(
                   lottery.name,
-                  formatDrawDate(lottery.next_draw_at, locale),
+                  formatNextDrawDay(lottery.next_draw_at, drawZone(lottery), locale),
+                  formatNextDrawTime(lottery.next_draw_at, drawZone(lottery), locale),
                   hasJackpot(lottery.jackpot) ? formatMoney(lottery.jackpot, lottery.jackpot_currency, locale) : null,
                 )}
               </p>

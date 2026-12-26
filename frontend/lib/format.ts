@@ -1,5 +1,6 @@
 import { INTL_LOCALE, type Locale } from './i18n'
 import { ui } from './messages/ui'
+import type { LotteryDraw } from './types'
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: '$',
@@ -81,33 +82,30 @@ export function formatDrawDate(value: string | null | undefined, locale: Locale 
   }).format(new Date(value))
 }
 
-export function formatDrawTime(value: string | null | undefined, locale: Locale = 'en'): string {
-  if (!value) return ''
+// "Tuesday, Dec 29, 2026": the day of an upcoming draw, in the given time zone.
+export function formatNextDrawDay(value: string, timeZone: string | undefined, locale: Locale = 'en'): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', timeZone }).format(new Date(value))
+}
 
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-    hour: 'numeric',
-    minute: '2-digit'
-  }).format(new Date(value))
+// "11:00 PM Eastern Time". The zone's name is always shown: a time without one means nothing to a visitor abroad.
+export function formatNextDrawTime(value: string, timeZone: string | undefined, locale: Locale = 'en'): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: 'numeric', minute: '2-digit', timeZone, timeZoneName: 'longGeneric' }).format(new Date(value))
 }
 
 // "Today", "Tomorrow", "in 4 days", or a short date for anything further out / in the past.
-export function formatRelativeDraw(value: string | null | undefined, locale: Locale = 'en'): string {
+// Days are counted where the lottery is drawn, so a late-night US draw isn't "tomorrow" because it is already tomorrow in London.
+export function formatRelativeDraw(value: string | null | undefined, locale: Locale = 'en', timeZone = 'UTC'): string {
   if (!value) return ui(locale).dateTba
 
   const target = new Date(value)
-  const now = new Date()
+  const dayNumber = (d: Date) => Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)) / (1000 * 60 * 60 * 24)
+  const diffDays = Math.round(dayNumber(target) - dayNumber(new Date()))
 
-  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
-  const diffDays = Math.round(
-    (startOfDay(target).getTime() - startOfDay(now).getTime()) / (1000 * 60 * 60 * 24)
-  )
-
-  if (diffDays < 0) return formatDrawDate(value, locale)
   if (diffDays === 0) return ui(locale).today
   if (diffDays === 1) return ui(locale).tomorrow
-  if (diffDays <= 6) return ui(locale).inDays(diffDays)
+  if (diffDays > 1 && diffDays <= 6) return ui(locale).inDays(diffDays)
 
-  return formatDrawDate(value, locale)
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: 'short', day: 'numeric', year: 'numeric', timeZone }).format(target)
 }
 
 // Draw dates are calendar dates stored as midnight UTC, so format them in UTC or they can
@@ -122,4 +120,13 @@ export function formatDrawDay(value: string | null | undefined, weekday: 'short'
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(value))
+}
+
+// The day of a past draw. Lotteries drawn more than once a day also have a time ("13:00", where it is
+// drawn), e.g. "Sat, Dec 26, 2026 · 1:00 PM".
+export function formatDraw(draw: Pick<LotteryDraw, 'draw_date' | 'draw_time'>, weekday: 'short' | 'long' | false = 'short', locale: Locale = 'en'): string {
+  const day = formatDrawDay(draw.draw_date, weekday, locale)
+  if (!draw.draw_time) return day
+  const time = new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(new Date(`1970-01-01T${draw.draw_time}:00Z`))
+  return `${day} · ${time}`
 }
