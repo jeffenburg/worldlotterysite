@@ -6,6 +6,7 @@ use App\Models\Lottery;
 use App\Models\LotteryDraw;
 use App\Models\Post;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Spots jackpots that have just been won and writes a news post about each one.
@@ -41,9 +42,34 @@ class JackpotWinNews
     {
         return Lottery::where('active', true)->get()
             ->flatMap(fn (Lottery $lottery) => $this->detect($lottery))
-            ->reject(fn (array $win) => Post::where('slug', $win['slug'])->exists())
-            ->map(fn (array $win) => $dryRun ? new Post($this->postFields($win)) : Post::create($this->postFields($win)))
+            ->reject(fn (array $win) => $this->alreadyPosted($win['slug'], $dryRun))
+            ->map(fn (array $win) => $dryRun ? new Post($this->postFields($win)) : $this->createPost($win))
             ->values();
+    }
+
+    // The log outlives the post, so a post deleted in the admin stays deleted.
+    private function alreadyPosted(string $slug, bool $dryRun): bool
+    {
+        if (DB::table('jackpot_news_log')->where('slug', $slug)->exists()) {
+            return true;
+        }
+        if (! Post::where('slug', $slug)->exists()) {
+            return false;
+        }
+        if (! $dryRun) {
+            DB::table('jackpot_news_log')->insertOrIgnore(['slug' => $slug]);
+        }
+
+        return true;
+    }
+
+    private function createPost(array $win): Post
+    {
+        return DB::transaction(function () use ($win) {
+            DB::table('jackpot_news_log')->insert(['slug' => $win['slug']]);
+
+            return Post::create($this->postFields($win));
+        });
     }
 
     /**
