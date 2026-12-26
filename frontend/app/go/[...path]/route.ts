@@ -1,19 +1,9 @@
 import { NextResponse, after } from 'next/server'
 import { EXTRA_PLAY_PATHS, isLiveHost, pageTag, theLotterPlayUrl } from '@/lib/thelotter'
 import { getPlayableSlugs, trackClick, type Gesture } from '@/lib/api'
+import { header, visitorDetails } from '@/lib/request'
 
 export const dynamic = 'force-dynamic'
-
-function header(request: Request, name: string): string | null {
-  const value = request.headers.get(name)
-  if (!value) return null
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    // A stray % (possible in a referer) must not break the redirect.
-    return value
-  }
-}
 
 // Browsers send Sec-Fetch-User only when a click, tap or key press opened the address. Page scripts can't
 // set these headers, and most crawlers don't. The backend uses this to tell people from crawlers.
@@ -38,25 +28,22 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   const known = slug === 'home' || slug in EXTRA_PLAY_PATHS ? null : await getPlayableSlugs()
   // If the lottery list couldn't be loaded, trust the slug rather than break real links.
   const target = known && !known.has(slug) ? 'home' : slug
-  const country = header(request, 'x-vercel-ip-country') ?? header(request, 'cf-ipcountry')
+  const visitor = visitorDetails(request)
   const referer = header(request, 'referer')
   const locale = new URL(request.url).searchParams.get('lang') === 'es' ? 'es' : 'en'
-  const url = theLotterPlayUrl(target, { country, page: pageTag(referer, placement ?? null), locale })
+  const url = theLotterPlayUrl(target, { country: visitor.country, page: pageTag(referer, placement ?? null), locale })
 
   if (!isLiveHost(request.headers.get('host'))) {
     return new NextResponse(`Test site: this click was not sent to theLotter or recorded.\nThe live site would go to:\n${url}\n`)
   }
 
-  // Geo headers are populated by Vercel (x-vercel-ip-*) or Cloudflare (cf-*); null elsewhere.
   const payload = {
     slug,
     placement: placement ?? null,
     target_url: url,
-    ip: header(request, 'x-forwarded-for')?.split(',')[0].trim() ?? header(request, 'x-real-ip'),
-    country,
+    ...visitor,
     region: header(request, 'x-vercel-ip-country-region'),
     city: header(request, 'x-vercel-ip-city'),
-    user_agent: header(request, 'user-agent'),
     referer,
     gesture: gesture(request),
   }

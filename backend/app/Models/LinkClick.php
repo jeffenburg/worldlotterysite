@@ -31,6 +31,26 @@ class LinkClick extends Model
         'visitor',
     ];
 
+    // Whether an address is on the public site.
+    public static function isOurSite(?string $url): bool
+    {
+        $host = strtolower((string) parse_url((string) $url, PHP_URL_HOST));
+
+        return in_array($host, ['www.worldlotterysite.com', 'worldlotterysite.com'], true);
+    }
+
+    /** The page the link was on: just its path on our site, and without the https:// elsewhere. */
+    public function shortReferer(): ?string
+    {
+        if (! $this->referer) {
+            return null;
+        }
+
+        return self::isOurSite($this->referer)
+            ? preg_replace('~^https?://[^/?#]+/?~i', '/', $this->referer)
+            : preg_replace('~^https?://(www\.)?~i', '', $this->referer);
+    }
+
     protected $casts = [
         'created_at' => 'datetime',
     ];

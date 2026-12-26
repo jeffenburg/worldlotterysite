@@ -67,8 +67,9 @@ export const aboutEs: AboutText = {
         <>
         <p>Aquí no hay cuentas, ni boletín de noticias, ni cookies publicitarias.</p>
         <p>
-          Contamos las visitas a nuestras páginas sin usar cookies, a través de Vercel, la empresa que aloja este sitio. Se registran la página, el
-          sitio del que vienes, tu país y ciudad, y el tipo de dispositivo y navegador. Solo vemos totales, no quién eres.
+          Contamos las visitas a nuestras páginas sin usar cookies. Registramos la página, la hora, el sitio del que vienes y tu país. Para contarte
+          una vez al día y no una vez por página, convertimos tu dirección IP y tu tipo de navegador en un código que cambia cada día. No guardamos la
+          dirección de estas visitas.
         </p>
         <p>
           También registramos los clics en los enlaces a theLotter: qué enlace se usó y en qué página, la hora, el tipo de navegador, tu dirección IP

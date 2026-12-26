@@ -3,11 +3,12 @@
 namespace App\Services;
 
 use App\Models\LinkClick;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-/** Click totals over a period, for the graph on the admin's Clicks page. Days are UTC. */
-class ClickStats
+/** Totals over a period, for the graphs on the admin's Visits and Clicks pages. Days are UTC. */
+class PeriodStats
 {
     // Length in days (null is everything) and what one bar covers.
     public const PERIODS = [
@@ -19,11 +20,11 @@ class ClickStats
     ];
 
     /** The first day of a period. Weeks and months start on their first day, so that every bar but the last is whole. */
-    public function start(string $period): Carbon
+    public function start(string $period, Builder $query): Carbon
     {
         ['days' => $days, 'bar' => $bar] = self::PERIODS[$period];
         if ($days === null) {
-            $first = LinkClick::min('created_at');
+            $first = $query->clone()->min('created_at');
 
             return $this->barStart($first ? Carbon::parse($first)->utc() : now(), $bar);
         }
@@ -34,14 +35,15 @@ class ClickStats
     }
 
     /**
-     * One entry per bar, empty ones included.
+     * One entry per bar, empty ones included. The query is for a table with created_at and visitor columns.
      *
+     * @param  string  $count  what to count, as SQL. It has to add up across days.
      * @return list<array{label: string, title: string, person: int, unsure: int, crawler: int}>
      */
-    public function bars(string $period): array
+    public function bars(string $period, Builder $query, string $count = 'count(*)'): array
     {
         $bar = self::PERIODS[$period]['bar'];
-        $start = $this->start($period);
+        $start = $this->start($period, $query);
 
         $bars = [];
         for ($day = $start->copy(); $day <= now(); $day = $day->copy()->add(1, $bar)) {
@@ -56,8 +58,8 @@ class ClickStats
             ];
         }
 
-        $rows = LinkClick::query()
-            ->select('visitor', DB::raw('date(created_at) as day'), DB::raw('count(*) as clicks'))
+        $rows = $query->clone()
+            ->select('visitor', DB::raw('date(created_at) as day'), DB::raw("{$count} as total"))
             ->where('created_at', '>=', $start)
             ->groupBy('day', 'visitor')
             ->toBase()
@@ -65,7 +67,7 @@ class ClickStats
         foreach ($rows as $row) {
             $key = $this->barStart(Carbon::parse($row->day), $bar)->toDateString();
             if (isset($bars[$key])) {
-                $bars[$key][$row->visitor] += (int) $row->clicks;
+                $bars[$key][$row->visitor] += (int) $row->total;
             }
         }
 

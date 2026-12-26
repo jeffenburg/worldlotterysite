@@ -4,8 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\LinkClick;
 use App\Models\User;
+use App\Services\BrowserName;
 use App\Services\ClickClassifier;
-use App\Services\ClickStats;
+use App\Services\PeriodStats;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -89,27 +90,27 @@ class ClickTrackingTest extends TestCase
         $this->click(['created_at' => '2026-12-25 23:59:59']);
         $this->click(['created_at' => '2026-12-25 08:00:00', 'visitor' => 'crawler']);
         $this->click(['created_at' => '2026-10-31 08:00:00']);
-        $stats = app(ClickStats::class);
+        $stats = app(PeriodStats::class);
 
-        $days = $stats->bars('7d');
+        $days = $stats->bars('7d', LinkClick::query());
         $this->assertCount(7, $days);
         $this->assertSame(['25 Dec', 1, 1], [$days[5]['label'], $days[5]['person'], $days[5]['crawler']]);
         $this->assertSame(['26 Dec', 1, 0], [$days[6]['label'], $days[6]['person'], $days[6]['crawler']]);
 
         // 21 December is the Monday of this week.
-        $weeks = $stats->bars('90d');
+        $weeks = $stats->bars('90d', LinkClick::query());
         $this->assertSame(['21 Dec', 2], [end($weeks)['label'], end($weeks)['person']]);
 
-        $this->assertCount(12, $stats->bars('12m'));
-        $this->assertSame([['Oct 2026', 1], ['Nov 2026', 0], ['Dec 2026', 2]], array_map(fn ($bar) => [$bar['label'], $bar['person']], $stats->bars('all')));
+        $this->assertCount(12, $stats->bars('12m', LinkClick::query()));
+        $this->assertSame([['Oct 2026', 1], ['Nov 2026', 0], ['Dec 2026', 2]], array_map(fn ($bar) => [$bar['label'], $bar['person']], $stats->bars('all', LinkClick::query())));
     }
 
     public function test_the_scale_is_round_and_reaches_the_highest_bar(): void
     {
-        $this->assertSame([0, 1], ClickStats::scale(0));
-        $this->assertSame([0, 1, 2, 3], ClickStats::scale(3));
-        $this->assertSame([0, 5, 10, 15], ClickStats::scale(13));
-        $this->assertSame([0, 500, 1000, 1500], ClickStats::scale(1234));
+        $this->assertSame([0, 1], PeriodStats::scale(0));
+        $this->assertSame([0, 1, 2, 3], PeriodStats::scale(3));
+        $this->assertSame([0, 5, 10, 15], PeriodStats::scale(13));
+        $this->assertSame([0, 500, 1000, 1500], PeriodStats::scale(1234));
     }
 
     public function test_the_clicks_page_opens_for_every_period_and_filters_by_visitor(): void
@@ -120,10 +121,31 @@ class ClickTrackingTest extends TestCase
 
         $this->click(['slug' => 'by-a-person', 'country' => 'GB']);
         $this->click(['slug' => 'by-a-crawler', 'country' => 'US', 'visitor' => 'crawler']);
-        foreach (array_keys(ClickStats::PERIODS) as $period) {
-            $this->get("/admin/clicks?period={$period}&everything=1")->assertOk()->assertSee('by-a-crawler');
+        foreach (array_keys(PeriodStats::PERIODS) as $period) {
+            $this->get("/admin/clicks?period={$period}&everything=1&visitor=all")->assertOk()->assertSee('by-a-crawler');
         }
-        $this->get('/admin/clicks?visitor=person')->assertOk()->assertSee('by-a-person')->assertDontSee('by-a-crawler');
+        $this->get('/admin/clicks')->assertOk()->assertSee('by-a-person')->assertDontSee('by-a-crawler');
         $this->get('/admin/clicks?period=nonsense&visitor[]=x')->assertOk();
+    }
+
+    public function test_the_table_shows_readable_browsers_pages_and_flags(): void
+    {
+        $this->assertSame('Chrome on Windows', BrowserName::readable(self::CHROME));
+        $this->assertSame('Safari on iPhone', BrowserName::readable(self::OLD_SAFARI));
+        $this->assertSame('Edge on Windows', BrowserName::readable(self::CHROME.' Edg/143.0.0.0'));
+        $this->assertSame('Samsung Internet on Android', BrowserName::readable('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36'));
+        $this->assertSame('Googlebot (crawler)', BrowserName::readable(self::GOOGLEBOT));
+        $this->assertSame('Not given', BrowserName::readable(null));
+
+        $short = fn (?string $referer) => (new LinkClick(['referer' => $referer]))->shortReferer();
+        $this->assertSame('/lotteries/usa-powerball', $short(self::OUR_PAGE));
+        $this->assertSame('/', $short('https://www.worldlotterysite.com'));
+        $this->assertSame('/results?x=1', $short('https://worldlotterysite.com/results?x=1'));
+        $this->assertSame('google.com/', $short('https://www.google.com/'));
+        $this->assertNull($short(null));
+
+        $this->click(['user_agent' => self::CHROME, 'referer' => self::OUR_PAGE, 'country' => 'MX', 'city' => 'Puebla']);
+        $this->actingAs(User::factory()->create())->get('/admin/clicks')
+            ->assertOk()->assertSee('Chrome on Windows')->assertSee('flags/mx.svg')->assertSee('Puebla, MX');
     }
 }
