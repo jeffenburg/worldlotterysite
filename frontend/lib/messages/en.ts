@@ -207,6 +207,31 @@ export const en = {
         .join(' + '),
   },
 
+  // The short {hotcold} summary inside lottery reviews. Lists arrive as ready-made HTML.
+  hotColdSummary: {
+    and: 'and',
+    // What the extra ball is called, for lotteries that draw only one kind of it.
+    extraNames: {
+      'usa-powerball': 'Powerball',
+      'usa-mega-millions': 'Mega Ball',
+      euromillions: 'Lucky Star',
+      eurojackpot: 'Euro number',
+      'spain-el-gordo': 'key number',
+    } as Record<string, string>,
+    extraName: 'bonus number',
+    intro: (draws: number, name: string, from: string, to: string) =>
+      `From the <strong>${draws} ${name} draws</strong> in our archive (${from} to ${to}), updated automatically after every draw:`,
+    hottest: (list: string, n: number, count: number) =>
+      `${list} ${n === 1 ? 'is the hottest main number' : 'are the hottest main numbers'}, drawn ${count === 1 ? 'once' : count === 2 ? 'twice' : `${count} times`}${n > 1 ? ' each' : ''}.`,
+    expected: (count: string) => `Pure chance would predict about ${count}.`,
+    hottestExtra: (extra: string, list: string, n: number, count: number) =>
+      `${n === 1 ? `The hottest ${extra} is` : `The hottest ${extra}s are`} ${list}, drawn ${count === 1 ? 'once' : count === 2 ? 'twice' : `${count} times`}${n > 1 ? ' each' : ''}.`,
+    oneMissing: (list: string) => `Only ${list} hasn't come up at all yet.`,
+    missing: (n: number, list: string, all: boolean) => `${n} main numbers haven't come up at all yet${all ? ': ' : ', including '}${list}.`,
+    noneMissing: 'Every main number has now come up at least once.',
+    allPowerball: 'See every Powerball number, counted since 2015',
+  },
+
   hotCold: {
     metaTitle: 'Powerball Hot and Cold Numbers',
     metaDescription: (hot: string, hotRed: number, cold: string, total: string, date: string) =>
