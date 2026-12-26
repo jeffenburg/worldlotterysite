@@ -109,8 +109,7 @@ const OLD_SITE_REDIRECTS: Record<string, string> = {
   "/turkey-sayisal-loto": "/lotteries",
   "/world-lottery-results/uk-lotto": "/results",
 
-  // Old guides, tools and site pages. /powerball-hot-cold-numbers is a stopgap until that page is back.
-  "/powerball-hot-cold-numbers": "/lotteries/usa-powerball",
+  // Old guides, tools and site pages.
   "/world-lottery-results": "/results",
   "/next-jackpots-draw": "/lotteries",
   "/play-online-scratch-cards": "/",
