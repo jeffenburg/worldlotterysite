@@ -9,6 +9,7 @@ class LotteryDraw extends Model
     protected $fillable = [
         'lottery_id',
         'draw_date',
+        'draw_time',
         'jackpot',
         'jackpot_currency',
         'source_url',

@@ -48,7 +48,8 @@ export function checkTicket(draws: LotteryDraw[], picks: { main: number[]; extra
         b.main.length - a.main.length ||
         b.extra.length - a.extra.length ||
         b.bonus.length - a.bonus.length ||
-        b.draw.draw_date.localeCompare(a.draw.draw_date),
+        b.draw.draw_date.localeCompare(a.draw.draw_date) ||
+        (b.draw.draw_time ?? '').localeCompare(a.draw.draw_time ?? ''),
     )
 }
 

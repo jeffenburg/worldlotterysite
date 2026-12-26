@@ -32,14 +32,15 @@ class Lottery extends Model
         'bonus_numbers_count' => 'integer',
     ];
 
+    // Newest first. draw_time only differs for lotteries drawn more than once a day.
     public function draws()
     {
-        return $this->hasMany(LotteryDraw::class)->orderByDesc('draw_date');
+        return $this->hasMany(LotteryDraw::class)->orderByDesc('draw_date')->orderByDesc('draw_time');
     }
 
     // Most recent draw for this lottery, loaded efficiently as a single relation.
     public function latestDraw()
     {
-        return $this->hasOne(LotteryDraw::class)->latestOfMany('draw_date');
+        return $this->hasOne(LotteryDraw::class)->latestOfMany(['draw_date', 'draw_time']);
     }
 }

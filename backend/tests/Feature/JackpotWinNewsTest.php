@@ -64,6 +64,32 @@ class JackpotWinNewsTest extends TestCase
         $this->assertSame(1, Post::count());
     }
 
+    public function test_a_deleted_post_is_not_written_again(): void
+    {
+        $lottery = $this->lottery(20_000_000, 20_000_000);
+        $this->draw($lottery, now()->subDays(2)->toDateString(), 80_000_000);
+        $this->artisan('news:jackpot-wins')->assertSuccessful();
+
+        Post::sole()->delete();
+        $this->artisan('news:jackpot-wins')->assertSuccessful();
+
+        $this->assertSame(0, Post::count());
+    }
+
+    public function test_a_post_from_before_the_log_stays_deleted_too(): void
+    {
+        $lottery = $this->lottery(20_000_000, 20_000_000);
+        $this->draw($lottery, now()->subDays(2)->toDateString(), 80_000_000);
+        $this->artisan('news:jackpot-wins')->assertSuccessful();
+        DB::table('jackpot_news_log')->delete();
+
+        $this->artisan('news:jackpot-wins')->assertSuccessful(); // sees the post and logs it
+        Post::sole()->delete();
+        $this->artisan('news:jackpot-wins')->assertSuccessful();
+
+        $this->assertSame(0, Post::count());
+    }
+
     public function test_no_post_when_the_jackpot_just_keeps_growing(): void
     {
         $lottery = $this->lottery(90_000_000, 90_000_000);

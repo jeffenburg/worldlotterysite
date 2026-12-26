@@ -4,6 +4,7 @@ import { localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import type { Lottery } from '@/lib/types'
 import { accentFor, SPHERE_HEXES } from '@/lib/theme'
+import { drawZone } from '@/lib/draw-zones'
 import { formatCompactMoney, formatUSD, hasJackpot } from '@/lib/format'
 import { DrawCountdown } from './draw-countdown'
 import { RoundFlag } from './round-flag'
@@ -123,7 +124,7 @@ export function HomeHero({ lotteries, locale = 'en' }: { lotteries: Lottery[]; l
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">{l.name}</span>
                         <span className="block truncate text-xs text-white/55">
-                          {messages(locale).common.nextDraw} <DrawCountdown at={l.next_draw_at} locale={locale} />
+                          {messages(locale).common.nextDraw} <DrawCountdown at={l.next_draw_at} locale={locale} timeZone={drawZone(l)} />
                         </span>
                       </span>
                       <span

@@ -44,10 +44,13 @@ export function DrawCountdown({
   at,
   variant = 'inline',
   locale = 'en',
+  timeZone,
 }: {
   at: string | null | undefined
   variant?: 'inline' | 'blocks'
   locale?: Locale
+  // Where the lottery is drawn, for "Today" and "Tomorrow"
+  timeZone?: string
 }) {
   const now = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   const t = ui(locale)
@@ -60,9 +63,9 @@ export function DrawCountdown({
   // Static text before the clock starts, or when the draw is far off.
   if (remaining === null || remaining > WEEK) {
     if (variant === 'blocks') {
-      return <span className="font-display text-2xl font-extrabold">{formatRelativeDraw(at, locale)}</span>
+      return <span className="font-display text-2xl font-extrabold">{formatRelativeDraw(at, locale, timeZone)}</span>
     }
-    return <span>{formatRelativeDraw(at, locale)}</span>
+    return <span>{formatRelativeDraw(at, locale, timeZone)}</span>
   }
 
   if (remaining <= 0) {
