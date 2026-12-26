@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Admin') · WorldLotterySite</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    {{-- The version changes with the file, so browsers don't keep using an old copy after an update. --}}
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ substr(md5_file(public_path('css/admin.css')), 0, 8) }}">
 </head>
 <body>
 @auth
@@ -18,6 +19,7 @@
             <a href="{{ route('admin.pages.index') }}" @class(['active' => request()->routeIs('admin.pages.*')])>Pages</a>
             <a href="{{ route('admin.posts.index') }}" @class(['active' => request()->routeIs('admin.posts.*')])>Posts</a>
             <a href="{{ route('admin.ai-writer.index') }}" @class(['active' => request()->routeIs('admin.ai-writer.*')])>✨ Write with AI</a>
+            <a href="{{ route('admin.visits.index') }}" @class(['active' => request()->routeIs('admin.visits.*')])>Visits</a>
             <a href="{{ route('admin.clicks.index') }}" @class(['active' => request()->routeIs('admin.clicks.*')])>Clicks</a>
         </nav>
         <div class="sidebar-footer">
