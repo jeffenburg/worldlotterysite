@@ -73,7 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Pages that exist in several languages are listed once per language, each pointing to the others.
   // Lotteries with only a written page are English only until it is translated.
-  const englishOnly = new Set(lotteries.filter((l) => !isAvailableIn(l, 'es')).map((l) => `/lotteries/${l.slug}`))
+  const englishOnly = new Set(lotteries.filter((l) => !isAvailableIn(l, 'es', pages)).map((l) => `/lotteries/${l.slug}`))
   return entries.flatMap((entry) => {
     const path = entry.url.slice(SITE_URL.length) || '/'
     if (!isTranslated(path) || englishOnly.has(path)) return [entry]

@@ -3,7 +3,6 @@
 import { guidePath } from './content'
 import { LOCALES, localePath, type Locale } from './i18n'
 import { messages } from './messages'
-import type { Review } from './reviews'
 import type { Lottery, Page, Post } from './types'
 import { absoluteUrl, SITE_NAME, SITE_URL } from './site'
 
@@ -92,7 +91,7 @@ function faqPage(faqs: { question: string; answer: string }[]): Thing {
 
 const graph = (...things: (Thing | null)[]): Thing => ({ '@context': 'https://schema.org', '@graph': things.filter(Boolean) })
 
-export function lotteryStructuredData(lottery: Lottery, page: Page | Review | null, description?: string, locale: Locale = 'en'): Thing {
+export function lotteryStructuredData(lottery: Lottery, page: Page | null, description?: string, locale: Locale = 'en'): Thing {
   const path = `/lotteries/${lottery.slug}`
   // Only pages with written CMS content count as articles; the rest are data pages.
   const hasArticle = Boolean(page?.content && page.content.replace(/\{[a-z]+\}/g, '').replace(/<[^>]+>/g, '').trim().length > 200)

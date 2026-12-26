@@ -1,7 +1,7 @@
 import type { Lottery, LotteryDraw, Page, Post } from './types'
 import { localizeLottery, type Locale } from './i18n'
-import { isAvailableIn, translatedReview } from './reviews'
-import { routePlayLinks } from './thelotter'
+import { findReview, isAvailableIn } from './reviews'
+import { routePlayLinks, spanishLinks } from './thelotter'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api'
 
@@ -30,19 +30,23 @@ function withPlayLinks<T extends { content: string | null } | null>(item: T): T 
   return item?.content ? { ...item, content: routePlayLinks(item.content) } : item
 }
 
-function localize(lottery: Lottery, locale: Locale): Lottery {
-  const description = translatedReview(lottery.slug, locale)?.description
-  return { ...localizeLottery(lottery, locale), ...(description ? { description } : {}) }
+// The editor's ready-made links are English ones, so point those in Spanish pages at the Spanish addresses.
+function withPageLinks<T extends Page | null>(page: T): T {
+  const routed = withPlayLinks(page)
+  return routed?.content && routed.page_type.endsWith('_es') ? { ...routed, content: spanishLinks(routed.content) } : routed
 }
 
 // `locale` sets the language of the lottery names and descriptions. Lotteries that are only a written page
 // are left out of other languages until that text is translated.
-export function getLotteries(locale: Locale = 'en') {
-  return getJson<Lottery[]>('/lotteries').then((data) => (data ?? []).filter((l) => isAvailableIn(l, locale)).map((l) => localize(l, locale)))
+export async function getLotteries(locale: Locale = 'en'): Promise<Lottery[]> {
+  const [data, pages] = await Promise.all([getJson<Lottery[]>('/lotteries'), locale === 'en' ? [] : getPages()])
+  return (data ?? [])
+    .filter((l) => isAvailableIn(l, locale, pages))
+    .map((l) => (locale === 'en' ? l : { ...localizeLottery(l, locale), description: findReview(pages, l.slug, locale)?.excerpt ?? null }))
 }
 
 export function getLottery(slug: string, locale: Locale = 'en') {
-  return getJson<Lottery>(`/lotteries/${slug}`).then((l) => l && localize(l, locale))
+  return getJson<Lottery>(`/lotteries/${slug}`).then((l) => l && localizeLottery(l, locale))
 }
 
 // Every stored draw for one lottery, newest first (for the results checker).
@@ -51,11 +55,11 @@ export function getLotteryDraws(slug: string) {
 }
 
 export function getPages() {
-  return getJson<Page[]>('/pages').then((data) => (data ?? []).map((page) => withPlayLinks(page)))
+  return getJson<Page[]>('/pages').then((data) => (data ?? []).map((page) => withPageLinks(page)))
 }
 
 export function getPage(slug: string) {
-  return getJson<Page>(`/pages/${slug}`).then(withPlayLinks)
+  return getJson<Page>(`/pages/${slug}`).then(withPageLinks)
 }
 
 // Newest first. The API sorts too; sorting here keeps the order right even against an older backend.

@@ -1,4 +1,4 @@
-import type { Locale } from './i18n'
+import { localePath, type Locale } from './i18n'
 
 const AFFILIATE_ID = '8436'
 
@@ -117,5 +117,15 @@ export function routePlayLinks(html: string): string {
     if (!new RegExp(`[?&;]tl_affid=${AFFILIATE_ID}(?!\\d)`).test(address)) return link
     const slug = address.match(/\/(?:lottery-tickets|online-raffle)\/([a-z0-9-]+)/i)?.[1].toLowerCase() ?? 'home'
     return `href=${quote}${playPath(slug, 'article')}${quote}`
+  })
+}
+
+// Links in Spanish written content: our own pages in Spanish where they exist, and play links with
+// ?lang=es so theLotter opens in Spanish. Links that are already Spanish stay as they are.
+export function spanishLinks(html: string): string {
+  return html.replace(/href=(["'])(\/[^"']*)\1/gi, (link, quote: string, path: string) => {
+    if (!path.startsWith('/go/')) return `href=${quote}${localePath('es', path)}${quote}`
+    if (/[?&;]lang=/.test(path)) return link
+    return `href=${quote}${path}${path.includes('?') ? '&amp;' : '?'}lang=es${quote}`
   })
 }
