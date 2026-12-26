@@ -69,6 +69,116 @@ class TheLotterScraper
         }
 
         /*
+         * Currency
+         */
+        $currencySign =
+            $viewModel['cardViewModel']
+            ['lottery']
+            ['jackpot']
+            ['sign'] ?? null;
+
+        $currency = match ($currencySign) {
+            '€' => 'EUR',
+            '$' => 'USD',
+            '£' => 'GBP',
+            default => null,
+        };
+
+        if ($timeZone = config("lotteries.several_draws_a_day.{$lottery->slug}")) {
+            return $this->saveMissingDraws($lottery, $viewModel['drawsInfo']['draws'] ?? [], $timeZone, $lotteryInfo, $currency, $url);
+        }
+
+        /*
+         * Jackpot for this draw
+         */
+        $jackpot = null;
+
+        $activeDrawId =
+            $viewModel['drawResultViewModel']['activeDrawId']
+            ?? null;
+
+        $draws =
+            $viewModel['drawsInfo']['draws']
+            ?? [];
+
+        foreach ($draws as $drawInfo) {
+            if (
+                $activeDrawId !== null
+                && isset($drawInfo['id'])
+                && (int) $drawInfo['id'] === (int) $activeDrawId
+            ) {
+                $jackpot = $drawInfo['localJackpot'] ?? null;
+                break;
+            }
+        }
+
+        return $this->saveDraw($lottery, $draw, $lotteryInfo, $jackpot, $currency, $url);
+    }
+
+    /**
+     * For lotteries drawn more than once a day. TheLotter's page opens on one draw, which can be the next one
+     * while the one just held already has numbers, so each draw we don't have yet is fetched by its id.
+     * This also fills gaps back to our oldest draw, a few per run: the newest first, then some of the rest
+     * at random, so draws that never get numbers can't hold up the others.
+     */
+    private function saveMissingDraws(
+        Lottery $lottery,
+        array $draws,
+        string $timeZone,
+        ?array $lotteryInfo,
+        ?string $currency,
+        string $url
+    ): array {
+        $stored = $lottery->draws()->has('numbers')->get();
+        $have = $stored->map(fn (LotteryDraw $d) => $d->draw_date->format('Y-m-d').' '.$d->draw_time)->flip();
+        $oldest = $stored->min('draw_date')?->format('Y-m-d') ?? now($timeZone)->subDays(3)->toDateString();
+        $now = now($timeZone)->format('Y-m-d H:i');
+
+        $missing = collect($draws)
+            // localDrawDate is local time, although it's written with a Z: "2026-12-26T13:00:00.000Z"
+            ->map(fn (array $d) => ['at' => str_replace('T', ' ', substr($d['localDrawDate'] ?? '', 0, 16))] + $d)
+            ->filter(fn (array $d) => isset($d['id']) && $d['at'] >= $oldest && $d['at'] <= $now && !$have->has($d['at']))
+            ->sortByDesc('at')
+            ->values();
+
+        $newest = $missing->take(4);
+        $others = $missing->skip(4);
+
+        foreach ($newest->concat($others->shuffle()->take(6)) as $info) {
+            $response = Http::withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                ->timeout(15)
+                ->get('https://www.thelotter.com/fgmt/lottery-result-details/v/1.0.0/api/draw-info', ['drawId' => $info['id']]);
+
+            $draw = $response->successful() ? $response->json('drawResult') : null;
+
+            // No numbers yet, or not the draw we asked for: try again next time.
+            if (empty($draw['drawGameResultsInfo'][0]['winningNumbersRegular']) || (int) ($draw['drawRef'] ?? 0) !== (int) $info['id']) {
+                continue;
+            }
+
+            $this->saveDraw($lottery, $draw, $lotteryInfo, $info['localJackpot'] ?? null, $currency, $url);
+        }
+
+        $latest = $lottery->draws()->with('numbers')->first();
+        if (!$latest) {
+            throw new RuntimeException('No draws with winning numbers yet.');
+        }
+
+        return [
+            'draw_date' => trim($latest->draw_date->format('Y-m-d').' '.$latest->draw_time),
+            'main' => $latest->numbers->where('type', 'main')->pluck('number')->all(),
+        ];
+    }
+
+    private function saveDraw(
+        Lottery $lottery,
+        array $draw,
+        ?array $lotteryInfo,
+        int|float|string|null $jackpot,
+        ?string $currency,
+        string $url
+    ): array {
+        /*
          * Draw date
          */
         $drawDateTime =
@@ -84,6 +194,21 @@ class TheLotterScraper
             'Y-m-d',
             strtotime($drawDateTime)
         );
+
+        /*
+         * One result is kept per lottery and day. Where there are several draws a day
+         * (Chispazo: 15:00 and 21:15), that is the last one, so the history never mixes them.
+         */
+        foreach ($viewModel['drawsInfo']['draws'] ?? [] as $otherDraw) {
+            $otherDateTime = substr($otherDraw['localDrawDate'] ?? '', 0, 19);
+
+            if (
+                str_starts_with($otherDateTime, $drawDate)
+                && $otherDateTime > substr($drawDateTime, 0, 19)
+            ) {
+                throw new RuntimeException('Not the last draw of the day, so not saved.');
+            }
+        }
 
         /*
          * Result numbers
@@ -111,59 +236,26 @@ class TheLotterScraper
         );
 
         /*
-         * Jackpot for this draw
-         */
-        $jackpot = null;
-
-        $activeDrawId =
-            $viewModel['drawResultViewModel']['activeDrawId']
-            ?? null;
-
-        $draws =
-            $viewModel['drawsInfo']['draws']
-            ?? [];
-
-        foreach ($draws as $drawInfo) {
-            if (
-                $activeDrawId !== null
-                && isset($drawInfo['id'])
-                && (int) $drawInfo['id'] === (int) $activeDrawId
-            ) {
-                $jackpot = $drawInfo['localJackpot'] ?? null;
-                break;
-            }
-        }
-
-        /*
-         * Currency
-         */
-        $currencySign =
-            $viewModel['cardViewModel']
-            ['lottery']
-            ['jackpot']
-            ['sign'] ?? null;
-
-        $currency = match ($currencySign) {
-            '€' => 'EUR',
-            '$' => 'USD',
-            '£' => 'GBP',
-            default => null,
-        };
-
-        /*
          * Save draw
          */
-        $lotteryDraw = LotteryDraw::updateOrCreate(
-            [
-                'lottery_id' => $lottery->id,
-                'draw_date' => $drawDate,
-            ],
-            [
-                'jackpot' => $jackpot,
-                'jackpot_currency' => $currency,
-                'source_url' => $url,
-            ]
-        );
+        $drawTime = config("lotteries.several_draws_a_day.{$lottery->slug}")
+            ? date('H:i', strtotime($drawDateTime))
+            : '';
+
+        $sameDay = $lottery->draws()->with('numbers')->whereDate('draw_date', $drawDate)->get();
+
+        // Draws saved before they had times: recognise this one by its numbers.
+        $lotteryDraw = $sameDay->firstWhere('draw_time', $drawTime)
+            ?? $sameDay->first(fn (LotteryDraw $d) => $d->draw_time === ''
+                && $d->numbers->where('type', 'main')->pluck('number')->all() === $regularNumbers)
+            ?? new LotteryDraw(['lottery_id' => $lottery->id, 'draw_date' => $drawDate]);
+
+        $lotteryDraw->fill([
+            'draw_time' => $drawTime,
+            'jackpot' => $jackpot,
+            'jackpot_currency' => $currency,
+            'source_url' => $url,
+        ])->save();
 
         /*
          * Replace number rows for this draw.

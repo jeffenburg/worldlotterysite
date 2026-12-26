@@ -32,6 +32,51 @@
       "meta_description": "EuroMillions vs EuroJackpot: same 5-from-50 format and jackpot odds, but different caps, prices, prize odds and tax. Here's which one suits you.",
       "excerpt": "Same format, same jackpot odds, very different caps and prizes. Here's how Europe's two big lotteries compare, and which one suits you."
     },
+    "france-loto": {
+      "file": "lotteries/france-loto.html",
+      "page_type": "lottery",
+      "title": "France Loto",
+      "meta_title": "France Lotto: Jackpot, Odds, Draw Days & How to Play",
+      "meta_description": "French Lotto explained: 5 numbers from 49 plus a Chance number, draws Monday, Wednesday and Saturday, full odds, the €30 million record, and tax.",
+      "excerpt": "How France Loto works, what its jackpot tells you, and your chances at every prize level.",
+      "lottery": {
+        "name": "France Loto",
+        "country": "France",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 1,
+        "description": "France's national lottery, drawn three times a week"
+      }
+    },
+    "hungary-otoslotto": {
+      "file": "lotteries/hungary-otoslotto.html",
+      "page_type": "lottery",
+      "title": "Ötöslottó",
+      "meta_title": "Otoslotto: Hungary Lotto 5/90 Jackpot, Odds & Prizes",
+      "meta_description": "Ötöslottó explained: 5 numbers from 90, drawn every Saturday in Hungary. Odds, what each prize pays, the five biggest jackpots and the 2026 price rise.",
+      "excerpt": "How Hungary's oldest lottery works, why its jackpot runs for months, and its biggest wins.",
+      "lottery": {
+        "name": "Otoslotto",
+        "country": "Hungary",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 0,
+        "description": "Hungary's oldest number lottery, drawn every Saturday"
+      }
+    },
+    "spain-bonoloto": {
+      "file": "lotteries/spain-bonoloto.html",
+      "page_type": "lottery",
+      "title": "BonoLoto",
+      "meta_title": "BonoLoto Spain: Daily Draw, Odds, Prizes & Tax",
+      "meta_description": "BonoLoto explained: Spain's nightly 6-from-49 lottery at €0.50 a line. How it compares with La Primitiva, what each number means, the odds and the tax.",
+      "excerpt": "How Spain's nightly lottery works, and how it compares with La Primitiva.",
+      "lottery": {
+        "name": "BonoLoto",
+        "country": "Spain",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 2,
+        "description": "Spain's nightly 6-from-49 lottery"
+      }
+    },
     "mexico-melate": {
       "file": "lotteries/mexico-melate.html",
       "page_type": "lottery",
@@ -272,6 +317,165 @@
         "main_numbers_count": 6,
         "bonus_numbers_count": 1,
         "description": "Turkey's 6-from-90 lottery, with the same giant odds as SuperEnalotto"
+      }
+    },
+    "austria-lotto": {
+      "file": "lotteries/austria-lotto.html",
+      "page_type": "lottery",
+      "title": "Austria Lotto",
+      "meta_title": "Austria Lotto 6 aus 45: Odds, Prizes and Draws",
+      "meta_description": "Austria Lotto explained: 6 numbers from 45, a €1 million starting jackpot, 1 in 8.1 million odds, Friday bonus draws and tax-free prizes.",
+      "excerpt": "Six from 45, tax-free prizes, and a bonus ball that pays even when every other number is wrong.",
+      "lottery": {
+        "name": "Austria Lotto",
+        "country": "Austria",
+        "thelotter_slug": "austria-lotto",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Austria's 6-from-45 lottery, with a prize for matching the bonus ball alone"
+      }
+    },
+    "canada-ontario-49": {
+      "file": "lotteries/canada-ontario-49.html",
+      "page_type": "lottery",
+      "title": "Ontario 49",
+      "meta_title": "Ontario 49: Fixed Prizes, Odds and Draw Days",
+      "meta_description": "Ontario 49 explained: C$1 a play, 6 numbers from 49, a fixed C$2 million top prize, draws on Wednesday and Saturday, and every prize level.",
+      "excerpt": "A one-dollar game where you know every prize before the draw.",
+      "lottery": {
+        "name": "Ontario 49",
+        "country": "Canada",
+        "thelotter_slug": "canada-ontario-49",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Ontario's own C$1 lottery, with a fixed C$2 million top prize"
+      }
+    },
+    "japan-mini-loto": {
+      "file": "lotteries/japan-mini-loto.html",
+      "page_type": "lottery",
+      "title": "Japan Mini Loto",
+      "meta_title": "Japan Mini Loto: Odds, Prizes and How It Works",
+      "meta_description": "Japan Mini Loto explained: 5 numbers from 31, ¥200 a line, drawn every Tuesday, a top prize of about ¥10 million and odds of 1 in 169,911.",
+      "excerpt": "A small lottery with short odds: about ¥10 million for matching five numbers from 31.",
+      "lottery": {
+        "name": "Japan Mini Loto",
+        "country": "Japan",
+        "thelotter_slug": "japan-mini-loto",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 1,
+        "description": "Japan's weekly 5-from-31 lottery, with jackpot odds of 1 in 169,911"
+      }
+    },
+    "mexico-chispazo": {
+      "file": "lotteries/mexico-chispazo.html",
+      "page_type": "lottery",
+      "title": "Chispazo",
+      "meta_title": "Chispazo: Mexico's Twice-Daily Lottery Explained",
+      "meta_description": "Chispazo explained: 5 numbers from 28, two draws a day at 15:00 and 21:15, prizes from two matches, and jackpot odds of 1 in 98,280.",
+      "excerpt": "Two draws a day, odds of 1 in 98,280, and a prize pot that is always shared out.",
+      "lottery": {
+        "name": "Chispazo",
+        "country": "Mexico",
+        "thelotter_slug": "mexico-chispazo",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 0,
+        "description": "Mexico's twice-a-day 5-from-28 lottery"
+      }
+    },
+    "mexico-melate-retro": {
+      "file": "lotteries/mexico-melate-retro.html",
+      "page_type": "lottery",
+      "title": "Melate Retro",
+      "meta_title": "Melate Retro: Odds, Jackpot and Draw Days",
+      "meta_description": "Melate Retro explained: 6 numbers from 39, MXN 10 a line, draws on Tuesday and Saturday, a MXN 5 million starting jackpot and 1 in 3.3 million odds.",
+      "excerpt": "The older, smaller Melate: ten times easier to win, with a jackpot to match.",
+      "lottery": {
+        "name": "Melate Retro",
+        "country": "Mexico",
+        "thelotter_slug": "mexico-melate-retro",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Mexico's 6-from-39 lottery, with a jackpot from MXN 5 million"
+      }
+    },
+    "mexico-tris-clasico": {
+      "file": "lotteries/mexico-tris-clasico.html",
+      "page_type": "lottery",
+      "title": "Tris Clásico",
+      "meta_title": "Tris Clásico: Bets, Payouts and Odds Explained",
+      "meta_description": "Tris Clásico explained: five digits from 0 to 9, what each type of bet pays per peso, the odds of each one, and when Mexico's Tris draws take place.",
+      "excerpt": "Not a jackpot lottery: five digits, drawn in order, with fixed payouts per peso.",
+      "lottery": {
+        "name": "Tris Clásico",
+        "country": "Mexico",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 0,
+        "description": "Mexico's five-digit game, where the order of the digits counts"
+      }
+    },
+    "peru-kabala": {
+      "file": "lotteries/peru-kabala.html",
+      "page_type": "lottery",
+      "title": "Kábala",
+      "meta_title": "Kábala: Peru's Lottery, Prizes and Odds",
+      "meta_description": "Kábala explained: 6 numbers from 40, draws on Tuesday, Thursday and Saturday, 1 in 3.8 million jackpot odds, and what the Chau Chamba add-on pays.",
+      "excerpt": "Three draws a week, a growing Pozo Buenazo, and an add-on that pays a monthly wage.",
+      "lottery": {
+        "name": "Kábala",
+        "country": "Peru",
+        "thelotter_slug": "peru-kabala",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 0,
+        "description": "Peru's 6-from-40 lottery, drawn three nights a week"
+      }
+    },
+    "poland-mini-lotto": {
+      "file": "lotteries/poland-mini-lotto.html",
+      "page_type": "lottery",
+      "title": "Poland Mini Lotto",
+      "meta_title": "Poland Mini Lotto: Odds, Prizes and Draw Times",
+      "meta_description": "Poland Mini Lotto explained: 5 numbers from 42, 2 zł a line, a draw every night, a top prize of up to 500,000 zł and odds of 1 in 850,668.",
+      "excerpt": "A 2 zł line, a draw every night of the week, and only three ways to win.",
+      "lottery": {
+        "name": "Poland Mini Lotto",
+        "country": "Poland",
+        "thelotter_slug": "poland-mini-lotto",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 0,
+        "description": "Poland's nightly 5-from-42 lottery, at 2 zł a line in Poland"
+      }
+    },
+    "south-africa-daily-lotto": {
+      "file": "lotteries/south-africa-daily-lotto.html",
+      "page_type": "lottery",
+      "title": "South Africa Daily Lotto",
+      "meta_title": "South Africa Daily Lotto: Odds and Roll-Downs",
+      "meta_description": "South Africa Daily Lotto explained: 5 numbers from 36, R3 a play, a 21:00 draw every night, 1 in 376,992 odds and a jackpot that rolls down.",
+      "excerpt": "The lottery that empties its prize pot every night.",
+      "lottery": {
+        "name": "South Africa Daily Lotto",
+        "country": "South Africa",
+        "thelotter_slug": "south-africa-daily-lotto",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 0,
+        "description": "South Africa's nightly 5-from-36 lottery, with no rollovers"
+      }
+    },
+    "win-for-italia-team": {
+      "file": "lotteries/win-for-italia-team.html",
+      "page_type": "lottery",
+      "title": "Win for Italia Team",
+      "meta_title": "Win for Italia Team: Odds, Prizes and Rules",
+      "meta_description": "Win for Italia Team explained: Italy's new daily lottery, 6 numbers from 40, €2 a line, a top prize of at least €1 million, and money for Olympians.",
+      "excerpt": "Italy's newest lottery: a million-euro prize every evening, and a cut for the Olympic team.",
+      "lottery": {
+        "name": "Win for Italia Team",
+        "country": "Italy",
+        "thelotter_slug": "win-for-italia-team",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 0,
+        "description": "Italy's daily 6-from-40 lottery that funds its Olympic athletes"
       }
     }
   },

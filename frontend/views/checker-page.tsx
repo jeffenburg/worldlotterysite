@@ -6,7 +6,7 @@ import { alternates, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import { playPath } from '@/lib/thelotter'
 import { CHECKER_PATH, checkTicket, describeMatch, parsePicks, pickShape, type DrawMatch } from '@/lib/checker'
-import { formatDrawDay } from '@/lib/format'
+import { formatDraw, formatDrawDay } from '@/lib/format'
 import { resultsPath } from '@/lib/results'
 import { accentFor, SPHERE_HEXES, type Accent } from '@/lib/theme'
 import type { LotteryDraw } from '@/lib/types'
@@ -136,7 +136,7 @@ function Summary({ lotteryName, matches, draws, accent, locale }: { lotteryName:
           <>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{t.best}</p>
             <p className="font-display mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">
-              {t.bestOn(describeMatch(best, locale), formatDrawDay(best.draw.draw_date, 'long', locale))}
+              {t.bestOn(describeMatch(best, locale), formatDraw(best.draw, 'long', locale))}
             </p>
             <p className="mt-1 text-sm text-muted">
               {t.matchesIn(matches.length)} {checked}
@@ -162,7 +162,7 @@ function MatchRow({ match, accent, locale }: { match: DrawMatch; accent: Accent;
   return (
     <div className="flex flex-col gap-3 border-b border-black/5 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:gap-6 sm:px-6">
       <div className="sm:w-48 sm:shrink-0">
-        <p className="font-display text-sm font-bold">{formatDrawDay(match.draw.draw_date, 'short', locale)}</p>
+        <p className="font-display text-sm font-bold">{formatDraw(match.draw, 'short', locale)}</p>
         <p className={`font-display mt-0.5 text-sm font-extrabold ${accent.text}`}>{describeMatch(match, locale)}</p>
       </div>
       <div className="flex flex-1 flex-wrap gap-1.5">

@@ -143,6 +143,14 @@ export const en = {
   lotteryResults: {
     notFound: 'Results not found',
     metaTitle: (name: string) => `${name} Results – Latest Winning Numbers`,
+    // By slug, for lotteries that English speakers search for under another name than ours.
+    metaTitles: {
+      'france-loto': 'France Lotto Results – Latest French Loto Numbers',
+      'hungary-otoslotto': 'Otoslotto Results – Hungary Lotto 5/90 Winning Numbers',
+      'italy-millionday': 'Italy Million Day Results – 1 PM & 8:30 PM Numbers',
+      'spain-bonoloto': 'BonoLoto Results – Spain Daily Lotto Winning Numbers',
+      'usa-mega-millions': 'Mega Millions Winning Numbers & Next Drawing',
+    } as Record<string, string>,
     metaDescription: (name: string, where: string, numbers: string, date: string) =>
       `Latest ${name} result${where}: ${numbers}, drawn ${date}. See previous winning numbers, jackpots and the next draw.`,
     metaDescriptionEmpty: (name: string, where: string) =>
@@ -164,8 +172,8 @@ export const en = {
     aboutText: (name: string, country: string | null) =>
       `We publish the latest ${name} winning numbers here shortly after each draw${country ? `, alongside results for other lotteries in ${country} and around the world` : ''}.`,
     aboutLatest: (name: string, numbers: string, date: string) => `The most recent ${name} result was ${numbers} on ${date}.`,
-    aboutNext: (name: string, date: string, jackpot: string | null) =>
-      `The next ${name} draw is on ${date}${jackpot ? ` with an estimated jackpot of ${jackpot}` : ''}.`,
+    aboutNext: (name: string, date: string, time: string, jackpot: string | null) =>
+      `The next ${name} draw is on ${date} at ${time}${jackpot ? ` with an estimated jackpot of ${jackpot}` : ''}.`,
     more: (name: string) => `More about ${name}`,
     others: { kicker: 'Keep checking', title: 'More lottery results' },
   },

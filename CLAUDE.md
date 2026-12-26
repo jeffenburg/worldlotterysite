@@ -87,6 +87,9 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 - `/results` lists every lottery's latest result (newest first) plus an A–Z index by country. `/results/{slug}` is one lottery's results page, titled "{Name} Results – Latest Winning Numbers", with the latest numbers in the meta description.
 - Number types from the scraper: `main`, `bonus`, `additional` (e.g. Powerball, Mega Ball, Euro numbers) and `multiplier` (Powerball's Power Play). Use `splitNumbers` / `isBonusBall` from `frontend/lib/results.ts`. Multipliers aren't balls.
 - `draw_date` is a calendar date stored as midnight UTC. Format it with `formatDrawDay` (UTC) or it shows the previous day west of UTC.
+- **Lotteries with several draws a day** are listed with their time zone in `backend/config/lotteries.php`. Each draw is stored with a `draw_time` (local `HH:MM`, empty for every other lottery), and the scraper fetches every recent draw it hasn't stored by theLotter's draw id, so it also fills gaps. Show draws with `formatDraw`, which adds the time.
+- **Next draw times** are shown in the draw's own time zone (`frontend/lib/draw-zones.ts`, by country), with the visitor's time below when it differs (`components/next-draw-time.tsx`). A lottery in a new country needs its zone there, or it shows UTC.
+- Results-page titles that differ from the standard one, to match what people search for, are in `lotteryResults.metaTitles` in `lib/messages/en.ts`.
 - `GET /api/lotteries/{slug}` returns the 8 latest draws plus `number_stats` (`App\Services\NumberStats`), which counts numbers across **every** stored draw. Draw history starts in late September 2026.
 - `/check-my-results` is the results checker. It's a GET form (`?lottery=…&n=…&x=…`) that loads every draw from `GET /api/lotteries/{slug}/draws` and ranks matches in `frontend/lib/checker.ts`. Pages with query strings are `noindex`.
   - The checker's pick boxes come from the lottery's latest draw. `main` sets how many main numbers you pick. `additional` numbers (Powerball, Lucky Stars) are picked separately. `bonus` balls (Jolly, supplementaries) are matched against your main numbers.
@@ -109,12 +112,15 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 - **`{hotcold}` token:** on lottery CMS pages it renders a live hot/cold numbers summary (`components/hot-cold-summary.tsx`) from `number_stats`. Reviews use it instead of hand-written stats. It's not part of the default layout.
 - **Play links for products not in `lotteries`:** `EXTRA_PLAY_PATHS` in `frontend/lib/thelotter.ts` (e.g. `/go/spanish-loteria-de-navidad/...` for the Christmas raffle, which lives under theLotter's `/online-raffle/`).
 - **Lotteries without live data:** 14 lotteries theLotter doesn't sell (Baloto, UK Lotto, German Lotto, ...) have a written page only: no `thelotter_slug`, so no scraping, play button or results page. `hasLiveData` in `frontend/lib/results.ts` hides the empty parts. Their texts are `content/lotteries/*.html`, and the lottery details sit under `lottery` in `content/publish-meta.json`.
+- **Tris Clásico** (Mexico) is sold by theLotter but also has a written page only, on purpose: its results are five ordered digits with repeats, which the checker and number counts can't handle. Its play link comes from `EXTRA_PLAY_PATHS`. Don't give it a `thelotter_slug`.
+- **Several draws a day** (Chispazo): draws are stored one per lottery and date, so the scraper saves only the last draw of the day.
 - **Adding lotteries:** `php artisan lotteries:add-from-content` (from a checkout, not Render: `content/` isn't in the Docker image) adds any listed there that don't exist yet, with their pages. It leaves existing ones alone. `--replace-pages` also replaces written pages that already exist, after saving the old ones to `backend/storage/app/page-backups/`. `--dry-run` shows what it would do.
 - **Source HTML for written content** (reviews, guides, posts) lives in `content/`, with titles and descriptions in `content/publish-meta.json`. A quarterly scheduled task in the Claude app ("Quarterly fact check: lottery reviews and guides", 1 Mar/Jun/Sep/Dec) re-checks dated facts and drafts edits there; it never publishes.
 
 ## Database / tests
 
 - `thelotter_slug`, `thelotter_id` and `jackpot_usd` were added to production by hand. Migration `2026_12_14_000000_sync_thelotter_columns...` adds them only if missing, so it's a no-op on production.
+- `lottery_draws.draw_time` (migration `2026_12_26_000000_add_draw_time...`) must exist in production **before** the code that uses it is deployed, because the API sorts by it.
 - `php artisan test` uses in-memory SQLite (phpunit.xml), so it never touches the live DB.
 
 ## Known loose ends

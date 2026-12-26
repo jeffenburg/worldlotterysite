@@ -10,6 +10,8 @@ export interface LotteryDraw {
   id: number
   lottery_id: number
   draw_date: string
+  // Only for lotteries drawn more than once a day: the local time, e.g. "13:00". Empty for the rest.
+  draw_time?: string
   jackpot: string | null
   jackpot_currency: string | null
   source_url: string | null
