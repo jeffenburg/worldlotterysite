@@ -2,6 +2,7 @@
 // the site itself, an article, its FAQs and where the page sits in the site.
 import { LOCALES, localePath, type Locale } from './i18n'
 import { messages } from './messages'
+import type { Review } from './reviews'
 import type { Lottery, Page, Post } from './types'
 import { absoluteUrl, SITE_NAME, SITE_URL } from './site'
 
@@ -34,12 +35,12 @@ export function breadcrumbs(trail: [string, string][], locale: Locale = 'en'): T
   }
 }
 
-function article(type: 'Article' | 'NewsArticle', fields: { headline: string; path: string; description?: string; published?: string | null; modified?: string | null; image?: string | null }): Thing {
+function article(type: 'Article' | 'NewsArticle', fields: { headline: string; path: string; locale?: Locale; description?: string; published?: string | null; modified?: string | null; image?: string | null }): Thing {
   return {
     '@type': type,
     headline: fields.headline.slice(0, 110),
-    url: absoluteUrl(fields.path),
-    mainEntityOfPage: absoluteUrl(fields.path),
+    url: absoluteUrl(localePath(fields.locale ?? 'en', fields.path)),
+    mainEntityOfPage: absoluteUrl(localePath(fields.locale ?? 'en', fields.path)),
     ...(fields.description ? { description: fields.description } : {}),
     ...(fields.published ? { datePublished: fields.published } : {}),
     ...(fields.modified ? { dateModified: fields.modified } : {}),
@@ -47,7 +48,7 @@ function article(type: 'Article' | 'NewsArticle', fields: { headline: string; pa
     author: { '@id': ORGANIZATION_ID },
     publisher: { '@id': ORGANIZATION_ID },
     isPartOf: { '@id': WEBSITE_ID },
-    inLanguage: 'en',
+    inLanguage: fields.locale ?? 'en',
   }
 }
 
@@ -62,10 +63,10 @@ const plain = (html: string) =>
     .trim()
 
 // Questions and answers from a CMS page's FAQ section: the <h3> questions after an <h2> that
-// mentions "FAQ", up to the next <h2> or section token. Each answer runs until the next question.
+// mentions "FAQ" (or "Preguntas frecuentes"), up to the next <h2> or section token. Each answer runs until the next question.
 export function faqFromHtml(html: string | null | undefined): { question: string; answer: string }[] {
   if (!html) return []
-  const start = html.search(/<h2[^>]*>[^<]*\bFAQ/i)
+  const start = html.search(/<h2[^>]*>[^<]*(\bFAQ|\bpreguntas frecuentes)/i)
   if (start < 0) return []
   const rest = html.slice(start).replace(/^<h2[\s\S]*?<\/h2>/i, '')
   const end = rest.search(/<h2\b|\{[a-z]+\}/i)
@@ -90,7 +91,7 @@ function faqPage(faqs: { question: string; answer: string }[]): Thing {
 
 const graph = (...things: (Thing | null)[]): Thing => ({ '@context': 'https://schema.org', '@graph': things.filter(Boolean) })
 
-export function lotteryStructuredData(lottery: Lottery, page: Page | null, description?: string, locale: Locale = 'en'): Thing {
+export function lotteryStructuredData(lottery: Lottery, page: Page | Review | null, description?: string, locale: Locale = 'en'): Thing {
   const path = `/lotteries/${lottery.slug}`
   // Only pages with written CMS content count as articles; the rest are data pages.
   const hasArticle = Boolean(page?.content && page.content.replace(/\{[a-z]+\}/g, '').replace(/<[^>]+>/g, '').trim().length > 200)
@@ -98,7 +99,7 @@ export function lotteryStructuredData(lottery: Lottery, page: Page | null, descr
 
   return graph(
     breadcrumbs([[messages(locale).common.lotteries, '/lotteries'], [lottery.name, path]], locale),
-    hasArticle && page ? article('Article', { headline: page.meta_title || page.title, path, description, modified: page.updated_at }) : null,
+    hasArticle && page ? article('Article', { headline: page.meta_title || page.title, path, locale, description, modified: page.updated_at }) : null,
     faqs.length > 0 ? faqPage(faqs) : null,
   )
 }

@@ -200,6 +200,33 @@ export const es: Messages = {
         .join(' + '),
   },
 
+  hotColdSummary: {
+    and: 'y',
+    extraNames: {
+      'usa-powerball': 'Powerball',
+      'usa-mega-millions': 'Mega Ball',
+      euromillions: 'número Estrella',
+      eurojackpot: 'Euronúmero',
+      'spain-el-gordo': 'número clave',
+    },
+    extraName: 'número adicional',
+    intro: (draws, name, from, to) =>
+      `Según los <strong>${draws} sorteos de ${name}</strong> de nuestro archivo (del ${from} al ${to}), con datos que se actualizan solos después de cada sorteo:`,
+    hottest: (list, n, count) =>
+      n === 1
+        ? `El número principal más caliente es el ${list}, que ha salido ${count} ${count === 1 ? 'vez' : 'veces'}.`
+        : `Los números principales más calientes son ${list}, que han salido ${count} ${count === 1 ? 'vez' : 'veces'} cada uno.`,
+    expected: (count) => `Por puro azar, lo esperado sería cerca de ${count} ${count === '1' ? 'vez' : 'veces'}.`,
+    hottestExtra: (extra, list, n, count) =>
+      n === 1
+        ? `El ${extra} que más ha salido es el ${list}: ${count} ${count === 1 ? 'vez' : 'veces'}.`
+        : `En cuanto al ${extra}, los que más han salido son ${list}: ${count} ${count === 1 ? 'vez' : 'veces'} cada uno.`,
+    oneMissing: (list) => `Solo el ${list} no ha salido todavía.`,
+    missing: (n, list, all) => `Hay ${n} números principales que todavía no han salido${all ? ': ' : ', entre ellos '}${list}.`,
+    noneMissing: 'Todos los números principales ya han salido al menos una vez.',
+    allPowerball: 'Ver todos los números de Powerball, contados desde 2015',
+  },
+
   hotCold: {
     metaTitle: 'Números calientes y fríos de Powerball',
     metaDescription: (hot, hotRed, cold, total, date) =>
