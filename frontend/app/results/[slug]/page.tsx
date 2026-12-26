@@ -233,6 +233,13 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
             kicker="Trends"
             title={`Most drawn ${lottery.name} numbers`}
             description={`How often each number has come up ${statsPeriod(lottery.number_stats)}.`}
+            action={
+              lottery.slug === 'usa-powerball' ? (
+                <Link href="/powerball-hot-cold-numbers" className={`font-display inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
+                  All hot and cold numbers <ChevronRight size={16} />
+                </Link>
+              ) : undefined
+            }
           />
           <div className="rounded-[1.75rem] bg-surface p-6 ring-1 ring-black/5">
             <NumberFrequency lottery={lottery} />

@@ -105,6 +105,11 @@ export function resultsStructuredData(lottery: Lottery): Thing {
   return graph(breadcrumbs([['Results', '/results'], [`${lottery.name} results`, `/results/${lottery.slug}`]]))
 }
 
+// The Powerball hot and cold numbers page.
+export function hotColdStructuredData(path: string, faqs: { question: string; answer: string }[]): Thing {
+  return graph(breadcrumbs([['Results', '/results'], ['Powerball results', '/results/usa-powerball'], ['Hot and cold numbers', path]]), faqPage(faqs))
+}
+
 export function postStructuredData(post: Post, description?: string): Thing {
   const path = `/news/${post.slug}`
   return graph(
