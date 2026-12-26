@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\EditorLinkController;
 use App\Http\Controllers\Admin\LotteryController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\VisitController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -31,6 +32,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('write-with-ai', [AiWriterController::class, 'index'])->name('ai-writer.index');
         // Each draft is a paid API call, so cap how many can be requested in an hour.
         Route::post('write-with-ai', [AiWriterController::class, 'store'])->middleware('throttle:20,60')->name('ai-writer.store');
+        Route::get('visits', VisitController::class)->name('visits.index');
         Route::get('clicks', [ClickController::class, 'index'])->name('clicks.index');
         Route::post('editor-images', EditorImageController::class)->middleware('throttle:60,1')->name('editor-images.store');
         Route::get('editor-links', EditorLinkController::class)->name('editor-links.index');

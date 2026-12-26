@@ -63,8 +63,8 @@ export const aboutEn: AboutText = {
         <>
         <p>There are no accounts, no newsletter and no advertising cookies here.</p>
         <p>
-          We count visits to our pages without cookies, using Vercel, the company that hosts this site. It records the page, the site you came from,
-          your country and city, and your type of device and browser. We only see totals, not who you are.
+          We count visits to our pages without cookies. We record the page, the time, the site you came from and your country. To count you once a day
+          rather than once a page, we turn your IP address and browser type into a code that changes every day. We don&apos;t keep the address for these visits.
         </p>
         <p>
           We also record clicks on links to theLotter: which link was clicked and on which page, the time, your browser type, your IP address and the

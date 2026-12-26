@@ -4,23 +4,23 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\LinkClick;
-use App\Services\ClickStats;
+use App\Services\PeriodStats;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ClickController extends Controller
 {
-    public function index(Request $request, ClickStats $clickStats)
+    public function index(Request $request, PeriodStats $periodStats)
     {
         $search = trim((string) $request->query('q', ''));
-        $period = $this->choice($request, 'period', ClickStats::PERIODS, '30d');
-        $visitor = $this->choice($request, 'visitor', LinkClick::VISITORS, '');
+        $period = $this->choice($request, 'period', PeriodStats::PERIODS, '30d');
+        $visitor = $this->choice($request, 'visitor', [...LinkClick::VISITORS, 'all' => 'Everyone'], LinkClick::PERSON);
         // The graph shows people only unless asked for everything, because crawlers can dwarf them.
         $everything = $request->boolean('everything');
 
         $clicks = LinkClick::query()
-            ->when($visitor, fn ($query) => $query->where('visitor', $visitor))
+            ->when($visitor !== 'all', fn ($query) => $query->where('visitor', $visitor))
             ->when($search, fn ($query) => $query->where(fn ($q) => $q
                 ->where('slug', 'ilike', "%{$search}%")
                 ->orWhere('placement', 'ilike', "%{$search}%")
@@ -30,7 +30,7 @@ class ClickController extends Controller
             ->paginate(50)
             ->withQueryString();
 
-        $start = $clickStats->start($period);
+        $start = $periodStats->start($period, LinkClick::query());
 
         return view('admin.clicks.index', [
             'clicks' => $clicks,
@@ -38,7 +38,7 @@ class ClickController extends Controller
             'period' => $period,
             'visitor' => $visitor,
             'everything' => $everything,
-            'bars' => $clickStats->bars($period),
+            'bars' => $periodStats->bars($period, LinkClick::query()),
             'stats' => [
                 'Today' => $this->totals(now()->startOfDay()),
                 'Last 7 days' => $this->totals(now()->subDays(7)),

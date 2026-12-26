@@ -34,8 +34,7 @@ class ClickClassifier
 
     public function classify(?string $userAgent, ?string $referer, ?string $gesture): string
     {
-        $userAgent = trim((string) $userAgent);
-        if ($userAgent === '' || $this->crawlers->isCrawler($userAgent)) {
+        if ($this->isCrawler($userAgent)) {
             return LinkClick::CRAWLER;
         }
         if ($gesture === 'yes') {
@@ -48,7 +47,15 @@ class ClickClassifier
         }
 
         // Browsers say which of our pages the link was on. Programs that go straight to the address mostly don't.
-        return $this->isOurPage($referer) ? LinkClick::PERSON : LinkClick::UNSURE;
+        return LinkClick::isOurSite($referer) ? LinkClick::PERSON : LinkClick::UNSURE;
+    }
+
+    /** Whether the browser name is missing, or on the list of known crawlers and scripts. */
+    public function isCrawler(?string $userAgent): bool
+    {
+        $userAgent = trim((string) $userAgent);
+
+        return $userAgent === '' || $this->crawlers->isCrawler($userAgent);
     }
 
     /** Stores a click with its verdict. If it is one too many from its address, the hour's others change with it. */
@@ -104,12 +111,5 @@ class ClickClassifier
         }
 
         return $totals;
-    }
-
-    private function isOurPage(?string $referer): bool
-    {
-        $host = strtolower((string) parse_url((string) $referer, PHP_URL_HOST));
-
-        return in_array($host, ['www.worldlotterysite.com', 'worldlotterysite.com'], true);
     }
 }

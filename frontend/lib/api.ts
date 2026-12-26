@@ -102,15 +102,28 @@ export interface ClickPayload {
   gesture: Gesture
 }
 
-export async function trackClick(payload: ClickPayload): Promise<void> {
+export interface VisitPayload {
+  path: string
+  source: string | null
+  active: boolean
+  automated: boolean
+  ip: string | null
+  country: string | null
+  user_agent: string | null
+}
+
+export const trackClick = (payload: ClickPayload) => record('clicks', payload)
+export const trackVisit = (payload: VisitPayload) => record('visits', payload)
+
+async function record(endpoint: string, payload: ClickPayload | VisitPayload): Promise<void> {
   try {
-    await fetch(`${API_BASE}/clicks`, {
+    await fetch(`${API_BASE}/${endpoint}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(3000),
     })
   } catch {
-    // Tracking must never block or break the redirect.
+    // Tracking must never block or break the page or redirect.
   }
 }
