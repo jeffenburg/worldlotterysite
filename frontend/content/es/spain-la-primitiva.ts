@@ -72,7 +72,7 @@ export const laPrimitiva: Review = {
 <ul>
 <li><strong>La Primitiva:</strong> 6 números de 49, 1 € por apuesta, tres sorteos por semana y los acumulados más grandes de los tres.</li>
 <li><strong><a href="/es/loterias/spain-el-gordo">El Gordo de la Primitiva</a>:</strong> 5 números de 54 más un número clave, 1.50 € por apuesta, sorteo los domingos y un premio mayor inicial garantizado.</li>
-<li><strong><a href="/es/loterias/spain-bonoloto">Bonoloto</a>:</strong> el mismo formato de 6 de 49, pero más barato, con sorteo todos los días menos el domingo y premios más pequeños.</li>
+<li><strong><a href="/es/loterias/spain-bonoloto">Bonoloto</a>:</strong> el mismo formato de 6 de 49, a mitad de precio, con sorteo todas las noches y premios más pequeños.</li>
 </ul>
 <p>Ninguno de ellos es la famosa Lotería de Navidad, que es otra cosa: un sorteo de billetes con el número ya impreso, que se celebra cada 22 de diciembre.</p>
 <h2>¿Se puede jugar a La Primitiva desde fuera de España?</h2>

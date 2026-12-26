@@ -1,6 +1,11 @@
-import { baloto } from '@/content/es/colombia-baloto'
 import { lotoChile } from '@/content/es/chile-clasico-loto'
+import { baloto } from '@/content/es/colombia-baloto'
+import { chispazo } from '@/content/es/mexico-chispazo'
 import { melate } from '@/content/es/mexico-melate'
+import { melateRetro } from '@/content/es/mexico-melate-retro'
+import { trisClasico } from '@/content/es/mexico-tris-clasico'
+import { kabala } from '@/content/es/peru-kabala'
+import { bonoloto } from '@/content/es/spain-bonoloto'
 import { elGordo } from '@/content/es/spain-el-gordo'
 import { laPrimitiva } from '@/content/es/spain-la-primitiva'
 import type { Locale } from './i18n'
@@ -17,7 +22,12 @@ const REVIEWS: Record<Exclude<Locale, 'en'>, Record<string, Review>> = {
   es: {
     'chile-clasico-loto': lotoChile,
     'colombia-baloto': baloto,
+    'mexico-chispazo': chispazo,
     'mexico-melate': melate,
+    'mexico-melate-retro': melateRetro,
+    'mexico-tris-clasico': trisClasico,
+    'peru-kabala': kabala,
+    'spain-bonoloto': bonoloto,
     'spain-el-gordo': elGordo,
     'spain-la-primitiva': laPrimitiva,
   },
