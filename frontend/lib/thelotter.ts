@@ -9,8 +9,11 @@ const LIVE_HOSTS = new Set(['www.worldlotterysite.com', 'worldlotterysite.com'])
 
 // theLotter products that aren't in our lotteries table, with their path on theLotter.
 // Raffles (like Spain's Christmas lottery) live under /online-raffle/ rather than /lottery-tickets/.
+// Tris Clásico has a page but no thelotter_slug: its results are five ordered digits, which the
+// results checker and number counts can't handle.
 export const EXTRA_PLAY_PATHS: Record<string, string> = {
   'spanish-loteria-de-navidad': 'online-raffle/spanish-loteria-de-navidad',
+  'mexico-tris-clasico': 'lottery-tickets/mexico-tris-clasico',
 }
 
 // theLotter's Spanish address for each lottery (/es/jugar-loteria/{slug}/), read from the hreflang links on
@@ -18,6 +21,16 @@ export const EXTRA_PLAY_PATHS: Record<string, string> = {
 const SPANISH_SLUGS: Record<string, string> = {
   'mexico-melate': 'mexico-melate',
   'portugal-totoloto': 'portugal-totoloto',
+  'austria-lotto': 'austria-loto',
+  'canada-ontario-49': 'canada-ontario-49',
+  'japan-mini-loto': 'mini-loto-japon',
+  'mexico-chispazo': 'mexico-chispazo',
+  'mexico-melate-retro': 'mexico-melate-retro',
+  'mexico-tris-clasico': 'mexico-tris-clasico',
+  'peru-kabala': 'peru-kabala',
+  'poland-mini-lotto': 'polonia-mini-lotto',
+  'south-africa-daily-lotto': 'sudafrica-daily-lotto',
+  'win-for-italia-team': 'win-for-italia-team',
   'australia-oz-lotto': 'australia-oz-lotto',
   'australia-saturday-lotto': 'australia-saturday-lotto',
   'australia-weekday-windfall': 'australia-weekday-windfall',
