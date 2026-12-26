@@ -1,4 +1,4 @@
-import type { LotteryDraw, LotteryDrawNumber, NumberStats } from './types'
+import type { Lottery, LotteryDraw, LotteryDrawNumber, NumberStats } from './types'
 
 // Number types from the scraper: 'main', 'bonus', 'additional' (Powerball, Mega Ball, Euro numbers...)
 // and 'multiplier' (Powerball's Power Play). Multipliers aren't drawn balls, so they're kept apart.
@@ -24,6 +24,10 @@ export function numbersText(draw: LotteryDraw | null | undefined): string {
   const mainText = main.map((n) => n.number).join(', ')
   return bonus.length ? `${mainText} + ${bonus.map((n) => n.number).join(', ')}` : mainText
 }
+
+// Some lotteries only have a written page: nothing supplies their jackpots, draw times or results.
+// Those pages leave the live parts out rather than showing them empty.
+export const hasLiveData = (l: Lottery) => Boolean(l.thelotter_slug || l.next_draw_at || l.latest_draw || l.draws?.length)
 
 export const resultsPath = (slug: string) => `/results/${slug}`
 

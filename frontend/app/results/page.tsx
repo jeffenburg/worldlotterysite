@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Trophy } from 'lucide-react'
 import { getLotteries } from '@/lib/api'
 import { formatDrawDay } from '@/lib/format'
-import { resultsPath } from '@/lib/results'
+import { hasLiveData, resultsPath } from '@/lib/results'
 import { SPHERE_HEXES } from '@/lib/theme'
 import { ResultRow } from '@/components/result-row'
 import { RoundFlag } from '@/components/round-flag'
@@ -28,7 +28,7 @@ export default async function ResultsPage() {
 
   // A–Z by country, then lottery: an index of every results page (good for visitors and search engines).
   const byCountry = new Map<string, typeof lotteries>()
-  for (const l of [...lotteries].sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const l of lotteries.filter(hasLiveData).sort((a, b) => a.name.localeCompare(b.name))) {
     const country = l.country ?? 'Other'
     byCountry.set(country, [...(byCountry.get(country) ?? []), l])
   }

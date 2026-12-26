@@ -7,7 +7,7 @@ import { getLottery, getLotteries, getPage } from '@/lib/api'
 import { accentFor, accentPanelStyle, GOLD_HEX } from '@/lib/theme'
 import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney, hasJackpot } from '@/lib/format'
 import { playPath } from '@/lib/thelotter'
-import { isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
+import { hasLiveData, isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
 import { bestDescription, pageTitle } from '@/lib/site'
 import { lotteryStructuredData } from '@/lib/structured-data'
@@ -93,6 +93,7 @@ export default async function LotteryPage({
   const [latestDraw, ...previousDraws] = draws
   // Section headings get ids so the hero's "On this page" links can jump to them.
   const { html: templateContent, headings } = withHeadingIds(page?.content?.trim() ?? '')
+  const live = hasLiveData(lottery)
   const playUrl = playPath(lottery.thelotter_slug, 'hero')
 
   const mainNumbers = (latestDraw?.numbers ?? [])
@@ -116,16 +117,24 @@ export default async function LotteryPage({
         <Sphere color={GOLD_HEX} size={56} className="float right-[30%] bottom-6 opacity-70 hidden sm:block" style={{ animationDelay: '-2s' }} />
         <div aria-hidden className="grain absolute inset-0" />
 
-        <div className="relative grid gap-5 px-5 pb-5 pt-6 sm:gap-8 sm:px-10 sm:py-12 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <div className={`relative grid gap-5 px-5 pb-5 pt-6 sm:gap-8 sm:px-10 sm:py-12 ${live ? 'lg:grid-cols-[1.3fr_1fr] lg:items-end' : ''}`}>
           <div>
             <h1 className="font-display flex items-center gap-2.5 text-2xl font-extrabold sm:gap-3 sm:text-4xl">
               <RoundFlag country={lottery.country} size="lg" />
               {lottery.name}
             </h1>
-            <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-white/75 sm:mt-6">Current jackpot</p>
-            <p className="font-display text-[4rem] font-extrabold leading-[0.9] tracking-[-0.04em] [text-shadow:0_3px_0_rgb(0_0_0/0.15)] sm:text-[7.5rem]">
-              {hasJackpot(lottery.jackpot) ? formatCompactMoney(lottery.jackpot, lottery.jackpot_currency) : 'TBA'}
-            </p>
+            {live ? (
+              <>
+                <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-white/75 sm:mt-6">Current jackpot</p>
+                <p className="font-display text-[4rem] font-extrabold leading-[0.9] tracking-[-0.04em] [text-shadow:0_3px_0_rgb(0_0_0/0.15)] sm:text-[7.5rem]">
+                  {hasJackpot(lottery.jackpot) ? formatCompactMoney(lottery.jackpot, lottery.jackpot_currency) : 'TBA'}
+                </p>
+              </>
+            ) : (
+              (page?.excerpt || lottery.description) && (
+                <p className="mt-4 max-w-2xl text-lg leading-snug text-white/90 sm:mt-6 sm:text-2xl">{page?.excerpt || lottery.description}</p>
+              )
+            )}
             {playUrl && (
               <a
                 id="hero-play"
@@ -140,19 +149,21 @@ export default async function LotteryPage({
             )}
           </div>
 
-          <div className="rounded-[1.5rem] bg-white p-4 text-foreground sm:p-5 shadow-[0_20px_40px_-24px_rgb(0_0_0/0.6)]">
-            <p className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] ${accent.text}`}>
-              <Calendar size={14} /> Next draw
-            </p>
-            <div className="mt-2 sm:mt-3">
-              <DrawCountdown at={lottery.next_draw_at} variant="blocks" />
-            </div>
-            {lottery.next_draw_at && (
-              <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
-                <Clock size={13} /> {formatDrawDate(lottery.next_draw_at)} · {formatDrawTime(lottery.next_draw_at)}
+          {live && (
+            <div className="rounded-[1.5rem] bg-white p-4 text-foreground sm:p-5 shadow-[0_20px_40px_-24px_rgb(0_0_0/0.6)]">
+              <p className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] ${accent.text}`}>
+                <Calendar size={14} /> Next draw
               </p>
-            )}
-          </div>
+              <div className="mt-2 sm:mt-3">
+                <DrawCountdown at={lottery.next_draw_at} variant="blocks" />
+              </div>
+              {lottery.next_draw_at && (
+                <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
+                  <Clock size={13} /> {formatDrawDate(lottery.next_draw_at)} · {formatDrawTime(lottery.next_draw_at)}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {headings.length > 2 && (

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { ArrowRight, Calendar, ChevronRight, Clock, SearchCheck, Ticket } from 'lucide-react'
 import { getLotteries, getLottery } from '@/lib/api'
 import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, formatMoney, hasJackpot } from '@/lib/format'
-import { numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
+import { hasLiveData, numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
 import { checkerPath, pickShape } from '@/lib/checker'
 import { TicketCheckerForm } from '@/components/ticket-checker-form'
 import { pageTitle } from '@/lib/site'
@@ -49,7 +49,8 @@ export default async function LotteryResultsPage({ params }: { params: Promise<{
   const { slug } = await params
   const [lottery, allLotteries] = await Promise.all([getLottery(slug), getLotteries()])
 
-  if (!lottery) {
+  // Lotteries with only a written page have no results to show.
+  if (!lottery || !hasLiveData(lottery)) {
     notFound()
   }
 

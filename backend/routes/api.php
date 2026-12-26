@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/lotteries', function () {
     return Lottery::where('active', true)
         ->with('latestDraw.numbers')
-        ->orderByDesc('jackpot_usd')
+        // Postgres sorts empty values first in descending order; lotteries without a jackpot belong last.
+        ->orderByRaw('COALESCE(jackpot_usd, 0) DESC')
+        ->orderBy('name')
         ->get();
 });
 
