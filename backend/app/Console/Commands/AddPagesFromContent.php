@@ -10,11 +10,13 @@ use Illuminate\Support\Facades\DB;
 class AddPagesFromContent extends Command
 {
     protected $signature = 'pages:add-from-content
-        {slugs* : Guides to add, as listed in publish-meta.json}
+        {slugs?* : Pages to add, as listed in publish-meta.json}
+        {--type= : Add every listed page of this type instead (guide, guide_es or lottery_es)}
+        {--publish : Add them published rather than as drafts}
         {--dry-run : Show what would be added without saving anything}
         {--path= : Folder holding publish-meta.json (default: the repo\'s content folder)}';
 
-    protected $description = 'Add guides from content/publish-meta.json as unpublished drafts. Pages that already exist are left alone.';
+    protected $description = 'Add guides and Spanish lottery texts from content/publish-meta.json, as drafts unless told to publish. Pages that already exist are left alone.';
 
     public function handle(ContentCleaner $cleaner): int
     {
@@ -29,12 +31,24 @@ class AddPagesFromContent extends Command
 
         $entries = json_decode(file_get_contents("{$folder}/publish-meta.json"), true, flags: JSON_THROW_ON_ERROR)['pages'] ?? [];
 
+        $types = [Page::TYPE_GUIDE, Page::TYPE_GUIDE_ES, Page::TYPE_LOTTERY_ES];
+        $type = $this->option('type');
+        $slugs = $type === null
+            ? array_unique($this->argument('slugs'))
+            : array_keys(array_filter($entries, fn (array $entry) => ($entry['page_type'] ?? null) === $type));
+
+        if ($slugs === [] || ($type !== null && ($this->argument('slugs') !== [] || ! in_array($type, $types, true)))) {
+            $this->error('Name the pages to add, or use --type with one of: '.implode(', ', $types).'.');
+
+            return self::FAILURE;
+        }
+
         // Check everything before saving anything, so a mistake can't leave the job half done.
         $pages = [];
-        foreach (array_unique($this->argument('slugs')) as $slug) {
+        foreach ($slugs as $slug) {
             $entry = $entries[$slug] ?? null;
-            if (! in_array($entry['page_type'] ?? null, [Page::TYPE_GUIDE, Page::TYPE_GUIDE_ES], true)) {
-                $this->error("{$slug} isn't listed as a guide in publish-meta.json.");
+            if (! in_array($entry['page_type'] ?? null, $types, true)) {
+                $this->error("{$slug} isn't listed as a guide or Spanish lottery text in publish-meta.json.");
 
                 return self::FAILURE;
             }
@@ -50,7 +64,7 @@ class AddPagesFromContent extends Command
                 'content' => $cleaner->clean(file_get_contents("{$folder}/{$entry['file']}")),
                 'meta_title' => $entry['meta_title'],
                 'meta_description' => $entry['meta_description'],
-                'active' => false,
+                'active' => (bool) $this->option('publish'),
             ];
         }
 
@@ -58,7 +72,7 @@ class AddPagesFromContent extends Command
         DB::transaction(function () use ($pages, &$rows) {
             foreach ($pages as $slug => $page) {
                 $exists = Page::where('slug', $slug)->exists();
-                $rows[] = [$slug, $page['page_type'], $exists ? 'exists, left alone' : 'add, unpublished'];
+                $rows[] = [$slug, $page['page_type'], $exists ? 'exists, left alone' : ($page['active'] ? 'add, published' : 'add, unpublished')];
 
                 if (! $exists && ! $this->option('dry-run')) {
                     Page::create([...$page, 'slug' => $slug]);

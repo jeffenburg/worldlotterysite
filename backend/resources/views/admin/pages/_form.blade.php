@@ -10,12 +10,13 @@
         <div class="field">
             <label for="slug">Slug</label>
             <input type="text" id="slug" name="slug" value="{{ old('slug', $page->slug) }}" @class(['mono', 'is-invalid' => $errors->has('slug')])>
-            <div class="hint">Leave blank to generate from the title. Used in the public URL.</div>
+            <div class="hint">Leave blank to generate from the title. Used in the public URL. Spanish lottery text uses the lottery's slug + <code>-es</code>, like <code>mexico-melate-es</code>.</div>
             @error('slug') <div class="error">{{ $message }}</div> @enderror
         </div>
 
         <div class="field">
             <label for="excerpt">Excerpt</label>
+            <div class="hint">Lotteries without live results show this at the top of their page. In Spanish it is also the text on their card.</div>
             <textarea id="excerpt" name="excerpt">{{ old('excerpt', $page->excerpt) }}</textarea>
         </div>
 
