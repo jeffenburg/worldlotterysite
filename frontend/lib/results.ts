@@ -1,3 +1,6 @@
+import { localePath, type Locale } from './i18n'
+import { formatDrawDay } from './format'
+import { messages } from './messages'
 import type { LotteryDraw, LotteryDrawNumber, NumberStats } from './types'
 
 // Number types from the scraper: 'main', 'bonus', 'additional' (Powerball, Mega Ball, Euro numbers...)
@@ -25,13 +28,11 @@ export function numbersText(draw: LotteryDraw | null | undefined): string {
   return bonus.length ? `${mainText} + ${bonus.map((n) => n.number).join(', ')}` : mainText
 }
 
-export const resultsPath = (slug: string) => `/results/${slug}`
+export const resultsPath = (slug: string, locale: Locale = 'en') => localePath(locale, `/results/${slug}`)
 
 // "across all 34 draws since Sep 26, 2026" — describes what the number totals cover.
-export function statsPeriod(stats: NumberStats | undefined): string {
+export function statsPeriod(stats: NumberStats | undefined, locale: Locale = 'en'): string {
   if (!stats || stats.draw_count === 0) return ''
-  const since = stats.first_draw_date
-    ? ` since ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${stats.first_draw_date}T00:00:00Z`))}`
-    : ''
-  return `across all ${stats.draw_count} draws${since}`
+  const since = stats.first_draw_date ? formatDrawDay(`${stats.first_draw_date}T00:00:00Z`, false, locale) : null
+  return messages(locale).stats.period(stats.draw_count, since)
 }

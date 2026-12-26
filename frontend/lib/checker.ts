@@ -1,3 +1,5 @@
+import { localePath, type Locale } from './i18n'
+import { messages } from './messages'
 import type { Lottery, LotteryDraw } from './types'
 
 // What a player picks for a lottery, worked out from its latest draw:
@@ -50,13 +52,7 @@ export function checkTicket(draws: LotteryDraw[], picks: { main: number[]; extra
     )
 }
 
-// "3 numbers + 1 extra + bonus ball"
-export function describeMatch(m: DrawMatch): string {
-  const parts = [`${m.main.length} number${m.main.length === 1 ? '' : 's'}`]
-  if (m.extra.length) parts.push(`${m.extra.length} extra`)
-  if (m.bonus.length) parts.push(m.bonus.length === 1 ? 'bonus ball' : `${m.bonus.length} bonus balls`)
-  return parts.join(' + ')
-}
+export const describeMatch = (m: DrawMatch, locale: Locale = 'en') => messages(locale).checker.match(m.main.length, m.extra.length, m.bonus.length)
 
 // Read ?n=4&n=11 (or n=4,11) into unique whole numbers within range, keeping their order.
 export function parsePicks(value: string | string[] | undefined, max: number, min = 1): number[] {
@@ -66,4 +62,5 @@ export function parsePicks(value: string | string[] | undefined, max: number, mi
 }
 
 export const CHECKER_PATH = '/check-my-results'
-export const checkerPath = (slug?: string) => (slug ? `${CHECKER_PATH}?lottery=${encodeURIComponent(slug)}` : CHECKER_PATH)
+export const checkerPath = (slug?: string, locale: Locale = 'en') =>
+  localePath(locale, CHECKER_PATH) + (slug ? `?lottery=${encodeURIComponent(slug)}` : '')

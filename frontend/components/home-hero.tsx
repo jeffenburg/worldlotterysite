@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, ChevronRight } from 'lucide-react'
+import { localePath, type Locale } from '@/lib/i18n'
+import { messages } from '@/lib/messages'
 import type { Lottery } from '@/lib/types'
 import { accentFor, SPHERE_HEXES } from '@/lib/theme'
 import { formatCompactMoney, formatUSD, hasJackpot } from '@/lib/format'
@@ -17,7 +19,8 @@ const SPHERES: [number, number, string, number, string][] = [
   [5, 38, 'left-[8%] top-[14%]', 1.1, 'opacity-60 blur-[1px] hidden sm:block'],
 ]
 
-export function HomeHero({ lotteries }: { lotteries: Lottery[] }) {
+export function HomeHero({ lotteries, locale = 'en' }: { lotteries: Lottery[]; locale?: Locale }) {
+  const t = messages(locale).home
   const board = lotteries.filter((l) => hasJackpot(l.jackpot)).slice(0, 5)
   const combinedUsd = lotteries.reduce((sum, l) => sum + (l.jackpot_usd ? parseFloat(l.jackpot_usd) : 0), 0)
 
@@ -46,13 +49,16 @@ export function HomeHero({ lotteries }: { lotteries: Lottery[] }) {
       <div className="grid gap-5 px-5 pb-5 pt-6 sm:gap-10 sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
         {/* Pitch */}
         <div className="min-w-0">
-          <h1 className="font-display text-[2.35rem] font-extrabold leading-[0.95] tracking-[-0.035em] sm:text-7xl">
-            Big jackpots.
+          {/* The Spanish lines are longer, so they need a smaller size to stay on one line each. */}
+          <h1
+            className={`font-display text-[2.35rem] font-extrabold leading-[0.95] tracking-[-0.035em] ${locale === 'en' ? 'sm:text-7xl' : 'sm:text-[3.25rem]'}`}
+          >
+            {t.hero[0]}
             <br />
-            Latest results.
+            {t.hero[1]}
             <br />
             <span className="relative inline-block text-gold">
-              No nonsense.
+              {t.hero[2]}
               <svg
                 aria-hidden
                 viewBox="0 0 300 18"
@@ -65,24 +71,24 @@ export function HomeHero({ lotteries }: { lotteries: Lottery[] }) {
           </h1>
           <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/85 ring-1 ring-white/15 backdrop-blur sm:mt-7 sm:px-3.5 sm:py-1.5 sm:text-sm">
             <span className="live-dot h-2 w-2 rounded-full bg-emerald-400" />
-            {lotteries.length} lotteries
+            {messages(locale).common.lotteryCount(lotteries.length)}
           </p>
           <p className="mt-5 hidden max-w-md text-lg sm:block leading-relaxed text-white/70">
-            Jackpots, winning numbers and next draw times for lotteries around the world. Clean, fast and to the point.
+            {t.heroText}
           </p>
           <div className="mt-7 hidden flex-wrap items-center gap-3 sm:flex">
             <Link
               href="#featured"
               className="font-display group inline-flex items-center gap-2 rounded-full bg-rose-500 px-6 py-3.5 text-base font-bold text-white shadow-[0_10px_30px_-10px_rgb(244_63_94/0.8)] transition hover:bg-rose-400"
             >
-              See the biggest jackpots
+              {t.heroBiggest}
               <ArrowRight size={18} className="transition group-hover:translate-x-1" />
             </Link>
             <Link
-              href="/lotteries"
+              href={localePath(locale, '/lotteries')}
               className="font-display inline-flex items-center rounded-full px-5 py-3.5 text-base font-bold text-white ring-1 ring-white/25 transition hover:bg-white/10"
             >
-              Browse all lotteries
+              {t.heroBrowse}
             </Link>
           </div>
         </div>
@@ -91,10 +97,10 @@ export function HomeHero({ lotteries }: { lotteries: Lottery[] }) {
         {board.length > 0 && (
           <div className="-mx-3 min-w-0 sm:mx-0 rounded-[1.5rem] bg-white/[0.06] p-1.5 ring-1 ring-white/12 backdrop-blur-md">
             <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-3 sm:px-4">
-              <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-white/60">Jackpot board</p>
+              <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-white/60">{t.board}</p>
               {combinedUsd > 0 && (
                 <p className="text-xs text-white/60">
-                  <span className="font-display font-bold text-white">{formatUSD(combinedUsd)}</span> up for grabs
+                  <span className="font-display font-bold text-white">{formatUSD(combinedUsd, locale)}</span> {t.upForGrabs}
                 </p>
               )}
             </div>
@@ -104,7 +110,7 @@ export function HomeHero({ lotteries }: { lotteries: Lottery[] }) {
                 return (
                   <li key={l.id}>
                     <Link
-                      href={`/lotteries/${l.slug}`}
+                      href={localePath(locale, `/lotteries/${l.slug}`)}
                       className="group flex items-center gap-2.5 rounded-2xl px-2.5 py-2.5 sm:gap-3 sm:px-3 sm:py-3 transition hover:bg-white/[0.08]"
                     >
                       <span
@@ -113,17 +119,17 @@ export function HomeHero({ lotteries }: { lotteries: Lottery[] }) {
                       >
                         {i + 1}
                       </span>
-                      <RoundFlag country={l.country} size="md" />
+                      <RoundFlag locale={locale} country={l.country} size="md" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">{l.name}</span>
                         <span className="block truncate text-xs text-white/55">
-                          Next draw <DrawCountdown at={l.next_draw_at} />
+                          {messages(locale).common.nextDraw} <DrawCountdown at={l.next_draw_at} locale={locale} />
                         </span>
                       </span>
                       <span
                         className={`font-display shrink-0 font-extrabold tracking-tight ${i === 0 ? 'text-2xl text-gold sm:text-3xl' : 'text-lg text-white sm:text-xl'}`}
                       >
-                        {formatCompactMoney(l.jackpot, l.jackpot_currency)}
+                        {formatCompactMoney(l.jackpot, l.jackpot_currency, locale)}
                       </span>
                       <ChevronRight size={16} className="hidden shrink-0 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-white sm:block" />
                     </Link>
@@ -132,10 +138,10 @@ export function HomeHero({ lotteries }: { lotteries: Lottery[] }) {
               })}
             </ol>
             <Link
-              href="/lotteries"
+              href={localePath(locale, '/lotteries')}
               className="font-display mt-1 flex items-center justify-center gap-1 rounded-2xl px-3 py-2.5 text-sm font-bold text-white/70 transition hover:bg-white/[0.08] hover:text-white sm:hidden"
             >
-              See all {lotteries.length} lotteries <ChevronRight size={16} />
+              {t.seeAll(lotteries.length)} <ChevronRight size={16} />
             </Link>
           </div>
         )}

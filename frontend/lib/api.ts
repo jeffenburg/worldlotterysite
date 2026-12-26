@@ -1,4 +1,5 @@
 import type { Lottery, LotteryDraw, Page, Post } from './types'
+import { localizeLottery, type Locale } from './i18n'
 import { routePlayLinks } from './thelotter'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api'
@@ -28,12 +29,13 @@ function withPlayLinks<T extends { content: string | null } | null>(item: T): T 
   return item?.content ? { ...item, content: routePlayLinks(item.content) } : item
 }
 
-export function getLotteries() {
-  return getJson<Lottery[]>('/lotteries').then((data) => data ?? [])
+// `locale` sets the language of the lottery names. Everything else in the data is the same in every language.
+export function getLotteries(locale: Locale = 'en') {
+  return getJson<Lottery[]>('/lotteries').then((data) => (data ?? []).map((l) => localizeLottery(l, locale)))
 }
 
-export function getLottery(slug: string) {
-  return getJson<Lottery>(`/lotteries/${slug}`)
+export function getLottery(slug: string, locale: Locale = 'en') {
+  return getJson<Lottery>(`/lotteries/${slug}`).then((l) => l && localizeLottery(l, locale))
 }
 
 // Every stored draw for one lottery, newest first (for the results checker).

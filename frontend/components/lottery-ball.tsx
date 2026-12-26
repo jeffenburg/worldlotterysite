@@ -18,6 +18,7 @@ export function LotteryBall({
   size = 'md',
   index,
   dim = false,
+  bonusLabel = 'Bonus number',
 }: {
   number: number
   variant?: 'main' | 'bonus'
@@ -26,6 +27,8 @@ export function LotteryBall({
   index?: number
   // Faded out, e.g. a drawn number the player didn't match.
   dim?: boolean
+  // Tooltip on bonus balls, in the page's language.
+  bonusLabel?: string
 }) {
   const style = {
     '--ball': variant === 'bonus' ? GOLD_HEX : accent.hex,
@@ -36,7 +39,7 @@ export function LotteryBall({
     <span
       className={`ball ${SIZES[size]} ${index !== undefined ? 'ball-drop' : ''} ${dim ? 'opacity-30 saturate-0' : ''}`}
       style={style}
-      title={variant === 'bonus' ? 'Bonus number' : undefined}
+      title={variant === 'bonus' ? bonusLabel : undefined}
     >
       <span>{number}</span>
     </span>

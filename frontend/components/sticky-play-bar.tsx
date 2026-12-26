@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { ArrowRight, Ticket } from 'lucide-react'
+import type { Locale } from '@/lib/i18n'
+import { ui } from '@/lib/messages/ui'
 
 // A slim bar pinned to the bottom of the screen on phones and tablets. It slides up as soon as the
 // element with id `watchId` (the hero's own Play button) has scrolled up out of view.
@@ -11,12 +13,14 @@ export function StickyPlayBar({
   name,
   jackpot,
   accentHex,
+  locale = 'en',
 }: {
   watchId: string
   href: string
   name: string
   jackpot: string | null
   accentHex: string
+  locale?: Locale
 }) {
   const [visible, setVisible] = useState(false)
 
@@ -42,7 +46,7 @@ export function StickyPlayBar({
         <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: accentHex }} />
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block truncate text-xs font-semibold text-white/65">{name}</span>
-          <span className="font-display block truncate text-lg font-extrabold">{jackpot ?? 'Next draw'}</span>
+          <span className="font-display block truncate text-lg font-extrabold">{jackpot ?? ui(locale).nextDraw}</span>
         </span>
         <a
           href={href}
@@ -51,7 +55,7 @@ export function StickyPlayBar({
           tabIndex={visible ? 0 : -1}
           className="font-display inline-flex shrink-0 items-center gap-1.5 rounded-full bg-rose-500 px-5 py-3 text-sm font-extrabold transition hover:bg-rose-400"
         >
-          <Ticket size={16} /> Play now <ArrowRight size={15} />
+          <Ticket size={16} /> {ui(locale).playNow} <ArrowRight size={15} />
         </a>
       </div>
     </div>

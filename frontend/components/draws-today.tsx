@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { Clock } from 'lucide-react'
+import { localePath, type Locale } from '@/lib/i18n'
+import { messages } from '@/lib/messages'
 import type { Lottery } from '@/lib/types'
 import { formatCompactMoney, hasJackpot } from '@/lib/format'
 import { accentFor } from '@/lib/theme'
@@ -10,7 +12,8 @@ const DAY_MS = 24 * 3600 * 1000
 
 // Every lottery drawing in the next 24 hours, soonest first, as a strip of countdown cards.
 // Pages are cached for a few minutes, so "now" here is when the page was last built.
-export function DrawsToday({ lotteries }: { lotteries: Lottery[] }) {
+export function DrawsToday({ lotteries, locale = 'en' }: { lotteries: Lottery[]; locale?: Locale }) {
+  const t = messages(locale).home
   // eslint-disable-next-line react-hooks/purity -- server component; the page is rebuilt every few minutes
   const now = Date.now()
   const upcoming = lotteries
@@ -31,9 +34,9 @@ export function DrawsToday({ lotteries }: { lotteries: Lottery[] }) {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
             <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-500" />
           </span>
-          Drawing in the next 24 hours
+          {t.drawsToday}
         </h2>
-        <span className="hidden text-sm font-semibold text-muted sm:block">{upcoming.length} draws</span>
+        <span className="hidden text-sm font-semibold text-muted sm:block">{t.drawCount(upcoming.length)}</span>
       </div>
 
       <ol className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6">
@@ -42,22 +45,22 @@ export function DrawsToday({ lotteries }: { lotteries: Lottery[] }) {
           return (
             <li key={l.id} className="snap-start">
               <Link
-                href={`/lotteries/${l.slug}`}
+                href={localePath(locale, `/lotteries/${l.slug}`)}
                 className="group flex w-[13.5rem] flex-col rounded-[1.5rem] bg-surface p-4 ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-[0_18px_30px_-20px_rgb(29_21_48/0.5)]"
               >
                 <span className="flex items-center gap-2">
-                  <RoundFlag country={l.country} size="sm" />
+                  <RoundFlag locale={locale} country={l.country} size="sm" />
                   <span className="font-display truncate text-sm font-bold">{l.name}</span>
                 </span>
                 <span className={`font-display mt-3 text-[1.75rem] font-extrabold leading-none tracking-tight ${accent.text}`}>
-                  {hasJackpot(l.jackpot) ? formatCompactMoney(l.jackpot, l.jackpot_currency) : 'Jackpot TBA'}
+                  {hasJackpot(l.jackpot) ? formatCompactMoney(l.jackpot, l.jackpot_currency, locale) : t.jackpotTba}
                 </span>
                 <span className="mt-3 flex items-center justify-between gap-2 border-t border-black/5 pt-3 text-xs font-semibold text-muted">
                   <span className="inline-flex items-center gap-1">
-                    <Clock size={12} /> Draws in
+                    <Clock size={12} /> {t.drawsIn}
                   </span>
                   <span className="rounded-full bg-ink px-2 py-0.5 text-white">
-                    <DrawCountdown at={l.next_draw_at} />
+                    <DrawCountdown at={l.next_draw_at} locale={locale} />
                   </span>
                 </span>
               </Link>
