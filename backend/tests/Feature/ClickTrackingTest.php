@@ -115,7 +115,8 @@ class ClickTrackingTest extends TestCase
     public function test_the_clicks_page_opens_for_every_period_and_filters_by_visitor(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->get('/admin/clicks')->assertOk()->assertSee('No clicks to show.');
+        $this->get('/admin/clicks')->assertOk()->assertSee('No clicks to show.')
+            ->assertSee('css/admin.css?v='.substr(md5_file(public_path('css/admin.css')), 0, 8));
 
         $this->click(['slug' => 'by-a-person', 'country' => 'GB']);
         $this->click(['slug' => 'by-a-crawler', 'country' => 'US', 'visitor' => 'crawler']);
