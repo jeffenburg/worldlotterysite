@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Admin') · WorldLotterySite</title>
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    {{-- The version changes with the file, so browsers don't keep using an old copy after an update. --}}
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ substr(md5_file(public_path('css/admin.css')), 0, 8) }}">
 </head>
 <body>
 @auth
