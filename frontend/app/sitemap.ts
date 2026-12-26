@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { getLotteries, getPages, getPosts } from '@/lib/api'
 import { guidePages } from '@/lib/content'
+import { alternates, isTranslated, LOCALES, localePath } from '@/lib/i18n'
+import { hasLiveData } from '@/lib/results'
 import { SITE_URL } from '@/lib/site'
 
 // Route handlers like this one are built once per deploy unless they say otherwise, so new
@@ -19,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .sort()
     .at(-1)
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     { url: url('/'), changeFrequency: 'daily', priority: 1 },
     { url: url('/results'), lastModified: date(newestDraw), changeFrequency: 'daily', priority: 0.9 },
     { url: url('/lotteries'), changeFrequency: 'daily', priority: 0.8 },
@@ -59,4 +61,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     })),
   ]
+
+  // Pages that exist in several languages are listed once per language, each pointing to the others.
+  // Lotteries with only a written page are English only.
+  const englishOnly = new Set(lotteries.filter((l) => !hasLiveData(l)).map((l) => `/lotteries/${l.slug}`))
+  return entries.flatMap((entry) => {
+    const path = entry.url.slice(SITE_URL.length) || '/'
+    if (!isTranslated(path) || englishOnly.has(path)) return [entry]
+    const languages = Object.fromEntries(Object.entries(alternates('en', path)?.languages ?? {}).map(([lang, p]) => [lang, url(String(p))]))
+    return LOCALES.map((locale) => ({ ...entry, url: url(localePath(locale, path)), alternates: { languages } }))
+  })
 }

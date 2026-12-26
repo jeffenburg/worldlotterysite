@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { LogoMark } from './site-header'
+import { countryName, localePath, type Locale } from '@/lib/i18n'
+import { messages } from '@/lib/messages'
 import { resultsPath } from '@/lib/results'
 import type { Lottery, Page, Post } from '@/lib/types'
 
@@ -12,104 +14,111 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
   )
 }
 
-export function SiteFooter({ lotteries, pages, posts }: { lotteries: Lottery[]; pages: Page[]; posts: Post[] }) {
+export function SiteFooter({ lotteries, pages, posts, locale = 'en' }: { lotteries: Lottery[]; pages: Page[]; posts: Post[]; locale?: Locale }) {
+  const { common, footer: t } = messages(locale)
+  const link = (path: string) => localePath(locale, path)
   const countries = [...new Set(lotteries.map((l) => l.country).filter(Boolean))] as string[]
 
   return (
     <footer className="relative mt-16 overflow-hidden bg-ink text-white">
       <div aria-hidden className="grain absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
-          <FooterColumn title="Countries">
+        <div className={`grid grid-cols-2 gap-8 sm:grid-cols-3 ${locale === 'en' ? 'lg:grid-cols-5' : ''}`}>
+          <FooterColumn title={t.countries}>
             {countries.slice(0, 8).map((country) => (
               <li key={country}>
-                <Link href={`/lotteries?country=${encodeURIComponent(country)}`} className="text-white/65 transition hover:text-white">
-                  {country}
+                <Link href={link(`/lotteries?country=${encodeURIComponent(country)}`)} className="text-white/65 transition hover:text-white">
+                  {countryName(country, locale)}
                 </Link>
               </li>
             ))}
           </FooterColumn>
 
-          <FooterColumn title="Lotteries">
+          <FooterColumn title={common.lotteries}>
             {lotteries.slice(0, 8).map((lottery) => (
               <li key={lottery.id}>
-                <Link href={`/lotteries/${lottery.slug}`} className="text-white/65 transition hover:text-white">
+                <Link href={link(`/lotteries/${lottery.slug}`)} className="text-white/65 transition hover:text-white">
                   {lottery.name}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/lotteries" className="font-semibold text-rose-400 transition hover:text-rose-300">
-                View all lotteries
+              <Link href={link('/lotteries')} className="font-semibold text-rose-400 transition hover:text-rose-300">
+                {t.allLotteries}
               </Link>
             </li>
           </FooterColumn>
 
-          <FooterColumn title="Results">
+          <FooterColumn title={common.results}>
             {lotteries.filter((l) => l.latest_draw).slice(0, 8).map((lottery) => (
               <li key={lottery.id}>
-                <Link href={resultsPath(lottery.slug)} className="text-white/65 transition hover:text-white">
-                  {lottery.name} results
+                <Link href={resultsPath(lottery.slug, locale)} className="text-white/65 transition hover:text-white">
+                  {common.resultsFor(lottery.name)}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/results" className="font-semibold text-rose-400 transition hover:text-rose-300">
-                All results
+              <Link href={link('/results')} className="font-semibold text-rose-400 transition hover:text-rose-300">
+                {common.allResults}
               </Link>
             </li>
           </FooterColumn>
 
-          <FooterColumn title="Guides">
-            {pages.slice(0, 8).map((page) => (
-              <li key={page.id}>
-                <Link href={`/pages/${page.slug}`} className="text-white/65 transition hover:text-white">
-                  {page.title}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/guides" className="font-semibold text-rose-400 transition hover:text-rose-300">
-                All guides
-              </Link>
-            </li>
-          </FooterColumn>
+          {/* Guides and news are only written in English. */}
+          {locale === 'en' && (
+            <>
+              <FooterColumn title={common.guides}>
+                {pages.slice(0, 8).map((page) => (
+                  <li key={page.id}>
+                    <Link href={`/pages/${page.slug}`} className="text-white/65 transition hover:text-white">
+                      {page.title}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/guides" className="font-semibold text-rose-400 transition hover:text-rose-300">
+                    {t.allGuides}
+                  </Link>
+                </li>
+              </FooterColumn>
 
-          <FooterColumn title="News">
-            {posts.slice(0, 8).map((post) => (
-              <li key={post.id}>
-                <Link href={`/news/${post.slug}`} className="text-white/65 transition hover:text-white">
-                  {post.title}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/news" className="font-semibold text-rose-400 transition hover:text-rose-300">
-                All news
-              </Link>
-            </li>
-          </FooterColumn>
+              <FooterColumn title={common.news}>
+                {posts.slice(0, 8).map((post) => (
+                  <li key={post.id}>
+                    <Link href={`/news/${post.slug}`} className="text-white/65 transition hover:text-white">
+                      {post.title}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/news" className="font-semibold text-rose-400 transition hover:text-rose-300">
+                    {t.allNews}
+                  </Link>
+                </li>
+              </FooterColumn>
+            </>
+          )}
         </div>
 
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/55 sm:flex-row">
           <div className="flex items-center gap-2">
             <LogoMark size={30} />
-            <span>© {new Date().getFullYear()} World Lottery. Independent results & information site.</span>
+            <span>© {new Date().getFullYear()} World Lottery. {t.tagline}</span>
           </div>
           <p className="flex items-center gap-2">
             <span className="font-display rounded-full border border-white/25 px-2 py-0.5 text-xs font-bold text-white">18+</span>
-            Not affiliated with any lottery operator. Always play responsibly.
+            {t.disclaimer}
           </p>
         </div>
 
         <div className="mt-5 flex flex-col items-center justify-between gap-3 text-xs text-white/45 sm:flex-row">
-          <nav aria-label="About this site" className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold">
-            <Link href="/about" className="transition hover:text-white">About us</Link>
-            <Link href="/about#how-we-make-money" className="transition hover:text-white">How we make money</Link>
-            <Link href="/about#privacy" className="transition hover:text-white">Privacy</Link>
-            <Link href="/about#play-responsibly" className="transition hover:text-white">Play responsibly</Link>
+          <nav aria-label={t.aboutNav} className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold">
+            <Link href={link('/about')} className="transition hover:text-white">{t.about}</Link>
+            <Link href={link('/about#how-we-make-money')} className="transition hover:text-white">{t.money}</Link>
+            <Link href={link('/about#privacy')} className="transition hover:text-white">{t.privacy}</Link>
+            <Link href={link('/about#play-responsibly')} className="transition hover:text-white">{t.responsible}</Link>
           </nav>
-          <p className="text-center sm:text-right">We earn a commission when you buy tickets through our links to theLotter.</p>
+          <p className="text-center sm:text-right">{t.commission}</p>
         </div>
       </div>
     </footer>

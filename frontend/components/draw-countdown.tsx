@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from 'react'
 import { formatRelativeDraw } from '@/lib/format'
+import type { Locale } from '@/lib/i18n'
+import { ui } from '@/lib/messages/ui'
 
 // One shared 1-second clock for every countdown on the page.
 const listeners = new Set<() => void>()
@@ -41,13 +43,16 @@ const pad = (n: number) => String(n).padStart(2, '0')
 export function DrawCountdown({
   at,
   variant = 'inline',
+  locale = 'en',
 }: {
   at: string | null | undefined
   variant?: 'inline' | 'blocks'
+  locale?: Locale
 }) {
   const now = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  const t = ui(locale)
 
-  if (!at) return <span>Date TBA</span>
+  if (!at) return <span>{t.dateTba}</span>
 
   const target = Math.floor(new Date(at).getTime() / 1000)
   const remaining = now === null ? null : target - now
@@ -55,26 +60,26 @@ export function DrawCountdown({
   // Static text before the clock starts, or when the draw is far off.
   if (remaining === null || remaining > WEEK) {
     if (variant === 'blocks') {
-      return <span className="font-display text-2xl font-extrabold">{formatRelativeDraw(at)}</span>
+      return <span className="font-display text-2xl font-extrabold">{formatRelativeDraw(at, locale)}</span>
     }
-    return <span>{formatRelativeDraw(at)}</span>
+    return <span>{formatRelativeDraw(at, locale)}</span>
   }
 
   if (remaining <= 0) {
-    return <span className="font-semibold">Drawing now · results soon</span>
+    return <span className="font-semibold">{t.drawingNow}</span>
   }
 
   const { d, h, m, s } = parts(remaining)
 
   if (variant === 'blocks') {
     const units = [
-      ...(d > 0 ? [{ v: d, l: 'days' }] : []),
-      { v: h, l: 'hrs' },
-      { v: m, l: 'min' },
-      { v: s, l: 'sec' },
+      ...(d > 0 ? [{ v: d, l: t.days }] : []),
+      { v: h, l: t.hrs },
+      { v: m, l: t.min },
+      { v: s, l: t.sec },
     ]
     return (
-      <span className="flex gap-2" aria-label={`${d} days ${h} hours ${m} minutes ${s} seconds`}>
+      <span className="flex gap-2" aria-label={t.countdownLabel(d, h, m, s)}>
         {units.map((u) => (
           <span key={u.l} className="flex min-w-[3.25rem] flex-col items-center rounded-xl bg-ink px-2 py-1.5 text-white ring-1 ring-white/15">
             <span className="font-display text-2xl font-extrabold tabular-nums leading-none">{pad(u.v)}</span>
