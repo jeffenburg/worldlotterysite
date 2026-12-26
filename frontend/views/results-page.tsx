@@ -5,7 +5,7 @@ import { getLotteries } from '@/lib/api'
 import { alternates, countryName, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import { formatDrawDay } from '@/lib/format'
-import { resultsPath } from '@/lib/results'
+import { hasLiveData, resultsPath } from '@/lib/results'
 import { SPHERE_HEXES } from '@/lib/theme'
 import { ResultRow } from '@/components/result-row'
 import { RoundFlag } from '@/components/round-flag'
@@ -30,7 +30,7 @@ export async function ResultsPage({ locale }: { locale: Locale }) {
 
   // A–Z by country, then lottery: an index of every results page (good for visitors and search engines).
   const byCountry = new Map<string, typeof lotteries>()
-  for (const l of [...lotteries].sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const l of lotteries.filter(hasLiveData).sort((a, b) => a.name.localeCompare(b.name))) {
     const country = l.country ?? 'Other'
     byCountry.set(country, [...(byCountry.get(country) ?? []), l])
   }

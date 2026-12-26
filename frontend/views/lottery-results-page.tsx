@@ -7,7 +7,7 @@ import { formatCompactMoney, formatDrawDate, formatDrawDay, formatDrawTime, form
 import { alternates, countryName, countrySuffix, localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import { playPath } from '@/lib/thelotter'
-import { numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
+import { hasLiveData, numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
 import { checkerPath, pickShape } from '@/lib/checker'
 import { TicketCheckerForm } from '@/components/ticket-checker-form'
 import { pageTitle } from '@/lib/site'
@@ -46,7 +46,8 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
   const { lotteryResults: t, common, stats } = messages(locale)
   const [lottery, allLotteries] = await Promise.all([getLottery(slug, locale), getLotteries(locale)])
 
-  if (!lottery) {
+  // Lotteries with only a written page have no results to show.
+  if (!lottery || !hasLiveData(lottery)) {
     notFound()
   }
 

@@ -71,6 +71,9 @@ export const en = {
 
   card: {
     view: (name: string) => `View ${name} results and details`,
+    read: (name: string) => `Read about ${name}`,
+    written: 'Rules, odds and prizes',
+    readGuide: 'Read the guide',
     rank: (n: number) => `No. ${n}`,
     lastDraw: 'Last draw',
     comingSoon: 'Results coming soon',

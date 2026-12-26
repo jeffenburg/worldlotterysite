@@ -16,6 +16,8 @@ export const EXTRA_PLAY_PATHS: Record<string, string> = {
 // theLotter's Spanish address for each lottery (/es/jugar-loteria/{slug}/), read from the hreflang links on
 // its English pages. A lottery missing here opens in English, so add new ones when they're added to the site.
 const SPANISH_SLUGS: Record<string, string> = {
+  'mexico-melate': 'mexico-melate',
+  'portugal-totoloto': 'portugal-totoloto',
   'australia-oz-lotto': 'australia-oz-lotto',
   'australia-saturday-lotto': 'australia-saturday-lotto',
   'australia-weekday-windfall': 'australia-weekday-windfall',

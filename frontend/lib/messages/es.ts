@@ -74,6 +74,9 @@ export const es: Messages = {
 
   card: {
     view: (name) => `Ver resultados y detalles de ${name}`,
+    read: (name) => `Leer sobre ${name}`,
+    written: 'Reglas, probabilidades y premios',
+    readGuide: 'Leer la guía',
     rank: (n) => `N.º ${n}`,
     lastDraw: 'Último sorteo',
     comingSoon: 'Resultados próximamente',
