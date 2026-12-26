@@ -15,10 +15,10 @@ class AddLotteriesFromContentTest extends TestCase
     {
         $this->artisan('lotteries:add-from-content')->assertSuccessful();
 
-        $this->assertSame(26, Lottery::count());
-        $this->assertSame(26, Page::where('page_type', Page::TYPE_LOTTERY)->count());
+        $this->assertSame(29, Lottery::count());
+        $this->assertSame(29, Page::where('page_type', Page::TYPE_LOTTERY)->count());
 
-        // Only the ones theLotter sells get live data. Tris Clásico is left out on purpose (see CLAUDE.md).
+        // Added with live data. France Loto, Otoslotto and BonoLoto are listed for their pages only. Tris Clásico is left out on purpose (see CLAUDE.md).
         $this->assertEqualsCanonicalizing(
             [
             'austria-lotto', 'canada-ontario-49', 'japan-mini-loto', 'mexico-chispazo', 'mexico-melate',
@@ -39,7 +39,7 @@ class AddLotteriesFromContentTest extends TestCase
 
         $this->artisan('lotteries:add-from-content')->assertSuccessful();
 
-        $this->assertSame(26, Lottery::count());
+        $this->assertSame(29, Lottery::count());
         $this->assertSame('<p>Edited in the admin</p>', Page::where('slug', 'uk-lotto')->value('content'));
     }
 

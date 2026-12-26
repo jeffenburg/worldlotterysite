@@ -11,6 +11,7 @@ import { accentFor, accentPanelStyle, GOLD_HEX } from '@/lib/theme'
 import { drawZone } from '@/lib/draw-zones'
 import { formatCompactMoney, formatDraw, formatMoney, hasJackpot } from '@/lib/format'
 import { playPath } from '@/lib/thelotter'
+import { isAvailableIn, translatedReview } from '@/lib/reviews'
 import { hasLiveData, isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
 import { bestDescription, pageTitle } from '@/lib/site'
@@ -46,8 +47,9 @@ function renderTemplatedContent(content: string, sections: Partial<Record<Sectio
   })
 }
 
-// Reviews written in the CMS are English, so other languages use the default layout and the built-in descriptions.
-const getReview = (slug: string, locale: Locale) => (locale === 'en' ? getPage(slug) : null)
+// English reviews are CMS pages. Other languages have theirs in content/, or use the default layout and the
+// built-in descriptions when there is none.
+const getReview = (slug: string, locale: Locale) => (locale === 'en' ? getPage(slug) : translatedReview(slug, locale))
 
 export async function lotteryMetadata(locale: Locale, slug: string): Promise<Metadata> {
   const t = messages(locale).lottery
@@ -69,8 +71,8 @@ export async function lotteryMetadata(locale: Locale, slug: string): Promise<Met
       locale === 'en' ? lottery.description : null,
       t.metaDescription(lottery.name, countrySuffix(lottery, locale), jackpot, Boolean(lottery.thelotter_slug)),
     ),
-    // Written-only lotteries aren't in the other languages, so they get no hreflang links.
-    alternates: hasLiveData(lottery) ? alternates(locale, `/lotteries/${lottery.slug}`) : { canonical: `/lotteries/${lottery.slug}` },
+    // Lotteries that aren't in the other languages get no hreflang links.
+    alternates: isAvailableIn(lottery, 'es') ? alternates(locale, `/lotteries/${lottery.slug}`) : { canonical: `/lotteries/${lottery.slug}` },
   }
 }
 
@@ -82,7 +84,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
     notFound()
   }
   // Written-only lotteries have nothing to show in other languages until their text is translated.
-  if (locale !== 'en' && !hasLiveData(lottery)) {
+  if (!isAvailableIn(lottery, locale)) {
     redirect(localePath(locale, '/lotteries'))
   }
 
@@ -109,7 +111,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
 
   const sections: Record<SectionToken, ReactNode> = {
     // Only shown where a CMS page places {hotcold}; the default layout below leaves it out.
-    hotcold: <HotColdSummary lottery={lottery} />,
+    hotcold: <HotColdSummary lottery={lottery} locale={locale} />,
     hero: (
       <section id="lottery-hero" className="relative overflow-hidden rounded-[2rem] text-white" style={accentPanelStyle(accent)}>
         <Sphere color={accent.hex} size={260} className="float -right-20 -top-24 opacity-50" />
