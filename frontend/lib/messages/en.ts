@@ -1,3 +1,24 @@
+import type { HotColdKey } from '@/lib/draw-history'
+
+// What differs from one hot and cold numbers page to the next.
+export interface HotColdWords {
+  name: string
+  intro: (total: string, from: string, to: string) => string
+  key: string
+  // Only for lotteries with an extra ball drawn from its own set
+  extra?: {
+    name: string
+    title: string
+    description: (expected: number, draws: number) => string
+    most: (n: number, count: number) => string
+    least: (n: number, count: number) => string
+    overdue: (n: number, draws: number) => string
+  }
+  sourceLink: string
+  sourceAfter: string
+  start: { question: string; answer: string }
+}
+
 // The site's English text, by page. es.ts has the same keys, and TypeScript fails the build if one is missing.
 export const en = {
   site: {
@@ -348,8 +369,8 @@ export const en = {
 
   hotCold: {
     metaTitle: (name: string) => `${name} Hot and Cold Numbers`,
-    metaDescription: (name: string, extra: string, hot: string, hotExtra: number, cold: string, total: string, date: string) =>
-      `Hottest ${name} numbers: ${hot} and ${extra} ${hotExtra}. Coldest: ${cold}. Counted from ${total} draws up to ${date}.`,
+    metaDescription: (name: string, extra: string | null, hot: string, cold: string, total: string, date: string) =>
+      `Hottest ${name} numbers: ${hot}${extra ? ` and ${extra}` : ''}. Coldest: ${cold}. Counted from ${total} draws up to ${date}.`,
     crumb: 'Hot and cold numbers',
     heading: (name: string) => `${name} hot and cold numbers`,
     hottest: 'Hottest',
@@ -404,15 +425,17 @@ export const en = {
     games: {
       powerball: {
         name: 'Powerball',
-        extra: 'Powerball',
-        intro: (total: string, from: string, to: string) =>
+        extra: {
+          name: 'Powerball',
+          title: 'Hottest and coldest Powerballs',
+          description: (expected) => `Each of the 26 Powerballs would be expected about ${expected} times.`,
+          most: (n, count) => `The most drawn Powerball is ${n}, which has come up ${count} times.`,
+          least: (n, count) => `The least drawn Powerball is ${n}, with ${count} appearances.`,
+          overdue: (n, draws) => `Among the Powerballs it is ${n}, at ${draws} draws.`,
+        },
+        intro: (total, from, to) =>
           `How often every US Powerball number has come up in ${total} draws, from ${from} to ${to}. Updated after every draw.`,
         key: 'Red is hot and blue is cold. The gold ball is the Powerball, which is drawn from its own set of 26.',
-        extraTitle: 'Hottest and coldest Powerballs',
-        extraDescription: (expected: number) => `Each of the 26 Powerballs would be expected about ${expected} times.`,
-        extraMost: (n: number, count: number) => `The most drawn Powerball is ${n}, which has come up ${count} times.`,
-        extraLeast: (n: number, count: number) => `The least drawn Powerball is ${n}, with ${count} appearances.`,
-        extraOverdue: (n: number, draws: number) => `Among the Powerballs it is ${n}, at ${draws} draws.`,
         sourceLink: 'New York Lottery winning numbers on data.ny.gov',
         sourceAfter: ', plus our own results for the newest draws. Double Play draws are not counted.',
         start: {
@@ -423,16 +446,18 @@ export const en = {
       },
       megaMillions: {
         name: 'Mega Millions',
-        extra: 'Mega Ball',
-        intro: (total: string, from: string, to: string) =>
+        extra: {
+          name: 'Mega Ball',
+          title: 'Hottest and coldest Mega Balls',
+          description: (expected, draws) =>
+            `Counted from the ${draws} draws since 8 April 2025, when ball 25 was removed. Each of the 24 left would be expected about ${expected} times, so a gap of a few draws means little.`,
+          most: (n, count) => `The most drawn Mega Ball since April 2025 is ${n}, which has come up ${count} times.`,
+          least: (n, count) => `The least drawn Mega Ball since April 2025 is ${n}, with ${count} appearances.`,
+          overdue: (n, draws) => `Among the Mega Balls it is ${n}, at ${draws} draws.`,
+        },
+        intro: (total, from, to) =>
           `How often each main number has come up in ${total} Mega Millions draws, from ${from} to ${to}. Mega Balls are counted from April 2025, when their range changed.`,
         key: 'Red is hot and blue is cold. The gold ball is the Mega Ball, which is drawn from its own set of 24.',
-        extraTitle: 'Hottest and coldest Mega Balls',
-        extraDescription: (expected: number, draws: number) =>
-          `Counted from the ${draws} draws since 8 April 2025, when ball 25 was removed. Each of the 24 left would be expected about ${expected} times, so a gap of a few draws means little.`,
-        extraMost: (n: number, count: number) => `The most drawn Mega Ball since April 2025 is ${n}, which has come up ${count} times.`,
-        extraLeast: (n: number, count: number) => `The least drawn Mega Ball since April 2025 is ${n}, with ${count} appearances.`,
-        extraOverdue: (n: number, draws: number) => `Among the Mega Balls it is ${n}, at ${draws} draws.`,
         sourceLink: 'New York Lottery winning numbers on data.ny.gov',
         sourceAfter: ', plus our own results for the newest draws.',
         start: {
@@ -441,7 +466,37 @@ export const en = {
             'The main numbers have run from 1 to 70 since 31 October 2017, so every draw since then is comparable. The Mega Ball ran from 1 to 25 until April 2025, when ticket prices rose to $5 and the range was cut to 24. Each remaining Mega Ball now comes up slightly more often, so older counts would not be a fair comparison.',
         },
       },
-    },
+      franceLoto: {
+        name: 'France Loto',
+        extra: {
+          name: 'Chance number',
+          title: 'Hottest and coldest Chance numbers',
+          description: (expected) => `The Numéro Chance is drawn from 1 to 10, so each would be expected about ${expected} times.`,
+          most: (n, count) => `The most drawn Chance number is ${n}, which has come up ${count} times.`,
+          least: (n, count) => `The least drawn Chance number is ${n}, with ${count} appearances.`,
+          overdue: (n, draws) => `Among the Chance numbers it is ${n}, at ${draws} draws.`,
+        },
+        intro: (total, from, to) => `How often every French Loto number has come up in ${total} draws, from ${from} to ${to}. Updated after every Monday, Wednesday and Saturday draw.`,
+        key: 'Red is hot and blue is cold. The gold ball is the Numéro Chance, which is drawn from its own set of 10.',
+        sourceLink: 'FDJ’s published Loto results',
+        sourceAfter: ', plus our own results for the newest draws. The second draw, which has five numbers and no Chance number, is not counted.',
+        start: {
+          question: 'Why do the counts start in November 2019?',
+          answer: 'That is when FDJ relaunched Loto and added a second draw to each evening. We count only the main draw since then, so every draw here was held under the same rules.',
+        },
+      },
+      otoslotto: {
+        name: 'Otoslotto',
+        intro: (total, _from, to) => `Hungary has drawn five numbers from 90 since 1957, and we have counted every one: ${total} draws up to ${to}.`,
+        key: 'Red is hot and blue is cold. Otoslotto has no bonus ball.',
+        sourceLink: 'Szerencsejáték Zrt.’s published Otoslotto results',
+        sourceAfter: ', plus our own results for the newest draws.',
+        start: {
+          question: 'Has Otoslotto always used the same numbers?',
+          answer: 'Yes. Every draw since the first one on 7 March 1957 has been five numbers from 1 to 90. So the whole history can be compared, with no draws left out.',
+        },
+      },
+    } as Record<HotColdKey, HotColdWords>,
   },
 }
 

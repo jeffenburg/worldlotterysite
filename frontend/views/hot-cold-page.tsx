@@ -49,9 +49,8 @@ export async function hotColdMetadata(locale: Locale, gameKey: HotColdKey): Prom
     title: pageTitle(t.metaTitle(words.name)),
     description: t.metaDescription(
       words.name,
-      words.extra,
+      words.extra ? `${words.extra.name} ${hottest(extra, 1)[0].number}` : null,
       list(hottest(main, 5)),
-      hottest(extra, 1)[0].number,
       list(coldest(main, 5)),
       draws.length.toLocaleString(INTL_LOCALE[locale]),
       formatDrawDay(draws[0].date, false, locale),
@@ -73,7 +72,7 @@ export async function HotColdPage({ locale, gameKey }: { locale: Locale; gameKey
   const first = draws[draws.length - 1]
   const total = draws.length.toLocaleString(INTL_LOCALE[locale])
   const extraCounted = extraDraws(game, draws).length
-  const expectedExtra = Math.round(extraCounted / game.extraPool)
+  const expectedExtra = game.extraPool > 0 ? Math.round(extraCounted / game.extraPool) : 0
 
   // How far counts stray from the average by chance alone: about two thirds fall within one standard deviation.
   const chance = 5 / game.mainPool
@@ -93,9 +92,9 @@ export async function HotColdPage({ locale, gameKey }: { locale: Locale; gameKey
 
   const odds = jackpotOdds(game.slug)
   const faqs = [
-    { question: t.faq.common.question(words.name), answer: `${t.faq.common.answer(day(first.date), list(hot.slice(0, 5)))} ${words.extraMost(hotExtra[0].number, hotExtra[0].count)}` },
-    { question: t.faq.rare.question(words.name), answer: `${t.faq.rare.answer(list(cold.slice(0, 5)))} ${words.extraLeast(coldExtra[0].number, coldExtra[0].count)}` },
-    { question: t.faq.overdue.question(words.name), answer: `${t.faq.overdue.answer(overdue[0].number, overdue[0].drawsSince)} ${words.extraOverdue(overdueExtra.number, overdueExtra.drawsSince)}` },
+    { question: t.faq.common.question(words.name), answer: `${t.faq.common.answer(day(first.date), list(hot.slice(0, 5)))} ${words.extra?.most(hotExtra[0].number, hotExtra[0].count) ?? ''}`.trim() },
+    { question: t.faq.rare.question(words.name), answer: `${t.faq.rare.answer(list(cold.slice(0, 5)))} ${words.extra?.least(coldExtra[0].number, coldExtra[0].count) ?? ''}`.trim() },
+    { question: t.faq.overdue.question(words.name), answer: `${t.faq.overdue.answer(overdue[0].number, overdue[0].drawsSince)} ${words.extra?.overdue(overdueExtra.number, overdueExtra.drawsSince) ?? ''}`.trim() },
     ...(odds ? [{ question: t.faq.chances.question, answer: t.faq.chances.answer(odds.toLocaleString(INTL_LOCALE[locale])) }] : []),
     words.start,
   ]
@@ -108,7 +107,7 @@ export async function HotColdPage({ locale, gameKey }: { locale: Locale; gameKey
           {common.results}
         </Link>
         <ChevronRight size={14} />
-        <Link href={localePath(locale, `/results/${game.slug}`)} className="transition hover:text-foreground">
+        <Link href={localePath(locale, `/results/${game.slug}`)} className="whitespace-nowrap transition hover:text-foreground">
           {words.name}
         </Link>
         <ChevronRight size={14} />
@@ -138,7 +137,7 @@ export async function HotColdPage({ locale, gameKey }: { locale: Locale; gameKey
 
         <div className="flex flex-col gap-4 border-t border-white/10 bg-white/[0.04] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <p className="text-sm text-white/70">
-            {t.lastCounted} <strong className="text-white">{latest.main.join(', ')} + {latest.extra}</strong> {t.onDate(day(latest.date))}
+            {t.lastCounted} <strong className="text-white">{latest.main.join(', ')}{latest.extra ? ` + ${latest.extra}` : ''}</strong> {t.onDate(day(latest.date))}
           </p>
           {playHref && (
             <a
@@ -165,16 +164,18 @@ export async function HotColdPage({ locale, gameKey }: { locale: Locale; gameKey
         </div>
       </section>
 
-      <section className="pt-12">
-        <SectionHeading
-          title={words.extraTitle}
-          description={words.extraDescription(expectedExtra, extraCounted)}
-        />
-        <div className="grid gap-5 lg:grid-cols-2">
-          <BarCard locale={locale} title={t.mostDrawn} tone={HOT_ACCENT} rows={hotExtra} max={hotExtra[0].count} variant="bonus" />
-          <BarCard locale={locale} title={t.leastDrawn} tone={COLD_ACCENT} rows={coldExtra} max={hotExtra[0].count} variant="bonus" />
-        </div>
-      </section>
+      {words.extra && (
+        <section className="pt-12">
+          <SectionHeading
+            title={words.extra.title}
+            description={words.extra.description(expectedExtra, extraCounted)}
+          />
+          <div className="grid gap-5 lg:grid-cols-2">
+            <BarCard locale={locale} title={t.mostDrawn} tone={HOT_ACCENT} rows={hotExtra} max={hotExtra[0].count} variant="bonus" />
+            <BarCard locale={locale} title={t.leastDrawn} tone={COLD_ACCENT} rows={coldExtra} max={hotExtra[0].count} variant="bonus" />
+          </div>
+        </section>
+      )}
 
       <section className="pt-12">
         <SectionHeading {...t.recent} />
@@ -213,9 +214,9 @@ export async function HotColdPage({ locale, gameKey }: { locale: Locale; gameKey
 
       <section className="pt-12">
         <SectionHeading title={t.every.title(words.name)} description={t.every.description} />
-        <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
-          <StatTable locale={locale} caption={t.mainTable(game.mainPool)} stats={main} columns="sm:columns-2" />
-          <StatTable locale={locale} caption={t.extraTable(words.extra, game.extraPool)} stats={extra} />
+        <div className={`grid items-start gap-5 ${words.extra ? 'lg:grid-cols-[2fr_1fr]' : ''}`}>
+          <StatTable locale={locale} caption={t.mainTable(game.mainPool)} stats={main} columns={words.extra ? 'sm:columns-2' : 'sm:columns-2 lg:columns-3'} />
+          {words.extra && <StatTable locale={locale} caption={t.extraTable(words.extra.name, game.extraPool)} stats={extra} />}
         </div>
         <p className="mt-4 text-sm text-muted">
           {t.source}{' '}
@@ -264,7 +265,7 @@ export async function HotColdPage({ locale, gameKey }: { locale: Locale; gameKey
   )
 }
 
-function HeroRow({ icon, label, tone, main, extra, bonusLabel }: { icon: ReactNode; label: string; tone: Accent; main: BallStat[]; extra: BallStat; bonusLabel: string }) {
+function HeroRow({ icon, label, tone, main, extra, bonusLabel }: { icon: ReactNode; label: string; tone: Accent; main: BallStat[]; extra?: BallStat; bonusLabel: string }) {
   return (
     <div>
       <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white/60">
@@ -274,8 +275,8 @@ function HeroRow({ icon, label, tone, main, extra, bonusLabel }: { icon: ReactNo
         {main.map((s, i) => (
           <LotteryBall key={s.number} number={s.number} accent={tone} index={i} />
         ))}
-        <span aria-hidden className="mx-0.5 h-8 w-px bg-white/20" />
-        <LotteryBall number={extra.number} accent={tone} variant="bonus" bonusLabel={bonusLabel} index={main.length} />
+        {extra && <span aria-hidden className="mx-0.5 h-8 w-px bg-white/20" />}
+        {extra && <LotteryBall number={extra.number} accent={tone} variant="bonus" bonusLabel={bonusLabel} index={main.length} />}
       </div>
     </div>
   )

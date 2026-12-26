@@ -24,6 +24,8 @@ const PATHS: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
     '/check-my-results': '/es/comprobar-resultados',
     '/powerball-hot-cold-numbers': '/es/numeros-calientes-y-frios-powerball',
     '/mega-millions-hot-cold-numbers': '/es/numeros-calientes-y-frios-mega-millions',
+    '/france-loto-hot-cold-numbers': '/es/numeros-calientes-y-frios-loto-francia',
+    '/otoslotto-hot-cold-numbers': '/es/numeros-calientes-y-frios-otoslotto',
     '/biggest-lottery-jackpots': '/es/premios-mayores-mas-grandes',
     '/lottery-draw-times': '/es/horarios-de-sorteos',
     '/lottery-tax-calculator': '/es/calculadora-de-impuestos-loteria',

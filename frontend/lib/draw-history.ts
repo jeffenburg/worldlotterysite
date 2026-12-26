@@ -1,4 +1,6 @@
+import franceLotoHistory from '@/data/france-loto-draws.json'
 import megaMillionsHistory from '@/data/mega-millions-draws.json'
+import otoslottoHistory from '@/data/otoslotto-draws.json'
 import powerballHistory from '@/data/powerball-draws.json'
 import { splitNumbers } from './results'
 import type { LotteryDraw } from './types'
@@ -11,12 +13,12 @@ export interface HotColdGame {
   path: string // the English address
   country: string
   mainPool: number
-  extraPool: number
+  extraPool: number // 0 when there is no extra ball
   // First draw with today's extra-ball range, when that changed after the main numbers' did.
   // Extra balls from before it aren't counted.
   extraSince?: string
   sourceUrl: string
-  history: [date: string, main: number[], extra: number][]
+  history: [date: string, main: number[], extra?: number][]
 }
 
 export const HOT_COLD_GAMES = {
@@ -39,6 +41,24 @@ export const HOT_COLD_GAMES = {
     sourceUrl: 'https://data.ny.gov/Government-Finance/Lottery-Mega-Millions-Winning-Numbers-Beginning-20/5xaw-6ayf',
     history: megaMillionsHistory as HotColdGame['history'],
   },
+  franceLoto: {
+    slug: 'france-loto',
+    path: '/france-loto-hot-cold-numbers',
+    country: 'France',
+    mainPool: 49,
+    extraPool: 10,
+    sourceUrl: 'https://www.fdj.fr/jeux-de-tirage/loto/historique',
+    history: franceLotoHistory as HotColdGame['history'],
+  },
+  otoslotto: {
+    slug: 'hungary-otoslotto',
+    path: '/otoslotto-hot-cold-numbers',
+    country: 'Hungary',
+    mainPool: 90,
+    extraPool: 0,
+    sourceUrl: 'https://bet.szerencsejatek.hu/jatekok/otoslotto/sorsolasok',
+    history: otoslottoHistory as HotColdGame['history'],
+  },
 } satisfies Record<string, HotColdGame>
 
 export type HotColdKey = keyof typeof HOT_COLD_GAMES
@@ -49,7 +69,7 @@ export const hotColdPath = (slug: string): string | null => Object.values(HOT_CO
 export interface PastDraw {
   date: string // YYYY-MM-DD
   main: number[]
-  extra: number
+  extra?: number
 }
 
 export interface BallStat {
@@ -71,7 +91,7 @@ export function allDraws(game: HotColdGame, apiDraws: LotteryDraw[]): PastDraw[]
   const newer = apiDraws.flatMap((draw) => {
     const { main, bonus } = splitNumbers(draw)
     const row = { date: draw.draw_date.slice(0, 10), main: main.map((n) => n.number).sort((a, b) => a - b), extra: bonus[0]?.number }
-    if (row.date <= last.date || row.main.length !== 5 || !row.extra) return []
+    if (row.date <= last.date || row.main.length !== 5 || (game.extraPool > 0 && !row.extra)) return []
     // The scraper can date a late-night draw a day later than the official date. Don't count it twice.
     if (Date.parse(row.date) - Date.parse(last.date) <= DAY && key(row) === key(last)) return []
     return [row]
@@ -99,7 +119,7 @@ function ballStats(draws: PastDraw[], pool: number, pick: (d: PastDraw) => numbe
 
 export const mainStats = (game: HotColdGame, draws: PastDraw[]) => ballStats(draws, game.mainPool, (d) => d.main)
 export const extraDraws = (game: HotColdGame, draws: PastDraw[]) => (game.extraSince ? draws.filter((d) => d.date >= game.extraSince!) : draws)
-export const extraStats = (game: HotColdGame, draws: PastDraw[]) => ballStats(extraDraws(game, draws), game.extraPool, (d) => [d.extra])
+export const extraStats = (game: HotColdGame, draws: PastDraw[]) => ballStats(extraDraws(game, draws), game.extraPool, (d) => (d.extra ? [d.extra] : []))
 
 export const hottest = (stats: BallStat[], n: number) => [...stats].sort((a, b) => b.count - a.count || a.number - b.number).slice(0, n)
 export const coldest = (stats: BallStat[], n: number) => [...stats].sort((a, b) => a.count - b.count || a.number - b.number).slice(0, n)

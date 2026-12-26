@@ -342,8 +342,8 @@ export const es: Messages = {
 
   hotCold: {
     metaTitle: (name) => `Números calientes y fríos de ${name}`,
-    metaDescription: (name, extra, hot, hotExtra, cold, total, date) =>
-      `Los números de ${name} que más salen: ${hot} y ${extra} ${hotExtra}. Los que menos: ${cold}. Datos de ${total} sorteos hasta el ${date}.`,
+    metaDescription: (name, extra, hot, cold, total, date) =>
+      `Los números de ${name} que más salen: ${hot}${extra ? ` y ${extra}` : ''}. Los que menos: ${cold}. Datos de ${total} sorteos hasta el ${date}.`,
     crumb: 'Números calientes y fríos',
     heading: (name) => `Números calientes y fríos de ${name}`,
     hottest: 'Más calientes',
@@ -397,15 +397,17 @@ export const es: Messages = {
     games: {
       powerball: {
         name: 'Powerball',
-        extra: 'Powerball',
+        extra: {
+          name: 'Powerball',
+          title: 'Powerballs más calientes y más fríos',
+          description: (expected) => `Lo esperado para cada uno de los 26 Powerballs es salir unas ${expected} veces.`,
+          most: (n, count) => `El Powerball que más ha salido es el ${n}, con ${count} apariciones.`,
+          least: (n, count) => `El Powerball que menos ha salido es el ${n}, con ${count} apariciones.`,
+          overdue: (n, draws) => `Entre los Powerballs, el ${n}, con ${draws} sorteos.`,
+        },
         intro: (total, from, to) =>
           `Cuántas veces ha salido cada número del Powerball de Estados Unidos en ${total} sorteos, del ${from} al ${to}. Se actualiza después de cada sorteo.`,
         key: 'Rojo es caliente y azul es frío. La bola dorada es el Powerball, que sale de su propio grupo de 26.',
-        extraTitle: 'Powerballs más calientes y más fríos',
-        extraDescription: (expected) => `Lo esperado para cada uno de los 26 Powerballs es salir unas ${expected} veces.`,
-        extraMost: (n, count) => `El Powerball que más ha salido es el ${n}, con ${count} apariciones.`,
-        extraLeast: (n, count) => `El Powerball que menos ha salido es el ${n}, con ${count} apariciones.`,
-        extraOverdue: (n, draws) => `Entre los Powerballs, el ${n}, con ${draws} sorteos.`,
         sourceLink: 'números ganadores de la Lotería de Nueva York en data.ny.gov',
         sourceAfter: ', más nuestros propios resultados para los sorteos más recientes. No se cuentan los sorteos de Double Play.',
         start: {
@@ -416,22 +418,54 @@ export const es: Messages = {
       },
       megaMillions: {
         name: 'Mega Millions',
-        extra: 'Mega Ball',
+        extra: {
+          name: 'Mega Ball',
+          title: 'Mega Balls más calientes y más frías',
+          description: (expected, draws) =>
+            `Datos de los ${draws} sorteos desde el 8 de abril de 2025, cuando se eliminó la bola 25. Lo esperado para cada una de las 24 restantes es salir unas ${expected} veces, así que una diferencia de pocos sorteos dice poco.`,
+          most: (n, count) => `La Mega Ball que más ha salido desde abril de 2025 es la ${n}, con ${count} apariciones.`,
+          least: (n, count) => `La Mega Ball que menos ha salido desde abril de 2025 es la ${n}, con ${count} apariciones.`,
+          overdue: (n, draws) => `Entre las Mega Balls, la ${n}, con ${draws} sorteos.`,
+        },
         intro: (total, from, to) =>
           `Cuántas veces ha salido cada número principal en ${total} sorteos de Mega Millions, del ${from} al ${to}. La Mega Ball se cuenta desde abril de 2025, cuando cambió su rango.`,
         key: 'Rojo es caliente y azul es frío. La bola dorada es la Mega Ball, que sale de su propio grupo de 24.',
-        extraTitle: 'Mega Balls más calientes y más frías',
-        extraDescription: (expected, draws) =>
-          `Datos de los ${draws} sorteos desde el 8 de abril de 2025, cuando se eliminó la bola 25. Lo esperado para cada una de las 24 restantes es salir unas ${expected} veces, así que una diferencia de pocos sorteos dice poco.`,
-        extraMost: (n, count) => `La Mega Ball que más ha salido desde abril de 2025 es la ${n}, con ${count} apariciones.`,
-        extraLeast: (n, count) => `La Mega Ball que menos ha salido desde abril de 2025 es la ${n}, con ${count} apariciones.`,
-        extraOverdue: (n, draws) => `Entre las Mega Balls, la ${n}, con ${draws} sorteos.`,
         sourceLink: 'números ganadores de la Lotería de Nueva York en data.ny.gov',
         sourceAfter: ', más nuestros propios resultados para los sorteos más recientes.',
         start: {
           question: '¿Por qué los números principales y la Mega Ball se cuentan desde fechas distintas?',
           answer:
             'Los números principales van del 1 al 70 desde el 31 de octubre de 2017, así que todos los sorteos desde entonces son comparables. La Mega Ball iba del 1 al 25 hasta abril de 2025, cuando el boleto subió a $5 y el rango bajó a 24. Ahora cada Mega Ball sale un poco más a menudo, y sumar los datos antiguos no sería una comparación justa.',
+        },
+      },
+      franceLoto: {
+        name: 'Loto de Francia',
+        extra: {
+          name: 'Número Chance',
+          title: 'Números Chance más calientes y más fríos',
+          description: (expected) => `El Numéro Chance va del 1 al 10, así que lo esperado para cada uno es salir unas ${expected} veces.`,
+          most: (n, count) => `El número Chance que más ha salido es el ${n}, con ${count} apariciones.`,
+          least: (n, count) => `El número Chance que menos ha salido es el ${n}, con ${count} apariciones.`,
+          overdue: (n, draws) => `Entre los números Chance, el ${n}, con ${draws} sorteos.`,
+        },
+        intro: (total, from, to) => `Cuántas veces ha salido cada número del Loto de Francia en ${total} sorteos, del ${from} al ${to}. Se actualiza después de cada sorteo de lunes, miércoles y sábado.`,
+        key: 'Rojo es caliente y azul es frío. La bola dorada es el Numéro Chance, que sale de su propio grupo de 10.',
+        sourceLink: 'resultados de Loto publicados por FDJ',
+        sourceAfter: ', más nuestros propios resultados para los sorteos más recientes. No se cuenta el segundo sorteo, que tiene cinco números y ningún número Chance.',
+        start: {
+          question: '¿Por qué el conteo empieza en noviembre de 2019?',
+          answer: 'Porque entonces FDJ renovó Loto y añadió un segundo sorteo cada noche. Solo contamos el sorteo principal desde esa fecha, así que todos los sorteos de esta página siguieron las mismas reglas.',
+        },
+      },
+      otoslotto: {
+        name: 'Otoslotto',
+        intro: (total, _from, to) => `Hungría sortea cinco números de 90 desde 1957, y los hemos contado todos: ${total} sorteos hasta el ${to}.`,
+        key: 'Rojo es caliente y azul es frío. Otoslotto no tiene bola adicional.',
+        sourceLink: 'resultados de Otoslotto publicados por Szerencsejáték Zrt.',
+        sourceAfter: ', más nuestros propios resultados para los sorteos más recientes.',
+        start: {
+          question: '¿Otoslotto siempre ha usado los mismos números?',
+          answer: 'Sí. Todos los sorteos desde el primero, el 7 de marzo de 1957, han sido de cinco números del 1 al 90. Por eso se puede comparar todo el historial, sin dejar fuera ningún sorteo.',
         },
       },
     },
