@@ -81,7 +81,9 @@ export function HotColdSummary({ lottery }: { lottery: Lottery }) {
 
   const html = `<p>From the <strong>${stats.draw_count} ${lottery.name} draws</strong> in our archive (${fmtDate(stats.first_draw_date!)} to ${fmtDate(
     stats.last_draw_date!,
-  )}), updated automatically after every draw:</p><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`
+  )}), updated automatically after every draw:</p><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>${
+    lottery.slug === 'usa-powerball' ? '<p><a href="/powerball-hot-cold-numbers">See every Powerball number, counted since 2015</a></p>' : ''
+  }`
 
   return <div className="prose prose-neutral px-3 py-3" dangerouslySetInnerHTML={{ __html: html }} />
 }

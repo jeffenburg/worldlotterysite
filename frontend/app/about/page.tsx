@@ -90,7 +90,7 @@ export default function AboutPage() {
           <p>
             Jackpots and results update automatically several times an hour. Our reviews and guides are checked against the official lottery operators
             and reputable news reports, and each one shows the date it was last updated. Hot and cold number stats come from our own archive of past
-            draws.
+            draws. The <Link href="/powerball-hot-cold-numbers">Powerball hot and cold numbers</Link> also use the New York Lottery&apos;s published draw history.
           </p>
           <p>
             We do our best, but mistakes happen. Always check your ticket against the official lottery before you celebrate (or despair).

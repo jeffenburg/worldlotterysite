@@ -78,6 +78,8 @@ API requests are slow locally (4–5 s) because every query goes over the intern
   - The checker's pick boxes come from the lottery's latest draw. `main` sets how many main numbers you pick. `additional` numbers (Powerball, Lucky Stars) are picked separately. `bonus` balls (Jolly, supplementaries) are matched against your main numbers.
 - The site URL is `https://www.worldlotterysite.com` (`frontend/lib/site.ts`; override with `NEXT_PUBLIC_SITE_URL`). The bare domain redirects to www on Vercel. This drives the canonical URLs, `/sitemap.xml` and `/robots.txt`, which blocks `/go/`.
 
+- `/powerball-hot-cold-numbers` (an old-site address, so never redirect it: redirects win over pages) counts every Powerball draw since the current format began on 7 October 2015. `frontend/data/powerball-draws.json` holds the New York Lottery's open data, and `lib/powerball-history.ts` adds newer draws from our API. To refresh the file, run `node scripts/update-powerball-history.mjs` from `frontend/`; do this if the scraper ever misses draws. If Powerball changes its number ranges, update the script's start date and the pool sizes.
+
 ## Caching and SEO plumbing (frontend)
 
 - **Pages are cached for 5 minutes** (ISR). API fetches use `next: { revalidate: 300 }` (`API_REVALIDATE_SECONDS` in `lib/api.ts`), the root layout sets `revalidate = 300`, and each `[slug]` route returns `[]` from `generateStaticParams` so pages are built on first visit and then cached. **Admin edits take up to 5 minutes to appear on the site.** Only `/lotteries` (country filter) and `/check-my-results` render per request, and their API data is still cached.
