@@ -7,8 +7,11 @@ const LIVE_HOSTS = new Set(['www.worldlotterysite.com', 'worldlotterysite.com'])
 
 // theLotter products that aren't in our lotteries table, with their path on theLotter.
 // Raffles (like Spain's Christmas lottery) live under /online-raffle/ rather than /lottery-tickets/.
+// Tris Clásico has a page but no thelotter_slug: its results are five ordered digits, which the
+// results checker and number counts can't handle.
 export const EXTRA_PLAY_PATHS: Record<string, string> = {
   'spanish-loteria-de-navidad': 'online-raffle/spanish-loteria-de-navidad',
+  'mexico-tris-clasico': 'lottery-tickets/mexico-tris-clasico',
 }
 
 export interface PlayTags {
