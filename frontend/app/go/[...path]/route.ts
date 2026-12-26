@@ -1,6 +1,6 @@
 import { NextResponse, after } from 'next/server'
 import { EXTRA_PLAY_PATHS, isLiveHost, pageTag, theLotterPlayUrl } from '@/lib/thelotter'
-import { getPlayableSlugs, trackClick } from '@/lib/api'
+import { getPlayableSlugs, trackClick, type Gesture } from '@/lib/api'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +13,15 @@ function header(request: Request, name: string): string | null {
     // A stray % (possible in a referer) must not break the redirect.
     return value
   }
+}
+
+// Browsers send Sec-Fetch-User only when a click, tap or key press opened the address. Page scripts can't
+// set these headers, and most crawlers don't. The backend uses this to tell people from crawlers.
+function gesture(request: Request): Gesture {
+  // HEAD requests (answered by this route too) and pages loaded in advance aren't clicks.
+  if (request.method !== 'GET' || header(request, 'sec-purpose')?.includes('prefetch')) return 'no'
+  if (header(request, 'sec-fetch-user') === '?1') return 'yes'
+  return header(request, 'sec-fetch-mode') ? 'no' : 'none'
 }
 
 // /go/{slug} or /go/{slug}/{placement}
@@ -49,6 +58,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
     city: header(request, 'x-vercel-ip-city'),
     user_agent: header(request, 'user-agent'),
     referer,
+    gesture: gesture(request),
   }
 
   after(() => trackClick(payload))
