@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { LogoMark } from './site-header'
+import { HOT_COLD_GAMES, type HotColdKey } from '@/lib/draw-history'
 import { countryName, localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import { resultsPath } from '@/lib/results'
@@ -15,15 +16,22 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 }
 
 export function SiteFooter({ lotteries, pages, posts, locale = 'en' }: { lotteries: Lottery[]; pages: Page[]; posts: Post[]; locale?: Locale }) {
-  const { common, footer: t } = messages(locale)
+  const { common, footer: t, hotCold } = messages(locale)
   const link = (path: string) => localePath(locale, path)
+  const tools = [
+    ['/biggest-lottery-jackpots', t.jackpots],
+    ['/lottery-draw-times', t.drawTimes],
+    ['/lottery-tax-calculator', t.tax],
+    ['/check-my-results', common.checkMyResults],
+    ...Object.entries(HOT_COLD_GAMES).map(([key, game]) => [game.path, t.hotCold(hotCold.games[key as HotColdKey].name)]),
+  ]
   const countries = [...new Set(lotteries.map((l) => l.country).filter(Boolean))] as string[]
 
   return (
     <footer className="relative mt-16 overflow-hidden bg-ink text-white">
       <div aria-hidden className="grain absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className={`grid grid-cols-2 gap-8 sm:grid-cols-3 ${locale === 'en' ? 'lg:grid-cols-5' : ''}`}>
+        <div className={`grid grid-cols-2 gap-8 ${locale === 'en' ? 'sm:grid-cols-3 lg:grid-cols-6' : 'sm:grid-cols-4'}`}>
           <FooterColumn title={t.countries}>
             {countries.slice(0, 8).map((country) => (
               <li key={country}>
@@ -62,6 +70,16 @@ export function SiteFooter({ lotteries, pages, posts, locale = 'en' }: { lotteri
                 {common.allResults}
               </Link>
             </li>
+          </FooterColumn>
+
+          <FooterColumn title={t.tools}>
+            {tools.map(([path, label]) => (
+              <li key={path}>
+                <Link href={link(path)} className="text-white/65 transition hover:text-white">
+                  {label}
+                </Link>
+              </li>
+            ))}
           </FooterColumn>
 
           {/* Guides and news are only written in English. */}

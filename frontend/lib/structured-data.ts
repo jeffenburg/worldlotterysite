@@ -109,13 +109,18 @@ export function resultsStructuredData(lottery: Lottery, locale: Locale = 'en'): 
   return graph(breadcrumbs([[t.results, '/results'], [t.resultsFor(lottery.name), `/results/${lottery.slug}`]], locale))
 }
 
-// The Powerball hot and cold numbers page.
-export function hotColdStructuredData(path: string, faqs: { question: string; answer: string }[], locale: Locale = 'en'): Thing {
+// A lottery's hot and cold numbers page.
+export function hotColdStructuredData(slug: string, name: string, path: string, faqs: { question: string; answer: string }[], locale: Locale = 'en'): Thing {
   const t = messages(locale)
   return graph(
-    breadcrumbs([[t.common.results, '/results'], [t.common.resultsFor('Powerball'), '/results/usa-powerball'], [t.hotCold.crumb, path]], locale),
+    breadcrumbs([[t.common.results, '/results'], [t.common.resultsFor(name), `/results/${slug}`], [t.hotCold.crumb, path]], locale),
     faqPage(faqs),
   )
+}
+
+// Tools and live tables that sit directly under the homepage.
+export function toolStructuredData(name: string, path: string, faqs: { question: string; answer: string }[], locale: Locale = 'en'): Thing {
+  return graph(breadcrumbs([[name, path]], locale), faqPage(faqs))
 }
 
 export function postStructuredData(post: Post, description?: string): Thing {

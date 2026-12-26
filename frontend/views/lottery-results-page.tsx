@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, Calendar, ChevronRight, Clock, SearchCheck, Ticket } from 'lucide-react'
 import { getLotteries, getLottery } from '@/lib/api'
+import { hotColdPath } from '@/lib/draw-history'
 import { drawZone } from '@/lib/draw-zones'
 import { formatCompactMoney, formatDraw, formatNextDrawDay, formatNextDrawTime, formatMoney, hasJackpot } from '@/lib/format'
 import { alternates, countryName, countrySuffix, localePath, type Locale } from '@/lib/i18n'
@@ -54,6 +55,7 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
   }
 
   const accent = accentFor(lottery.slug)
+  const hotCold = hotColdPath(lottery.slug)
   const draws = lottery.draws ?? []
   const [latest, ...previous] = draws
   const { main, bonus, multiplier } = splitNumbers(latest)
@@ -237,8 +239,8 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
             title={t.mostDrawn(lottery.name)}
             description={stats.howOften(statsPeriod(lottery.number_stats, locale))}
             action={
-              lottery.slug === 'usa-powerball' ? (
-                <Link href={localePath(locale, '/powerball-hot-cold-numbers')} className={`font-display inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
+              hotCold ? (
+                <Link href={localePath(locale, hotCold)} className={`font-display inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
                   {t.hotCold} <ChevronRight size={16} />
                 </Link>
               ) : undefined

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getLotteries, getPages, getPosts } from '@/lib/api'
 import { guidePages } from '@/lib/content'
+import { HOT_COLD_GAMES } from '@/lib/draw-history'
 import { alternates, isTranslated, LOCALES, localePath } from '@/lib/i18n'
 import { isAvailableIn } from '@/lib/reviews'
 import { SITE_URL } from '@/lib/site'
@@ -26,7 +27,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url('/results'), lastModified: date(newestDraw), changeFrequency: 'daily', priority: 0.9 },
     { url: url('/lotteries'), changeFrequency: 'daily', priority: 0.8 },
     { url: url('/check-my-results'), changeFrequency: 'monthly', priority: 0.7 },
-    { url: url('/powerball-hot-cold-numbers'), lastModified: date(lotteries.find((l) => l.slug === 'usa-powerball')?.latest_draw?.draw_date), changeFrequency: 'daily', priority: 0.8 },
+    ...Object.values(HOT_COLD_GAMES).map((g) => ({
+      url: url(g.path),
+      lastModified: date(lotteries.find((l) => l.slug === g.slug)?.latest_draw?.draw_date),
+      changeFrequency: 'daily' as const,
+      priority: 0.8,
+    })),
+    { url: url('/biggest-lottery-jackpots'), lastModified: date(newestDraw), changeFrequency: 'daily', priority: 0.8 },
+    { url: url('/lottery-draw-times'), changeFrequency: 'daily', priority: 0.8 },
+    { url: url('/lottery-tax-calculator'), changeFrequency: 'monthly', priority: 0.7 },
     { url: url('/news'), lastModified: date(posts[0]?.published_at), changeFrequency: 'daily', priority: 0.7 },
     { url: url('/guides'), changeFrequency: 'weekly', priority: 0.5 },
     { url: url('/about'), changeFrequency: 'yearly', priority: 0.3 },

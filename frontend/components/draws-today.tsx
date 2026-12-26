@@ -37,7 +37,9 @@ export function DrawsToday({ lotteries, locale = 'en' }: { lotteries: Lottery[];
           </span>
           {t.drawsToday}
         </h2>
-        <span className="hidden text-sm font-semibold text-muted sm:block">{t.drawCount(upcoming.length)}</span>
+        <Link href={localePath(locale, '/lottery-draw-times')} className="shrink-0 text-sm font-semibold text-muted underline underline-offset-2 transition hover:text-foreground">
+          {t.allDrawTimes}
+        </Link>
       </div>
 
       <ol className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6">

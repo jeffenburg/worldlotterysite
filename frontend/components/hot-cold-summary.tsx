@@ -1,3 +1,4 @@
+import { hotColdPath } from '@/lib/draw-history'
 import { INTL_LOCALE, localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import type { Lottery, NumberCount } from '@/lib/types'
@@ -60,9 +61,10 @@ export function HotColdSummary({ lottery, locale = 'en' }: { lottery: Lottery; l
     items.push(never.length === 1 ? t.oneMissing(list(never)) : t.missing(never.length, list(never.slice(0, 8)), never.length <= 8))
   }
 
+  const fullPage = hotColdPath(lottery.slug)
   const intro = t.intro(stats.draw_count, lottery.name, fmtDate(stats.first_draw_date!, locale), fmtDate(stats.last_draw_date!, locale))
   const html = `<p>${intro}</p><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>${
-    lottery.slug === 'usa-powerball' ? `<p><a href="${localePath(locale, '/powerball-hot-cold-numbers')}">${t.allPowerball}</a></p>` : ''
+    fullPage ? `<p><a href="${localePath(locale, fullPage)}">${t.seeAll(lottery.name)}</a></p>` : ''
   }`
 
   return <div className="prose prose-neutral px-3 py-3" dangerouslySetInnerHTML={{ __html: html }} />

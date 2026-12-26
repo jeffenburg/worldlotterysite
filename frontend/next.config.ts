@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 // (/powerball/) is stripped first by Next.js, then the redirect below applies.
 const OLD_SITE_REDIRECTS: Record<string, string> = {
   // Linked from CMS content on the homepage and lottery pages.
-  "/top-lottery-jackpots": "/lotteries",
+  "/top-lottery-jackpots": "/biggest-lottery-jackpots",
   "/buying-your-lottery-ticket-online": "/pages/how-to-play-the-lottery",
   "/megamillions": "/lotteries/usa-mega-millions",
   "/powerball": "/lotteries/usa-powerball",
@@ -112,7 +112,7 @@ const OLD_SITE_REDIRECTS: Record<string, string> = {
 
   // Old guides, tools and site pages.
   "/world-lottery-results": "/results",
-  "/next-jackpots-draw": "/lotteries",
+  "/next-jackpots-draw": "/lottery-draw-times",
   "/play-online-scratch-cards": "/",
   "/lottery-news": "/news",
   "/lottery-articles/how-does-a-lottery-rollover-work": "/pages/how-to-play-the-lottery",
