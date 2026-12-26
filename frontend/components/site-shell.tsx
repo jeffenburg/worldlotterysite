@@ -47,8 +47,8 @@ export const siteMetadata = (locale: Locale): Metadata => ({
 export async function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const [lotteries, pages, posts] = await Promise.all([
     getLotteries(locale),
-    // Guides and news are only written in English.
-    locale === "en" ? getPages() : [],
+    getPages(),
+    // News is only written in English.
     locale === "en" ? getPosts() : [],
   ]);
 
@@ -62,7 +62,7 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
         <SiteHeader locale={locale} />
         <JackpotTicker lotteries={lotteries} locale={locale} />
         <main className="flex-1">{children}</main>
-        <SiteFooter lotteries={lotteries} pages={guidePages(pages)} posts={posts} locale={locale} />
+        <SiteFooter lotteries={lotteries} pages={guidePages(pages, locale)} posts={posts} locale={locale} />
       </body>
     </html>
   );

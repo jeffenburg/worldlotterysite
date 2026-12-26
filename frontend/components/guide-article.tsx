@@ -1,18 +1,30 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { BookOpen, Clock, RefreshCw } from 'lucide-react'
 import type { Page } from '@/lib/types'
 import { formatDrawDate } from '@/lib/format'
+import type { Locale } from '@/lib/i18n'
+import { messages } from '@/lib/messages'
 import { accentFor, GOLD_HEX, SPHERE_HEXES } from '@/lib/theme'
 import { decorativeNumbers, readingMinutes, withHeadingIds } from '@/lib/guide'
+import { GuideDraws } from '@/components/guide-draws'
 import { LotteryBall } from '@/components/lottery-ball'
 import { Sphere } from '@/components/sphere'
 
+// {draws Europe/Dublin: usa-powerball, eurojackpot}, with the paragraph the editor puts around it.
+const DRAWS_TOKEN = /(?:<p>\s*)?\{draws\s+([\w/+-]+)\s*:\s*([\w\s,-]+)\}(?:\s*<\/p>)?/
+
+const KICKER = 'inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3 py-1 font-bold uppercase tracking-[0.12em] text-white'
+
 // A guide page: a dark header card (kicker, title, intro, section links, decorative balls)
 // and the CMS content below it.
-export function GuideArticle({ page }: { page: Page }) {
+export function GuideArticle({ page, locale = 'en' }: { page: Page; locale?: Locale }) {
+  const t = messages(locale).guide
   const accent = accentFor(page.slug)
   const { html, headings } = withHeadingIds(page.content ?? '')
   const minutes = readingMinutes(page.content)
+  // Text, time zone, lotteries, text, …
+  const parts = html.split(DRAWS_TOKEN)
   const balls = decorativeNumbers(page.slug)
 
   return (
@@ -34,18 +46,22 @@ export function GuideArticle({ page }: { page: Page }) {
           <div className="relative grid gap-8 px-5 pb-7 pt-7 sm:px-10 sm:pb-10 sm:pt-12 lg:grid-cols-[1fr_auto] lg:items-end">
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold text-white/75 sm:text-sm">
-                <Link
-                  href="/guides"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3 py-1 font-bold uppercase tracking-[0.12em] text-white transition hover:bg-rose-400"
-                >
-                  <BookOpen size={13} /> Guide
-                </Link>
+                {/* Only English has a page that lists the guides. */}
+                {locale === 'en' ? (
+                  <Link href="/guides" className={`${KICKER} transition hover:bg-rose-400`}>
+                    <BookOpen size={13} /> {t.kicker}
+                  </Link>
+                ) : (
+                  <span className={KICKER}>
+                    <BookOpen size={13} /> {t.kicker}
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock size={13} /> {minutes} min read
+                  <Clock size={13} /> {t.minutes(minutes)}
                 </span>
                 {page.updated_at && (
                   <span className="inline-flex items-center gap-1.5">
-                    <RefreshCw size={13} /> Updated {formatDrawDate(page.updated_at)}
+                    <RefreshCw size={13} /> {t.updated(formatDrawDate(page.updated_at, locale))}
                   </span>
                 )}
               </p>
@@ -67,8 +83,8 @@ export function GuideArticle({ page }: { page: Page }) {
           </div>
 
           {headings.length > 1 && (
-            <nav aria-label="In this guide" className="relative border-t border-white/10 bg-black/15 px-5 py-4 sm:px-10">
-              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">In this guide</p>
+            <nav aria-label={t.sections} className="relative border-t border-white/10 bg-black/15 px-5 py-4 sm:px-10">
+              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">{t.sections}</p>
               <ol className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
                 {headings.map((h, i) => (
                   <li key={h.id} className="shrink-0">
@@ -89,10 +105,14 @@ export function GuideArticle({ page }: { page: Page }) {
 
       {html && (
         // Admin-authored CMS content, not user-submitted, so it's safe to render as HTML.
-        <div
-          className="prose prose-neutral mx-auto mt-10 max-w-3xl px-4 sm:px-6 [&_h2]:scroll-mt-28"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        <div className="mx-auto mt-10 max-w-3xl px-4 sm:px-6">
+          {parts.map((part, i) => (
+            <Fragment key={i}>
+              {i % 3 === 0 && part.trim() && <div className="prose prose-neutral max-w-none [&_h2]:scroll-mt-28" dangerouslySetInnerHTML={{ __html: part }} />}
+              {i % 3 === 1 && <GuideDraws timeZone={part} slugs={parts[i + 1].split(',').map((slug) => slug.trim())} locale={locale} />}
+            </Fragment>
+          ))}
+        </div>
       )}
     </article>
   )

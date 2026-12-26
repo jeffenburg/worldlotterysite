@@ -53,6 +53,18 @@ export const es: Messages = {
     commission: 'Recibimos una comisión cuando compras boletos a través de nuestros enlaces a theLotter.',
   },
 
+  guide: {
+    kicker: 'Guía',
+    minutes: (n) => `${n} min de lectura`,
+    updated: (date) => `Actualizada el ${date}`,
+    sections: 'En esta guía',
+    jackpot: 'Premio mayor',
+    drawn: (times, zone) => `Sorteos: ${times} (${zone})`,
+    daysAt: (days, time) => `${days}, ${time}`,
+    odds: (odds) => `Probabilidad del premio mayor: 1 en ${odds}`,
+    about: (name) => `Más sobre ${name}`,
+  },
+
   notFound: {
     title: 'Ese número no salió',
     text: 'No encontramos la página que buscabas. Puede que haya cambiado de dirección o que nunca haya existido.',

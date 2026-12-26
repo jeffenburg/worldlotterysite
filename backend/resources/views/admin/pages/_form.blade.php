@@ -21,6 +21,7 @@
 
         <div class="field">
             <label for="content">Content</label>
+            <div class="hint">Guides can show live lottery cards. Put this on its own line, with a time zone and lottery slugs: <code>{draws Europe/Dublin: usa-powerball, usa-mega-millions}</code></div>
             <textarea id="content" name="content" class="tall rich-editor">{{ old('content', $page->content) }}</textarea>
         </div>
     </div>
