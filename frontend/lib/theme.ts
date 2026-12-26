@@ -116,6 +116,10 @@ const ACCENTS: Accent[] = [
   },
 ]
 
+// Hot and cold numbers: red for hot, blue for cold, whatever the lottery's own accent is.
+export const HOT_ACCENT = ACCENTS.find((a) => a.name === 'coral')!
+export const COLD_ACCENT = ACCENTS.find((a) => a.name === 'sky')!
+
 export const GOLD_HEX = '#f5b301'
 
 // Colours used for purely decorative spheres (hero, 404 page).
