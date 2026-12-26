@@ -36,6 +36,14 @@ export async function HomePage({ locale }: { locale: Locale }) {
       <section id="featured" className="scroll-mt-24 pt-14">
         <SectionHeading
           {...t.biggest}
+          action={
+            <Link
+              href={localePath(locale, '/biggest-lottery-jackpots')}
+              className="font-display inline-flex items-center gap-1 rounded-full bg-surface px-4 py-2 text-sm font-bold ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
+            >
+              {common.viewAll} <ChevronRight size={16} />
+            </Link>
+          }
         />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {featured.map((lottery, i) => (

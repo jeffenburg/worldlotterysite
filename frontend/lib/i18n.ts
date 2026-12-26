@@ -23,6 +23,12 @@ const PATHS: Record<Exclude<Locale, 'en'>, Record<string, string>> = {
     '/results': '/es/resultados',
     '/check-my-results': '/es/comprobar-resultados',
     '/powerball-hot-cold-numbers': '/es/numeros-calientes-y-frios-powerball',
+    '/mega-millions-hot-cold-numbers': '/es/numeros-calientes-y-frios-mega-millions',
+    '/france-loto-hot-cold-numbers': '/es/numeros-calientes-y-frios-loto-francia',
+    '/otoslotto-hot-cold-numbers': '/es/numeros-calientes-y-frios-otoslotto',
+    '/biggest-lottery-jackpots': '/es/premios-mayores-mas-grandes',
+    '/lottery-draw-times': '/es/horarios-de-sorteos',
+    '/lottery-tax-calculator': '/es/calculadora-de-impuestos-loteria',
     '/about': '/es/quienes-somos',
   },
 }
@@ -111,3 +117,6 @@ export function countrySuffix(lottery: Lottery, locale: Locale): string {
   const country = countryName(lottery.country, locale)
   return lottery.name.toLowerCase().includes(country.toLowerCase()) ? '' : ` (${country})`
 }
+
+// "United States" for "US".
+export const regionName = (code: string, locale: Locale) => new Intl.DisplayNames(INTL_LOCALE[locale], { type: 'region' }).of(code) ?? code

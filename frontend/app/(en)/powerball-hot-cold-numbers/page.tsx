@@ -1,7 +1,7 @@
-import { PowerballHotColdPage, hotColdMetadata } from '@/views/powerball-hot-cold-page'
+import { HotColdPage, hotColdMetadata } from '@/views/hot-cold-page'
 
-export const generateMetadata = () => hotColdMetadata('en')
+export const generateMetadata = () => hotColdMetadata('en', 'powerball')
 
 export default function Page() {
-  return <PowerballHotColdPage locale="en" />
+  return <HotColdPage locale="en" gameKey="powerball" />
 }
