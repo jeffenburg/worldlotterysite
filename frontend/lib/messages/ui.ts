@@ -9,6 +9,7 @@ const en = {
   tomorrow: 'Tomorrow',
   inDays: (n: number) => `In ${n} days`,
 
+  yourTime: 'Your time:',
   drawingNow: 'Drawing now · results soon',
   days: 'days',
   hrs: 'hrs',
@@ -43,6 +44,7 @@ const es: typeof en = {
   tomorrow: 'Mañana',
   inDays: (n) => `En ${n} días`,
 
+  yourTime: 'Tu hora:',
   drawingNow: 'Sorteo en curso · resultados pronto',
   days: 'días',
   hrs: 'h',

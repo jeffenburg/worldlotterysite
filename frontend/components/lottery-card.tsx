@@ -5,6 +5,7 @@ import { messages } from '@/lib/messages'
 import type { Lottery } from '@/lib/types'
 import { accentFor, accentPanelStyle } from '@/lib/theme'
 import { ui } from '@/lib/messages/ui'
+import { drawZone } from '@/lib/draw-zones'
 import { formatCompactMoney, hasJackpot } from '@/lib/format'
 import { playPath } from '@/lib/thelotter'
 import { hasLiveData, isBonusBall } from '@/lib/results'
@@ -85,7 +86,7 @@ export function LotteryCard({ lottery, rank, locale = 'en' }: { lottery: Lottery
               <Clock size={15} className={accent.text} />
               <span className="text-muted">{t.common.nextDraw}</span>
               <span className="font-display ml-auto font-bold text-foreground">
-                <DrawCountdown at={lottery.next_draw_at} locale={locale} />
+                <DrawCountdown at={lottery.next_draw_at} locale={locale} timeZone={drawZone(lottery)} />
               </span>
             </div>
           </>

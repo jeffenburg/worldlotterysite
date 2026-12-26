@@ -3,6 +3,7 @@ import { Clock } from 'lucide-react'
 import { localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import type { Lottery } from '@/lib/types'
+import { drawZone } from '@/lib/draw-zones'
 import { formatCompactMoney, hasJackpot } from '@/lib/format'
 import { accentFor } from '@/lib/theme'
 import { DrawCountdown } from '@/components/draw-countdown'
@@ -60,7 +61,7 @@ export function DrawsToday({ lotteries, locale = 'en' }: { lotteries: Lottery[];
                     <Clock size={12} /> {t.drawsIn}
                   </span>
                   <span className="rounded-full bg-ink px-2 py-0.5 text-white">
-                    <DrawCountdown at={l.next_draw_at} locale={locale} />
+                    <DrawCountdown at={l.next_draw_at} locale={locale} timeZone={drawZone(l)} />
                   </span>
                 </span>
               </Link>
