@@ -138,6 +138,7 @@ export const es: Messages = {
     country: 'País',
     explore: 'Sigue explorando',
     related: 'Otras loterías',
+    more: 'Más loterías',
     stickyName: (name) => `Premio mayor de ${name}`,
   },
 

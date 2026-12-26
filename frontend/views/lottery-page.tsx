@@ -113,6 +113,13 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
     .sort((a, b) => (a.country === lottery.country ? -1 : 0) - (b.country === lottery.country ? -1 : 0))
     .slice(0, 3)
 
+  // The next lotteries in the list, wrapping round at the end, so every lottery page is linked from several
+  // others. Without this, search engines only reach the smaller ones through the list of all lotteries.
+  const position = allLotteries.findIndex((l) => l.id === lottery.id)
+  const more = [...allLotteries.slice(position + 1), ...allLotteries.slice(0, Math.max(position, 0))]
+    .filter((l) => !related.includes(l))
+    .slice(0, 8)
+
   const sections: Record<SectionToken, ReactNode> = {
     // Only shown where a CMS page places {hotcold}; the default layout below leaves it out.
     hotcold: <HotColdSummary lottery={lottery} locale={locale} />,
@@ -344,6 +351,24 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
             <LotteryCard key={l.id} lottery={l} locale={locale} />
           ))}
         </div>
+        {more.length > 0 && (
+          <nav aria-label={t.more} className="mt-6">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{t.more}</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {more.map((l) => (
+                <li key={l.id}>
+                  <Link
+                    href={localePath(locale, `/lotteries/${l.slug}`)}
+                    className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold ring-1 ring-black/5 transition hover:bg-ink hover:text-white"
+                  >
+                    <RoundFlag locale={locale} country={l.country} size="sm" />
+                    {l.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </section>
     ),
   }
