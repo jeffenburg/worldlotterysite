@@ -158,6 +158,8 @@ export const en = {
     related: 'Related lotteries',
     more: 'More lotteries',
     stickyName: (name: string) => `${name} jackpot`,
+    resultsHeading: (name: string) => `${name} results and next draw`,
+    drawBefore: (date: string) => `Draw before: ${date}`,
   },
 
   stats: {
@@ -185,7 +187,8 @@ export const en = {
     metaTitle: (name: string) => `${name} Results – Latest Winning Numbers`,
     // By slug, for lotteries that English speakers search for under another name than ours.
     metaTitles: {
-      'france-loto': 'France Lotto Results – Latest French Loto Numbers',
+      // /lotteries/france-loto is the page Google shows for "france lotto results", so this one goes for past results.
+      'france-loto': 'French Loto Results History – Past Numbers & Prizes',
       'hungary-otoslotto': 'Otoslotto Results – Hungary Lotto 5/90 Winning Numbers',
       'italy-millionday': 'Italy Million Day Results – 1 PM & 8:30 PM Numbers',
       'spain-bonoloto': 'BonoLoto Results – Spain Daily Lotto Winning Numbers',
@@ -216,6 +219,22 @@ export const en = {
       `The next ${name} draw is on ${date} at ${time}${jackpot ? ` with an estimated jackpot of ${jackpot}` : ''}.`,
     more: (name: string) => `More about ${name}`,
     others: { kicker: 'Keep checking', title: 'More lottery results' },
+  },
+
+  // France Loto's official prize table.
+  prizes: {
+    title: 'Prizes and winners',
+    match: 'You match',
+    winners: 'Winners',
+    prize: 'Prize each',
+    tier: (main: number, chance: boolean) =>
+      main === 0 ? 'Chance number, alone or with 1 number' : `${main} numbers${chance ? ' + Chance' : ''}`,
+    noWinner: 'None',
+    second: 'Second draw (Lotto Plus)',
+    secondText: 'An optional extra on the same ticket. It uses your five main numbers, without the Chance number.',
+    secondShort: 'Second draw',
+    codes: (n: number, amount: string) => `${n} winning Loto codes, ${amount} each`,
+    source: 'Official figures from',
   },
 
   checker: {

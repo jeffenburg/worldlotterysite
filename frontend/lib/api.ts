@@ -1,6 +1,7 @@
 import type { Lottery, LotteryDraw, Page, Post } from './types'
 import { localizeLottery, type Locale } from './i18n'
 import { findReview, isAvailableIn } from './reviews'
+import { FDJ_SLUG, getOfficialDraws, withOfficialDraws, withOfficialResults } from './fdj'
 import { routePlayLinks, spanishLinks } from './thelotter'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api'
@@ -46,12 +47,13 @@ export async function getLotteries(locale: Locale = 'en'): Promise<Lottery[]> {
 }
 
 export function getLottery(slug: string, locale: Locale = 'en') {
-  return getJson<Lottery>(`/lotteries/${slug}`).then((l) => l && localizeLottery(l, locale))
+  return getJson<Lottery>(`/lotteries/${slug}`).then((l) => l && withOfficialResults(localizeLottery(l, locale)))
 }
 
 // Every stored draw for one lottery, newest first (for the results checker).
-export function getLotteryDraws(slug: string) {
-  return getJson<LotteryDraw[]>(`/lotteries/${slug}/draws`).then((data) => data ?? [])
+export async function getLotteryDraws(slug: string): Promise<LotteryDraw[]> {
+  const draws = (await getJson<LotteryDraw[]>(`/lotteries/${slug}/draws`)) ?? []
+  return slug === FDJ_SLUG ? withOfficialDraws(draws, await getOfficialDraws()) : draws
 }
 
 export function getPages() {
