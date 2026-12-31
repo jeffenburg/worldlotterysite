@@ -67,7 +67,10 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 - **Visits** are in our own `page_views` table and the admin's Visits page (`VisitController`), next to clicks by country and page. `frontend/components/visit-tracking.tsx` sends each page view to `/visit` (`app/visit/route.ts`), which passes it to `POST /api/visits`. No cookies, nothing stored in the browser, live site only, no query strings, and no IP address stored: `visitor_id` is a code that changes every day (UTC), so a visit is one person on one day.
 - `App\Services\VisitRecorder` marks a visitor as a `person` once they move the mouse, scroll, tap or type. All of one visitor's views on a day share the verdict.
 - **Clicks** on play links are in our own `link_clicks` table and the admin's Clicks page, with a graph (`App\Services\PeriodStats`, days in UTC).
-- **People or crawlers:** `App\Services\ClickClassifier` marks every click `person`, `unsure` or `crawler` (`visitor` column). It goes by the browser name (the `jaybizzle/crawler-detect` list), whether the browser reported a click or tap (`gesture`, from the `Sec-Fetch-User` header read in `/go/`), whether it came from one of our pages, and more than 10 clicks an hour from one IP address. The headline totals count `person` only. After changing a rule or updating the list, run `php artisan clicks:classify` to redo every stored click.
+- **People or crawlers:** every click and visit is marked `person`, `unsure` or `crawler` (`visitor` column) as it is stored. The headline totals count `person` only.
+  - A click (`App\Services\ClickClassifier`) is a `person` only if the same browser (`DailyVisitor` code from IP address, browser name and day) also has a `person` page view that day. What a click says about itself (`gesture` from the `Sec-Fetch-User` header, the referring page) is faked by crawlers, so it can only count against a click. Without a page view it is `unsure`, including every click from before 26 December 2026.
+  - Crawlers are on the `jaybizzle/crawler-detect` list, make more than 10 clicks an hour from one IP address, or visit in a batch: 10 or more direct-only visitors from one country within an hour, on at least half as many different pages (`VisitRecorder::BATCH`). Raise that number if direct visits ever get that common.
+  - After changing a rule, press **Sort again** on the **live** admin's Clicks page (`ClickController::sort`). The codes depend on the live `APP_KEY`, so a local copy can't match clicks to visits, and refuses.
 - Flags in the admin are `backend/public/flags/` and names `backend/resources/data/countries.json`, both copied from the `flag-icons` package. Use `admin.partials.country`; Windows doesn't show flag emoji.
 - If what we record changes, update the privacy section in `views/about-text.en.tsx` and `about-text.es.tsx`.
 
@@ -142,7 +145,7 @@ API requests are slow locally (4–5 s) because every query goes over the intern
 
 - `thelotter_slug`, `thelotter_id` and `jackpot_usd` were added to production by hand. Migration `2026_12_14_000000_sync_thelotter_columns...` adds them only if missing, so it's a no-op on production.
 - `lottery_draws.draw_time` (migration `2026_12_26_000000_add_draw_time...`) must exist in production **before** the code that uses it is deployed, because the API sorts by it.
-- `link_clicks.gesture` and `visitor` (migration `2026_12_27_000000_add_visitor...`) must also exist in production **before** their code is deployed, or clicks aren't saved. The migration classifies the clicks already stored.
+- `link_clicks.gesture` and `visitor` (migration `2026_12_27_000000_add_visitor...`) must also exist in production **before** their code is deployed, or clicks aren't saved.
 - `page_views` (migration `2026_12_27_010000_create_page_views...`) must exist in production before its code is deployed. Run migrations there one at a time with `--path`.
 - `php artisan test` uses in-memory SQLite (phpunit.xml), so it never touches the live DB.
 

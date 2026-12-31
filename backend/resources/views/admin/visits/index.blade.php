@@ -30,7 +30,7 @@
             <p class="muted">
                 A visit is one person on one day, however many pages they open. Counting began on {{ $first->format('j F Y') }}, and the tables below compare visits and clicks from then on.
                 <strong>People</strong> moved the mouse, scrolled, tapped or typed.
-                <strong>Crawlers</strong> name themselves as one, or opened more than {{ \App\Services\VisitRecorder::MAX_PER_HOUR }} pages within an hour. Many never show up here at all, because they don't run the page's scripts.
+                <strong>Crawlers</strong> name themselves as one, or opened more than {{ \App\Services\VisitRecorder::MAX_PER_HOUR }} pages within an hour, or came in a batch: {{ \App\Services\VisitRecorder::BATCH }} or more visitors from one country within an hour who each opened a different page directly. Many never show up here at all, because they don't run the page's scripts.
                 <strong>Unsure:</strong> everything else, such as someone who left without doing anything. Ad blockers can hide some visits. Days are in UTC.
             </p>
         </details>

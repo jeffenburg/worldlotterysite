@@ -29,6 +29,7 @@ class LinkClick extends Model
         'referer',
         'gesture',
         'visitor',
+        'created_at',
     ];
 
     // Whether an address is on the public site.
