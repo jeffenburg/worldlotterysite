@@ -7,6 +7,9 @@ const AFFILIATE_ID = '8436'
 // variable, so a missing variable can't switch off the live site's links.
 const LIVE_HOSTS = new Set(['www.worldlotterysite.com', 'worldlotterysite.com'])
 
+// Added to a play link's address when someone clicks it (components/play-link-mark.tsx).
+export const CLICK_MARK = 'ok'
+
 // theLotter products that aren't in our lotteries table, with their path on theLotter.
 // Raffles (like Spain's Christmas lottery) live under /online-raffle/ rather than /lottery-tickets/.
 // Tris Clásico has a page but no thelotter_slug: its results are five ordered digits, which the
