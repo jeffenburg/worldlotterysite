@@ -20,6 +20,8 @@
         @endforeach
     </div>
 
+    @include('admin.partials.ignore-me')
+
     @include('admin.partials.bar-chart', ['title' => $everything ? 'All clicks' : 'Clicks by people'])
 
     <div class="card chart-notes">

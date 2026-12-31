@@ -1,5 +1,6 @@
 import { after } from 'next/server'
 import { trackVisit } from '@/lib/api'
+import { ignoreCookie, isIgnored } from '@/lib/ignore-me'
 import { visitorDetails } from '@/lib/request'
 import { isLiveHost } from '@/lib/thelotter'
 
@@ -9,6 +10,9 @@ export async function POST(request: Request) {
   // Only from our own pages on the live site.
   const origin = request.headers.get('origin')
   if (!isLiveHost(request.headers.get('host')) || !origin || !URL.canParse(origin) || !isLiveHost(new URL(origin).host)) return done
+
+  // The site's owner, who asked not to be counted. Renewing the cookie keeps it from running out.
+  if (isIgnored(request)) return new Response(null, { status: 204, headers: { 'Set-Cookie': ignoreCookie(true) } })
 
   let view
   try {
