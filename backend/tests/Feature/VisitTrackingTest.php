@@ -77,6 +77,60 @@ class VisitTrackingTest extends TestCase
         $this->assertSame([3, 0], [$this->visits('crawler'), $this->visits('person')]);
     }
 
+    public function test_a_batch_of_direct_visits_from_one_country_is_a_crawler(): void
+    {
+        $click = fn (string $ip) => $this->postJson('/api/clicks', [
+            'slug' => 'usa-powerball', 'target_url' => 'https://www.thelotter.com/', 'user_agent' => self::CHROME, 'gesture' => 'yes', 'ip' => $ip, 'country' => 'SG',
+        ])->assertNoContent();
+        $sg = fn (int $i, array $data = []) => $this->visit(['ip' => "198.51.100.{$i}", 'country' => 'SG', 'source' => 'direct', 'path' => "/lotteries/{$i}", ...$data]);
+
+        // Somebody from Singapore who came from Google, one who followed a link, and nine of the batch.
+        $sg(100, ['source' => 'google.com']);
+        $sg(101);
+        $sg(101, ['source' => null]);
+        foreach (range(1, 9) as $i) {
+            $sg($i);
+        }
+        $click('198.51.100.1');
+        $click('198.51.100.100');
+        $this->assertSame([0, 2], [$this->visits('crawler'), LinkClick::where('visitor', 'person')->count()]);
+
+        $sg(10);
+        $this->assertSame([10, 2], [$this->visits('crawler'), $this->visits('person')]);
+        $this->assertSame(['crawler', 'person'], LinkClick::orderBy('id')->pluck('visitor')->all());
+
+        // The same goes for visits that are already stored.
+        PageView::query()->update(['visitor' => 'person']);
+        $this->assertSame(['person' => 2, 'unsure' => 0, 'crawler' => 10], app(VisitRecorder::class)->sortAll());
+    }
+
+    public function test_many_people_arriving_directly_are_not_a_batch(): void
+    {
+        // On a few pages, spread over the day, or from different countries.
+        foreach (range(1, 12) as $i) {
+            $this->visit(['ip' => "198.51.100.{$i}", 'source' => 'direct', 'path' => $i % 2 ? '/' : '/results']);
+            $this->visit(['ip' => "192.0.2.{$i}", 'source' => 'direct', 'path' => "/lotteries/{$i}", 'country' => 'A'.chr(64 + $i)]);
+        }
+        foreach (range(1, 12) as $i) {
+            $this->travel(10)->minutes();
+            $this->visit(['ip' => "203.0.113.{$i}", 'source' => 'direct', 'path' => "/lotteries/{$i}", 'country' => 'FR']);
+        }
+        $this->assertSame([0, 36], [$this->visits('crawler'), $this->visits('person')]);
+        $this->assertSame(0, app(VisitRecorder::class)->sortAll()['crawler']);
+    }
+
+    public function test_a_click_stored_just_before_the_first_sign_of_a_person_counts(): void
+    {
+        $this->visit(['active' => false]);
+        $this->postJson('/api/clicks', [
+            'slug' => 'usa-powerball', 'target_url' => 'https://www.thelotter.com/', 'user_agent' => self::CHROME, 'gesture' => 'yes', 'ip' => '203.0.113.5',
+        ])->assertNoContent();
+        $this->assertSame('unsure', LinkClick::sole()->visitor);
+
+        $this->visit();
+        $this->assertSame('person', LinkClick::sole()->visitor);
+    }
+
     public function test_the_visits_page_compares_visits_with_clicks_since_counting_began(): void
     {
         $this->actingAs(User::factory()->create());

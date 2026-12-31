@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\LinkClick;
+use App\Services\ClickClassifier;
 use App\Services\PeriodStats;
+use App\Services\VisitRecorder;
+use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +50,22 @@ class ClickController extends Controller
             'topSlugs' => $this->top('slug', $start),
             'topCountries' => $this->top('country', $start),
         ]);
+    }
+
+    /** Applies the current rules to everything stored, visits first because clicks depend on them. */
+    public function sort(VisitRecorder $visits, ClickClassifier $clicks)
+    {
+        set_time_limit(300);
+        try {
+            [$visitTotals, $clickTotals] = DB::transaction(fn () => [$visits->sortAll(), $clicks->sortAll()]);
+        } catch (DomainException $e) {
+            return redirect()->route('admin.clicks.index')->with('error', $e->getMessage());
+        }
+
+        $list = fn (array $totals) => number_format($totals['person']).' by people, '.number_format($totals['unsure']).' unsure and '.number_format($totals['crawler']).' by crawlers';
+
+        return redirect()->route('admin.clicks.index')
+            ->with('success', "Sorted again. Clicks: {$list($clickTotals)}. Visits: {$list($visitTotals)}.");
     }
 
     private function choice(Request $request, string $name, array $allowed, string $default): string

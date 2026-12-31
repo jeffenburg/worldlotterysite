@@ -34,6 +34,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('write-with-ai', [AiWriterController::class, 'store'])->middleware('throttle:20,60')->name('ai-writer.store');
         Route::get('visits', VisitController::class)->name('visits.index');
         Route::get('clicks', [ClickController::class, 'index'])->name('clicks.index');
+        Route::post('clicks/sort', [ClickController::class, 'sort'])->middleware('throttle:6,1,sort')->name('clicks.sort');
         Route::post('editor-images', EditorImageController::class)->middleware('throttle:60,1')->name('editor-images.store');
         Route::get('editor-links', EditorLinkController::class)->name('editor-links.index');
     });
