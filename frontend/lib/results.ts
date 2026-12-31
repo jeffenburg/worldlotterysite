@@ -1,5 +1,5 @@
 import { localePath, type Locale } from './i18n'
-import { formatDrawDay } from './format'
+import { formatDraw, formatDrawDay } from './format'
 import { messages } from './messages'
 import type { Lottery, LotteryDraw, LotteryDrawNumber, NumberStats } from './types'
 
@@ -31,6 +31,21 @@ export function numbersText(draw: LotteryDraw | null | undefined): string {
 // Some lotteries only have a written page: nothing supplies their jackpots, draw times or results.
 // Those pages leave the live parts out rather than showing them empty.
 export const hasLiveData = (l: Lottery) => Boolean(l.thelotter_slug || l.next_draw_at || l.latest_draw || l.draws?.length)
+
+// Lotteries people mostly search for by their results, and whose own page is the one Google shows for that.
+// That page opens with the numbers instead of the jackpot, and the results page keeps a longer history.
+const RESULTS_FIRST = new Set(['france-loto', 'italy-millionday'])
+
+export const isResultsFirst = (slug: string) => RESULTS_FIRST.has(slug)
+
+// Fills {latest_numbers} and {latest_date} in a written page's search description. Null when there is no draw
+// to fill them with, so the built-in description is used instead.
+export function fillLatest(text: string | null | undefined, draw: LotteryDraw | null | undefined, locale: Locale = 'en'): string | null {
+  if (!text || !/\{latest_(numbers|date)\}/.test(text)) return text ?? null
+  const numbers = numbersText(draw)
+  if (!draw || !numbers) return null
+  return text.replaceAll('{latest_numbers}', numbers).replaceAll('{latest_date}', formatDraw(draw, 'long', locale))
+}
 
 export const resultsPath = (slug: string, locale: Locale = 'en') => localePath(locale, `/results/${slug}`)
 

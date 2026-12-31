@@ -12,7 +12,7 @@ import { drawZone } from '@/lib/draw-zones'
 import { formatCompactMoney, formatDraw, formatMoney, hasJackpot } from '@/lib/format'
 import { playPath } from '@/lib/thelotter'
 import { isAvailableIn, reviewSlug } from '@/lib/reviews'
-import { hasLiveData, isBonusBall, resultsPath, statsPeriod } from '@/lib/results'
+import { fillLatest, hasLiveData, isBonusBall, isResultsFirst, numbersText, resultsPath, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
 import { bestDescription, pageTitle } from '@/lib/site'
 import { lotteryStructuredData } from '@/lib/structured-data'
@@ -21,6 +21,7 @@ import { StickyPlayBar } from '@/components/sticky-play-bar'
 import { HotColdSummary } from '@/components/hot-cold-summary'
 import { withHeadingIds } from '@/lib/guide'
 import { LotteryBall } from '@/components/lottery-ball'
+import { PrizeBreakdown } from '@/components/prize-breakdown'
 import { SectionHeading } from '@/components/section-heading'
 import { NumberFrequency } from '@/components/number-frequency'
 import { LotteryCard } from '@/components/lottery-card'
@@ -30,7 +31,7 @@ import { Sphere } from '@/components/sphere'
 import { RoundFlag } from '@/components/round-flag'
 
 // CMS `pages` rows (matched by lottery slug) can template these sections into their content via {token} markers.
-const SECTION_TOKENS = ['hero', 'latest', 'results', 'stats', 'explainer', 'related', 'hotcold'] as const
+const SECTION_TOKENS = ['hero', 'latest', 'results', 'stats', 'explainer', 'related', 'hotcold', 'prizes'] as const
 type SectionToken = (typeof SECTION_TOKENS)[number]
 
 function renderTemplatedContent(content: string, sections: Partial<Record<SectionToken, ReactNode>>): ReactNode {
@@ -69,7 +70,7 @@ export async function lotteryMetadata(locale: Locale, slug: string): Promise<Met
     // The stored lottery descriptions are mostly a few words ("Polish Lotto"), so a full sentence
     // is built unless the CMS page has a proper one.
     description: bestDescription(
-      page?.meta_description,
+      fillLatest(page?.meta_description, lottery.draws?.[0], locale),
       locale === 'en' ? lottery.description : null,
       t.metaDescription(lottery.name, countrySuffix(lottery, locale), jackpot, Boolean(lottery.thelotter_slug)),
     ),
@@ -96,6 +97,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
   // Section headings get ids so the hero's "On this page" links can jump to them.
   const { html: templateContent, headings } = withHeadingIds(page?.content?.trim() ?? '')
   const live = hasLiveData(lottery)
+  const resultsFirst = isResultsFirst(lottery.slug) && Boolean(latestDraw?.numbers?.length)
   // The stored descriptions are English.
   const intro = page?.excerpt || (locale === 'en' ? lottery.description : null)
   const playUrl = playPath(lottery.thelotter_slug, 'hero', locale)
@@ -123,6 +125,8 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
   const sections: Record<SectionToken, ReactNode> = {
     // Only shown where a CMS page places {hotcold}; the default layout below leaves it out.
     hotcold: <HotColdSummary lottery={lottery} locale={locale} />,
+    // Only for lotteries with official prize tables, where a CMS page places {prizes}.
+    prizes: <PrizeBreakdown lottery={lottery} locale={locale} />,
     hero: (
       <section id="lottery-hero" className="relative overflow-hidden rounded-[2rem] text-white" style={accentPanelStyle(accent)}>
         <Sphere color={accent.hex} size={260} className="float -right-20 -top-24 opacity-50" />
@@ -133,9 +137,40 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
           <div>
             <h1 className="font-display flex items-center gap-2.5 text-2xl font-extrabold sm:gap-3 sm:text-4xl">
               <RoundFlag locale={locale} country={lottery.country} size="lg" />
-              {lottery.name}
+              {resultsFirst ? t.resultsHeading(lottery.name) : lottery.name}
             </h1>
-            {live ? (
+            {resultsFirst ? (
+              <>
+                <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-white/75 sm:mt-6">{t.latestNumbers}</p>
+                <p className="font-display mt-1 text-lg font-bold sm:text-xl">{formatDraw(latestDraw, 'long', locale)}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:gap-3">
+                  {mainNumbers.map((n) => (
+                    <LotteryBall key={n.id} number={n.number} accent={accent} size="hero" />
+                  ))}
+                  {otherNumbers.map((n) => (
+                    <LotteryBall key={n.id} number={n.number} accent={accent} size="hero" variant="bonus" bonusLabel={common.bonusNumber} />
+                  ))}
+                </div>
+                {/* Two draws a day: people often want the one they missed. */}
+                {latestDraw.draw_time && previousDraws[0] && (
+                  <p className="mt-3 text-sm text-white/85">
+                    {t.drawBefore(formatDraw(previousDraws[0], 'short', locale))}{' '}
+                    <span className="font-display ml-1 font-bold text-white">{numbersText(previousDraws[0])}</span>
+                  </p>
+                )}
+                {hasJackpot(lottery.jackpot) && (
+                  <p className="mt-4 text-sm text-white/85">
+                    {t.currentJackpot}{' '}
+                    <span className="font-display ml-1 text-2xl font-extrabold text-white">{formatCompactMoney(lottery.jackpot, lottery.jackpot_currency, locale)}</span>
+                  </p>
+                )}
+                <p className="mt-4">
+                  <Link href={resultsPath(lottery.slug, locale)} className="font-display inline-flex items-center gap-1 text-sm font-bold underline-offset-4 hover:underline">
+                    {t.allResultsFor(lottery.name)} <ChevronRight size={16} />
+                  </Link>
+                </p>
+              </>
+            ) : live ? (
               <>
                 <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-white/75 sm:mt-6">{t.currentJackpot}</p>
                 <p className="font-display text-[4rem] font-extrabold leading-[0.9] tracking-[-0.04em] [text-shadow:0_3px_0_rgb(0_0_0/0.15)] sm:text-[7.5rem]">
@@ -177,7 +212,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
                 </p>
               )}
               {/* Written pages can place the full results well down the page, so the numbers are answered here too. */}
-              {templateContent && latestDraw && mainNumbers.length > 0 && (
+              {!resultsFirst && templateContent && latestDraw && mainNumbers.length > 0 && (
                 <div className="mt-4 border-t border-black/5 pt-4">
                   <p className={`text-xs font-bold uppercase tracking-[0.16em] ${accent.text}`}>{t.latestNumbers}</p>
                   <p className="mt-1 text-sm text-muted">{formatDraw(latestDraw, 'long', locale)}</p>
@@ -375,10 +410,10 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 sm:pt-8">
-      <JsonLd data={lotteryStructuredData(lottery, page, page?.meta_description ?? undefined, locale)} />
+      <JsonLd data={lotteryStructuredData(lottery, page, fillLatest(page?.meta_description, latestDraw, locale) ?? undefined, locale)} />
       {templateContent
         ? renderTemplatedContent(templateContent, sections)
-        : SECTION_TOKENS.filter((token) => token !== 'hotcold').map((token) => <Fragment key={token}>{sections[token]}</Fragment>)}
+        : SECTION_TOKENS.filter((token) => token !== 'hotcold' && token !== 'prizes').map((token) => <Fragment key={token}>{sections[token]}</Fragment>)}
       {stickyUrl && (
         <StickyPlayBar
           watchId="hero-play"

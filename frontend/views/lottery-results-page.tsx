@@ -2,14 +2,15 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight, Calendar, ChevronRight, Clock, SearchCheck, Ticket } from 'lucide-react'
-import { getLotteries, getLottery } from '@/lib/api'
+import { getLotteries, getLottery, getLotteryDraws } from '@/lib/api'
+import { FDJ_SLUG, getOfficialDraws, officialFor } from '@/lib/fdj'
 import { hotColdPath } from '@/lib/draw-history'
 import { drawZone } from '@/lib/draw-zones'
 import { formatCompactMoney, formatDraw, formatNextDrawDay, formatNextDrawTime, formatMoney, hasJackpot } from '@/lib/format'
 import { alternates, countryName, countrySuffix, localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import { playPath } from '@/lib/thelotter'
-import { hasLiveData, numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
+import { hasLiveData, isResultsFirst, numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
 import { checkerPath, pickShape } from '@/lib/checker'
 import { TicketCheckerForm } from '@/components/ticket-checker-form'
 import { pageTitle } from '@/lib/site'
@@ -20,9 +21,13 @@ import { DrawCountdown } from '@/components/draw-countdown'
 import { NextDrawTime } from '@/components/next-draw-time'
 import { LotteryBall } from '@/components/lottery-ball'
 import { NumberFrequency } from '@/components/number-frequency'
+import { PrizeBreakdown } from '@/components/prize-breakdown'
 import { RoundFlag } from '@/components/round-flag'
 import { SectionHeading } from '@/components/section-heading'
 import { Sphere } from '@/components/sphere'
+
+// How far back the results of the lotteries people look up most go.
+const LONG_HISTORY = 40
 
 export async function lotteryResultsMetadata(locale: Locale, slug: string): Promise<Metadata> {
   const t = messages(locale).lotteryResults
@@ -46,7 +51,7 @@ export async function lotteryResultsMetadata(locale: Locale, slug: string): Prom
 }
 
 export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slug: string }) {
-  const { lotteryResults: t, common, stats } = messages(locale)
+  const { lotteryResults: t, common, stats, prizes } = messages(locale)
   const [lottery, allLotteries] = await Promise.all([getLottery(slug, locale), getLotteries(locale)])
 
   // Lotteries with only a written page have no results to show.
@@ -57,7 +62,9 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
   const accent = accentFor(lottery.slug)
   const hotCold = hotColdPath(lottery.slug)
   const draws = lottery.draws ?? []
-  const [latest, ...previous] = draws
+  const [latest] = draws
+  const previous = (isResultsFirst(lottery.slug) ? (await getLotteryDraws(lottery.slug)).slice(0, LONG_HISTORY + 1) : draws).filter((d) => d.id !== latest?.id)
+  const official = lottery.slug === FDJ_SLUG ? await getOfficialDraws() : []
   const { main, bonus, multiplier } = splitNumbers(latest)
   const checkerShape = pickShape({ ...lottery, latest_draw: latest })
   const playHref = playPath(lottery.thelotter_slug, 'results', locale)
@@ -171,6 +178,8 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
         </div>
       </header>
 
+      <PrizeBreakdown lottery={lottery} locale={locale} />
+
       {/* Did you win? The checker, already set to this lottery. */}
       {checkerShape && (
         <section id="check" className="scroll-mt-28 pt-12">
@@ -204,6 +213,7 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
           <div className="overflow-hidden rounded-[1.75rem] bg-surface ring-1 ring-black/5">
             {previous.map((draw) => {
               const numbers = splitNumbers(draw)
+              const second = officialFor(official, draw)?.second
               return (
                 <div key={draw.id} className="flex flex-col gap-3 border-b border-black/5 px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:gap-6 sm:px-6">
                   <p className="font-display text-sm font-bold sm:w-40 sm:shrink-0">{formatDraw(draw, 'short', locale)}</p>
@@ -214,6 +224,11 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
                     {numbers.bonus.map((n) => (
                       <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" variant="bonus" bonusLabel={common.bonusNumber} />
                     ))}
+                    {second && (
+                      <p className="w-full text-sm text-muted">
+                        {prizes.secondShort}: <span className="font-semibold text-foreground">{second.numbers.join(', ')}</span>
+                      </p>
+                    )}
                   </div>
                   {numbers.multiplier && (
                     <span className="font-display text-xs font-bold text-muted">Power Play {numbers.multiplier.number}×</span>
