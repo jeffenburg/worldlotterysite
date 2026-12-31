@@ -21,6 +21,8 @@
         @endforeach
     </div>
 
+    @include('admin.partials.ignore-me')
+
     @include('admin.partials.bar-chart', ['title' => $everything ? 'All visits' : 'Visits by people', 'bars' => $visitBars])
     @include('admin.partials.bar-chart', ['title' => $everything ? 'All clicks to theLotter' : 'Clicks to theLotter by people', 'bars' => $clickBars, 'options' => false])
 

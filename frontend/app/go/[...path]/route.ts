@@ -1,5 +1,6 @@
 import { NextResponse, after } from 'next/server'
 import { continuePage } from '@/lib/continue-page'
+import { isIgnored } from '@/lib/ignore-me'
 import { CLICK_MARK, EXTRA_PLAY_PATHS, isLiveHost, pageTag, theLotterPlayUrl } from '@/lib/thelotter'
 import { getPlayableSlugs, trackClick, type Gesture } from '@/lib/api'
 import { header, visitorDetails } from '@/lib/request'
@@ -46,7 +47,7 @@ export async function GET(request: Request, { params }: Context) {
     gesture: gesture(request),
   }
 
-  after(() => trackClick(payload))
+  if (!isIgnored(request)) after(() => trackClick(payload))
 
   if (!new URL(request.url).searchParams.has(CLICK_MARK)) return continuePage(locale, referer)
   return NextResponse.redirect(url, 302)

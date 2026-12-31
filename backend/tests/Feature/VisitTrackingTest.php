@@ -156,7 +156,7 @@ class VisitTrackingTest extends TestCase
             $this->assertEquals([['path' => '/results', 'visits' => 2, 'clicks' => 1]], $page->viewData('pages')->all());
             $this->assertEquals(['google.com' => 2], $page->viewData('sources')->all());
         }
-        $page->assertSee('flags/gb.svg')->assertSee('United Kingdom')->assertSee('50.0%');
+        $page->assertSee('https://www.worldlotterysite.com/ignore-me')->assertSee('flags/gb.svg')->assertSee('United Kingdom')->assertSee('50.0%');
     }
 
     public function test_a_busy_minute_of_visits_does_not_stop_clicks_being_saved(): void
