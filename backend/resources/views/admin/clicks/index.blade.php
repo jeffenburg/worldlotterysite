@@ -26,10 +26,15 @@
         <details>
             <summary>How people and crawlers are told apart</summary>
             <p class="muted">
-                <strong>People:</strong> the browser reported a click or tap. Clicks from before this was recorded, and from older browsers, count when they came from one of our pages.
-                <strong>Crawlers:</strong> they name themselves as one, or one address made more than {{ \App\Services\ClickClassifier::MAX_PER_HOUR }} clicks within an hour.
-                <strong>Unsure:</strong> everything else. A crawler that imitates a person well enough still counts as one, so treat the figures as a close estimate. Days are in UTC.
+                <strong>People:</strong> the same browser was also seen being used on the site that day: moving the mouse, scrolling, tapping or typing.
+                <strong>Crawlers:</strong> they name themselves as one, one address made more than {{ \App\Services\ClickClassifier::MAX_PER_HOUR }} clicks within an hour, or their visits were part of a batch (see Visits).
+                <strong>Unsure:</strong> everything else. Most are probably crawlers, but someone with an ad blocker can end up here too. Clicks from before visits were counted (26 December 2026) can't be checked, so they are unsure as well. Days are in UTC.
             </p>
+            <form method="POST" action="{{ route('admin.clicks.sort') }}">
+                @csrf
+                <button type="submit" class="btn btn-sm">Sort again</button>
+                <span class="muted">Applies these rules to every stored click and visit. Nothing is deleted. It can take a minute.</span>
+            </form>
         </details>
     </div>
 

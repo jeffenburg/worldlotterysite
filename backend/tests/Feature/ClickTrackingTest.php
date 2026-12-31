@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\LinkClick;
+use App\Models\PageView;
 use App\Models\User;
 use App\Services\BrowserName;
 use App\Services\ClickClassifier;
+use App\Services\DailyVisitor;
 use App\Services\PeriodStats;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -33,54 +35,105 @@ class ClickTrackingTest extends TestCase
     public static function clicks(): array
     {
         return [
-            'browser reports a click' => [self::CHROME, null, 'yes', 'person'],
-            'browser opened it by itself' => [self::CHROME, self::OUR_PAGE, 'no', 'unsure'],
-            'claims to be Chrome without its headers' => [self::CHROME, self::OUR_PAGE, 'none', 'unsure'],
-            'old browser on one of our pages' => [self::OLD_SAFARI, self::OUR_PAGE, 'none', 'person'],
-            'old browser from nowhere' => [self::OLD_SAFARI, null, 'none', 'unsure'],
-            'stored earlier, from our page' => [self::CHROME, self::OUR_PAGE, null, 'person'],
-            'stored earlier, from nowhere' => [self::CHROME, null, null, 'unsure'],
-            'stored earlier, from a lookalike address' => [self::CHROME, 'https://www.worldlotterysite.com.example.org/', null, 'unsure'],
-            'names itself a crawler' => [self::GOOGLEBOT, self::OUR_PAGE, 'yes', 'crawler'],
-            'a script' => ['python-requests/2.32.3', self::OUR_PAGE, null, 'crawler'],
-            'no browser name' => [null, self::OUR_PAGE, 'yes', 'crawler'],
+            'clicked, and seen using the site' => [self::CHROME, 'yes', 'person', 'person'],
+            'clicked, but never seen on the site' => [self::CHROME, 'yes', null, 'unsure'],
+            'clicked, but did nothing on the site' => [self::CHROME, 'yes', 'unsure', 'unsure'],
+            'clicked, but a crawler on the site' => [self::CHROME, 'yes', 'crawler', 'crawler'],
+            'browser opened it by itself' => [self::CHROME, 'no', 'person', 'unsure'],
+            'claims to be Chrome without its headers' => [self::CHROME, 'none', 'person', 'unsure'],
+            'claims to be a new Safari without its headers' => [str_replace('Version/15.6', 'Version/18.3.1', self::OLD_SAFARI), 'none', 'person', 'unsure'],
+            'claims to be a new Firefox without its headers' => ['Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0', 'none', 'person', 'unsure'],
+            'old browser' => [self::OLD_SAFARI, 'none', 'person', 'person'],
+            'stored before gestures' => [self::CHROME, null, 'person', 'person'],
+            'names itself a crawler' => [self::GOOGLEBOT, 'yes', 'person', 'crawler'],
+            'a script' => ['python-requests/2.32.3', null, null, 'crawler'],
+            'no browser name' => [null, 'yes', null, 'crawler'],
         ];
     }
 
     #[DataProvider('clicks')]
-    public function test_a_click_is_put_down_to_a_person_or_a_crawler(?string $userAgent, ?string $referer, ?string $gesture, string $expected): void
+    public function test_a_click_is_put_down_to_a_person_or_a_crawler(?string $userAgent, ?string $gesture, ?string $seenAs, string $expected): void
     {
-        $this->assertSame($expected, app(ClickClassifier::class)->classify($userAgent, $referer, $gesture));
+        $this->assertSame($expected, app(ClickClassifier::class)->classify($userAgent, $gesture, $seenAs));
 
-        // The address the click is stored through gives the same answer.
-        $this->postJson('/api/clicks', [
-            'slug' => 'usa-powerball', 'target_url' => 'https://www.thelotter.com/', 'user_agent' => $userAgent, 'referer' => $referer, 'gesture' => $gesture,
-        ])->assertNoContent();
+        // The address the click is stored through gives the same answer, and naming one of our pages changes nothing.
+        if ($seenAs) {
+            $this->seen('203.0.113.5', $userAgent, $seenAs);
+        }
+        $this->send('203.0.113.5', ['user_agent' => $userAgent, 'gesture' => $gesture]);
         $this->assertSame($expected, LinkClick::sole()->visitor);
+    }
+
+    private function seen(string $ip, ?string $userAgent = self::CHROME, string $visitor = 'person'): void
+    {
+        PageView::forceCreate(['path' => '/', 'visitor_id' => DailyVisitor::id($ip, $userAgent, now()), 'visitor' => $visitor, 'created_at' => now()]);
+    }
+
+    private function send(string $ip, array $data = []): void
+    {
+        $this->postJson('/api/clicks', [
+            'slug' => 'usa-powerball', 'target_url' => 'https://www.thelotter.com/', 'user_agent' => self::CHROME, 'referer' => self::OUR_PAGE, 'gesture' => 'yes', 'ip' => $ip, ...$data,
+        ])->assertNoContent();
+    }
+
+    public function test_a_visit_counts_for_its_own_browser_and_day_only(): void
+    {
+        $this->travelTo('2026-12-27 23:50:00');
+        $this->seen('203.0.113.5');
+        $this->send('203.0.113.6');
+        $this->send('203.0.113.5', ['user_agent' => self::OLD_SAFARI, 'gesture' => 'none']);
+        $this->assertSame(['unsure', 'unsure'], LinkClick::pluck('visitor')->all());
+
+        // Still the same person just after midnight, but not an hour later.
+        $this->travelTo('2026-12-28 00:10:00');
+        $this->send('203.0.113.5');
+        $this->travelTo('2026-12-28 01:10:00');
+        $this->send('203.0.113.5');
+        $this->assertSame(['person', 'unsure'], LinkClick::orderBy('id')->skip(2)->take(2)->pluck('visitor')->all());
     }
 
     public function test_too_many_clicks_from_one_address_turn_the_whole_burst_into_a_crawler(): void
     {
-        $send = fn (string $ip) => $this->postJson('/api/clicks', [
-            'slug' => 'usa-powerball', 'target_url' => 'https://www.thelotter.com/', 'user_agent' => self::CHROME, 'gesture' => 'yes', 'ip' => $ip,
-        ])->assertNoContent();
-
-        $earlier = $this->click(['ip' => '203.0.113.5', 'created_at' => now()->subHours(3)]);
-        $send('203.0.113.9');
+        $this->travelTo('2026-12-27 12:00:00');
+        $this->seen('203.0.113.5');
+        $this->seen('203.0.113.9');
+        $earlier = $this->click(['ip' => '203.0.113.5', 'user_agent' => self::CHROME, 'created_at' => now()->subHours(3)]);
+        $this->send('203.0.113.9');
         foreach (range(1, 10) as $ignored) {
-            $send('203.0.113.5');
+            $this->send('203.0.113.5');
         }
         $this->assertSame(0, LinkClick::where('visitor', 'crawler')->count());
 
-        $send('203.0.113.5');
+        $this->send('203.0.113.5');
+        $before = LinkClick::orderBy('id')->pluck('visitor')->all();
         $this->assertSame(11, LinkClick::where('visitor', 'crawler')->count());
         $this->assertSame('person', $earlier->fresh()->visitor);
         $this->assertSame('person', LinkClick::where('ip', '203.0.113.9')->sole()->visitor);
 
-        // Going over the stored clicks again comes to the same result (the earlier one has no browser name).
-        $this->artisan('clicks:classify')->assertSuccessful();
-        $this->assertSame(12, LinkClick::where('visitor', 'crawler')->count());
-        $this->assertSame('person', LinkClick::where('ip', '203.0.113.9')->sole()->visitor);
+        // Going over the stored clicks again comes to the same result.
+        app(ClickClassifier::class)->sortAll();
+        $this->assertSame($before, LinkClick::orderBy('id')->pluck('visitor')->all());
+    }
+
+    public function test_the_admin_can_sort_everything_stored_again(): void
+    {
+        $this->post('/admin/clicks/sort')->assertRedirect('/admin/login');
+        $this->actingAs(User::factory()->create());
+        $this->travelTo('2026-12-27 12:00:00');
+
+        $this->seen('203.0.113.5');
+        $real = $this->click(['ip' => '203.0.113.5', 'user_agent' => self::CHROME, 'gesture' => 'yes', 'visitor' => 'unsure']);
+        $fake = $this->click(['ip' => '198.51.100.1', 'user_agent' => self::CHROME, 'gesture' => 'yes']);
+        $old = $this->click(['ip' => '203.0.113.5', 'user_agent' => self::CHROME, 'referer' => self::OUR_PAGE, 'created_at' => '2026-12-20 12:00:00']);
+
+        $this->post('/admin/clicks/sort')->assertRedirect('/admin/clicks')
+            ->assertSessionHas('success', 'Sorted again. Clicks: 1 by people, 2 unsure and 0 by crawlers. Visits: 1 by people, 0 unsure and 0 by crawlers.');
+        $this->assertSame(['person', 'unsure', 'unsure'], [$real->fresh()->visitor, $fake->fresh()->visitor, $old->fresh()->visitor]);
+
+        // A local copy has another key, so it recognises nobody and must leave the live data alone.
+        config(['app.key' => 'base64:'.base64_encode(str_repeat('x', 32))]);
+        $this->post('/admin/clicks/sort')->assertRedirect('/admin/clicks')->assertSessionHas('error');
+        $this->assertSame('person', $real->fresh()->visitor);
     }
 
     public function test_the_graph_adds_clicks_up_by_day_week_and_month(): void
