@@ -12,6 +12,7 @@ import { OPEN_GRAPH_LOCALE, type Locale } from "@/lib/i18n";
 import { messages } from "@/lib/messages";
 import { siteStructuredData } from "@/lib/structured-data";
 import { JsonLd } from "@/components/json-ld";
+import { PlayLinkMark } from "@/components/play-link-mark";
 import { VisitTracking } from "@/components/visit-tracking";
 
 const geistSans = Geist({
@@ -59,6 +60,7 @@ export async function SiteShell({ locale, children }: { locale: Locale; children
       className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <PlayLinkMark />
         <JsonLd data={siteStructuredData()} />
         <SiteHeader locale={locale} />
         <JackpotTicker lotteries={lotteries} locale={locale} />
