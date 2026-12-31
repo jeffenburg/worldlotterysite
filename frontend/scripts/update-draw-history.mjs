@@ -4,21 +4,9 @@
 // It doesn't need running after every draw: the pages add newer draws from our own API.
 // Behind a proxy, run it with NODE_USE_ENV_PROXY=1.
 import { writeFile } from 'node:fs/promises'
-import { inflateRawSync } from 'node:zlib'
+import { splitCsv, zippedCsv } from '../lib/zipped-csv.mjs'
 
 const json = (response) => response.json()
-const splitCsv = (text) => text.replace(/^\uFEFF/, '').trim().split(/\r?\n/).map((line) => line.split(';'))
-
-// The CSV inside a zip that holds one file. The central directory at the end says where it is.
-async function zippedCsv(response) {
-  const zip = Buffer.from(await response.arrayBuffer())
-  const entry = zip.lastIndexOf(Buffer.from('PK\x01\x02', 'latin1'))
-  if (entry < 0) throw new Error('not a zip file')
-  const size = zip.readUInt32LE(entry + 20)
-  const local = zip.readUInt32LE(entry + 42)
-  const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28)
-  return splitCsv(inflateRawSync(zip.subarray(start, start + size)).toString('latin1'))
-}
 
 // Otoslotto's file lists draws newest first and has no dates before November 2004. There has been one draw a
 // week from the start, so those are counted back from the first dated one. That can be a day or two out, and

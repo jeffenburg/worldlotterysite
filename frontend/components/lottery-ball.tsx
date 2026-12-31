@@ -6,6 +6,8 @@ const SIZES = {
   sm: 'h-9 w-9 text-[14px]',
   md: 'h-11 w-11 text-[17px]',
   lg: 'h-16 w-16 text-[26px]',
+  // Big, but six still fit on one line of a phone.
+  hero: 'h-11 w-11 text-[17px] sm:h-16 sm:w-16 sm:text-[26px]',
   xl: 'h-20 w-20 text-[32px]',
 }
 

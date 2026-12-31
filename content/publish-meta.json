@@ -32,13 +32,28 @@
       "meta_description": "EuroMillions vs EuroJackpot: same 5-from-50 format and jackpot odds, but different caps, prices, prize odds and tax. Here's which one suits you.",
       "excerpt": "Same format, same jackpot odds, very different caps and prizes. Here's how Europe's two big lotteries compare, and which one suits you."
     },
+    "italy-millionday": {
+      "file": "lotteries/italy-millionday.html",
+      "page_type": "lottery",
+      "title": "MillionDAY",
+      "meta_title": "Italy Million Day: Latest Numbers, Draw Times & Prizes",
+      "meta_description": "MillionDAY numbers for {latest_date}: {latest_numbers}. Italy's Million Day is drawn at 1 PM and 8:30 PM every day. See prizes, odds and tax.",
+      "excerpt": "The latest MillionDAY numbers, both daily draw times, and what each prize pays.",
+      "lottery": {
+        "name": "MillionDAY",
+        "country": "Italy",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 0,
+        "description": "Italy's twice-daily lottery with a fixed €1 million prize"
+      }
+    },
     "france-loto": {
       "file": "lotteries/france-loto.html",
       "page_type": "lottery",
       "title": "France Loto",
-      "meta_title": "France Lotto: Jackpot, Odds, Draw Days & How to Play",
-      "meta_description": "French Lotto explained: 5 numbers from 49 plus a Chance number, draws Monday, Wednesday and Saturday, full odds, the €30 million record, and tax.",
-      "excerpt": "How France Loto works, what its jackpot tells you, and your chances at every prize level.",
+      "meta_title": "France Lotto Results: Latest Winning Numbers & Prizes",
+      "meta_description": "France Lotto results for {latest_date}: {latest_numbers}. See the prizes, how many people won, the second draw (Lotto Plus) and the next draw.",
+      "excerpt": "The latest France Loto numbers and prizes, how the game works, and your chances at every prize level.",
       "lottery": {
         "name": "France Loto",
         "country": "France",

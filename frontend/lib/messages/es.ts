@@ -140,6 +140,8 @@ export const es: Messages = {
     related: 'Otras loterías',
     more: 'Más loterías',
     stickyName: (name) => `Premio mayor de ${name}`,
+    resultsHeading: (name) => `${name}: resultados y próximo sorteo`,
+    drawBefore: (date) => `Sorteo anterior: ${date}`,
   },
 
   stats: {
@@ -190,6 +192,21 @@ export const es: Messages = {
     aboutNext: (name, date, time, jackpot) => `El próximo sorteo de ${name} es el ${date}, ${time}${jackpot ? `, con un premio mayor estimado de ${jackpot}` : ''}.`,
     more: (name) => `Más sobre ${name}`,
     others: { kicker: 'Sigue comprobando', title: 'Más resultados de loterías' },
+  },
+
+  prizes: {
+    title: 'Premios y ganadores',
+    match: 'Aciertos',
+    winners: 'Ganadores',
+    prize: 'Premio por ganador',
+    tier: (main, chance) =>
+      main === 0 ? 'Número Chance, solo o con 1 número' : `${main} números${chance ? ' + Chance' : ''}`,
+    noWinner: 'Ninguno',
+    second: 'Segundo sorteo',
+    secondText: 'Es un extra opcional en el mismo boleto. Usa tus cinco números principales, sin el número Chance.',
+    secondShort: 'Segundo sorteo',
+    codes: (n, amount) => `${n} códigos Loto ganadores, ${amount} cada uno`,
+    source: 'Datos oficiales de',
   },
 
   checker: {
