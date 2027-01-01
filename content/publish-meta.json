@@ -588,6 +588,70 @@
       "meta_title": "La Primitiva: cómo se juega, premios y probabilidades",
       "meta_description": "La Primitiva explicada: 6 números del 1 al 49 por 1 €, sorteos lunes, jueves y sábado. Premios, probabilidades, reintegro, impuestos y el récord de 126.5 M €.",
       "excerpt": "La lotería clásica de España: 1 € por apuesta, tres sorteos por semana y un récord de 126.5 millones de euros en 2026."
+    },
+    "eurodreams": {
+      "file": "lotteries/eurodreams.html",
+      "page_type": "lottery",
+      "title": "EuroDreams",
+      "meta_title": "EuroDreams: €20,000 a Month, Odds & How It Works",
+      "meta_description": "EuroDreams pays €20,000 a month for 30 years, not a lump sum. See the odds, how often it is won, Superdraws, tax and the latest numbers.",
+      "excerpt": "A lottery that pays its top prize as a monthly income for 30 years.",
+      "lottery": {
+        "name": "EuroDreams",
+        "country": "Europe",
+        "thelotter_slug": "eurodreams",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "A European lottery that pays €20,000 a month for 30 years"
+      }
+    },
+    "south-africa-lotto": {
+      "file": "lotteries/south-africa-lotto.html",
+      "page_type": "lottery",
+      "title": "South Africa Lotto",
+      "meta_title": "South Africa Lotto: New 6/52 Odds, Prizes & Jackpots",
+      "meta_description": "South Africa Lotto went from 58 numbers to 52 in June 2026, so the jackpot is twice as easy to win. See the odds, every prize and the biggest wins.",
+      "excerpt": "South Africa's twice-weekly Lotto, now with 52 numbers and better odds.",
+      "lottery": {
+        "name": "South Africa Lotto",
+        "country": "South Africa",
+        "thelotter_slug": "south-africa-lotto",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "South Africa's 6-from-52 lottery, drawn on Wednesday and Saturday"
+      }
+    },
+    "south-africa-powerball": {
+      "file": "lotteries/south-africa-powerball.html",
+      "page_type": "lottery",
+      "title": "South Africa PowerBall",
+      "meta_title": "South Africa PowerBall: Odds, Prizes & Jackpots Won",
+      "meta_description": "South Africa PowerBall now has 16 PowerBalls and costs R10 a board. See the new odds, every prize and every jackpot won since June 2026.",
+      "excerpt": "South Africa's biggest jackpots, with better odds since June 2026.",
+      "lottery": {
+        "name": "South Africa PowerBall",
+        "country": "South Africa",
+        "thelotter_slug": "south-africa-powerball",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 1,
+        "description": "South Africa's biggest-jackpot lottery, drawn on Tuesday and Friday"
+      }
+    },
+    "canada-lotto-649": {
+      "file": "lotteries/canada-lotto-649.html",
+      "page_type": "lottery",
+      "title": "Lotto 6/49",
+      "meta_title": "Canada Lotto 6/49: Gold Ball Draw, Odds & Prizes",
+      "meta_description": "Each C$3 Lotto 6/49 play enters two draws: a fixed C$5 million jackpot and the Gold Ball, worth up to C$68 million. See the odds and every prize.",
+      "excerpt": "Canada's national lottery: one play, two draws and a Gold Ball jackpot.",
+      "lottery": {
+        "name": "Lotto 6/49",
+        "country": "Canada",
+        "thelotter_slug": "canada-lotto-649",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 1,
+        "description": "Canada's national 6-from-49 lottery, with a separate Gold Ball jackpot"
+      }
     }
   },
   "posts": {

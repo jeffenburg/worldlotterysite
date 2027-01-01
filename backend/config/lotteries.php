@@ -7,4 +7,10 @@ return [
         'italy-millionday' => 'Europe/Rome',
         'mexico-chispazo' => 'America/Mexico_City',
     ],
+
+    // Lotteries whose top prize is paid by the month: our slug => how many months. TheLotter gives the monthly
+    // amount for some draws (20,000) and the total for others (7,200,000). We always store the total.
+    'top_prize_months' => [
+        'eurodreams' => 360,
+    ],
 ];
