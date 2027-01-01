@@ -229,6 +229,7 @@ class AiNewsWriter
             ->whereIn('lottery_id', $lotteries->pluck('id'))
             ->where('draw_date', '>=', $since)
             ->orderByDesc('draw_date')
+            ->orderByDesc('draw_time')
             ->get()
             ->groupBy('lottery_id');
 
@@ -264,7 +265,7 @@ class AiNewsWriter
         foreach ($lotteries as $l) {
             foreach ($draws->get($l->id, collect()) as $d) {
                 $jackpot = (float) $d->jackpot > 0 ? $this->news->money((float) $d->jackpot, $d->jackpot_currency ?: $l->jackpot_currency) : 'unknown';
-                $lines[] = "- {$l->name}, ".$d->draw_date->format('j F Y').": jackpot {$jackpot}; numbers ".$this->news->numbersText($l, $d).'.';
+                $lines[] = "- {$l->name}, ".$d->draw_date->format('j F Y').($d->isSecond() ? ' (second draw)' : '').": jackpot {$jackpot}; numbers ".$this->news->numbersText($l, $d).'.';
             }
         }
 

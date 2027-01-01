@@ -1,5 +1,5 @@
 import { localePath, type Locale } from './i18n'
-import { formatDraw, formatDrawDay } from './format'
+import { formatDraw, formatDrawDay, SECOND_DRAW } from './format'
 import { messages } from './messages'
 import type { Lottery, LotteryDraw, LotteryDrawNumber, NumberStats } from './types'
 
@@ -27,6 +27,11 @@ export function numbersText(draw: LotteryDraw | null | undefined): string {
   const mainText = main.map((n) => n.number).join(', ')
   return bonus.length ? `${mainText} + ${bonus.map((n) => n.number).join(', ')}` : mainText
 }
+
+// On special days some lotteries hold a second draw on the same ticket, which the jackpot moves to. Given draws
+// newest first, this is the first draw of that day when the latest one is a second draw: both count.
+export const firstDrawSameDay = (draws: LotteryDraw[]): LotteryDraw | null =>
+  draws[0]?.draw_time === SECOND_DRAW && draws[1]?.draw_date === draws[0].draw_date ? draws[1] : null
 
 // Some lotteries only have a written page: nothing supplies their jackpots, draw times or results.
 // Those pages leave the live parts out rather than showing them empty.

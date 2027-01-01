@@ -12,7 +12,7 @@ import { drawZone } from '@/lib/draw-zones'
 import { formatCompactMoney, formatDraw, formatMoney, hasJackpot } from '@/lib/format'
 import { playPath } from '@/lib/thelotter'
 import { isAvailableIn, reviewSlug } from '@/lib/reviews'
-import { fillLatest, hasLiveData, isBonusBall, isResultsFirst, numbersText, resultsPath, statsPeriod } from '@/lib/results'
+import { firstDrawSameDay, fillLatest, hasLiveData, isBonusBall, isResultsFirst, numbersText, resultsPath, statsPeriod } from '@/lib/results'
 import { checkerPath } from '@/lib/checker'
 import { bestDescription, pageTitle } from '@/lib/site'
 import { lotteryStructuredData } from '@/lib/structured-data'
@@ -94,6 +94,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
   const accent = accentFor(lottery.slug)
   const draws = lottery.draws ?? []
   const [latestDraw, ...previousDraws] = draws
+  const firstDraw = firstDrawSameDay(draws)
   // Section headings get ids so the hero's "On this page" links can jump to them.
   const { html: templateContent, headings } = withHeadingIds(page?.content?.trim() ?? '')
   const live = hasLiveData(lottery)
@@ -224,6 +225,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
                       <LotteryBall key={n.id} number={n.number} accent={accent} size="sm" variant="bonus" bonusLabel={common.bonusNumber} />
                     ))}
                   </div>
+                  {firstDraw && <p className="mt-2 text-sm text-muted">{common.firstDraw(numbersText(firstDraw))}</p>}
                   <Link href={resultsPath(lottery.slug, locale)} className={`font-display mt-2 inline-flex items-center gap-1 text-sm font-bold ${accent.text}`}>
                     {t.allResultsFor(lottery.name)} <ChevronRight size={16} />
                   </Link>
@@ -273,6 +275,7 @@ export async function LotteryPage({ locale, slug }: { locale: Locale; slug: stri
               <LotteryBall key={n.id} number={n.number} accent={accent} size="lg" variant="bonus" bonusLabel={common.bonusNumber} index={mainNumbers.length + i} />
             ))}
           </div>
+          {firstDraw && <p className="relative mt-4 text-sm text-white/80">{common.firstDraw(numbersText(firstDraw))}</p>}
           {otherNumbers.length > 0 && (
             <p className="relative mt-4 flex items-center gap-2 text-xs text-white/60">
               <span className="sphere inline-block h-3 w-3" style={{ '--ball': GOLD_HEX } as React.CSSProperties} /> {common.goldBalls}

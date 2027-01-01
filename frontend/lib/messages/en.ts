@@ -39,6 +39,7 @@ export const en = {
     viewAll: 'View all',
     checkNumbers: 'Check my numbers',
     goldBalls: 'Gold balls are bonus numbers',
+    firstDraw: (numbers: string) => `First draw the same day: ${numbers}`,
     bonusNumber: 'Bonus number',
     history: 'History',
     trends: 'Trends',
