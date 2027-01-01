@@ -21,6 +21,7 @@ export const es: Messages = {
     viewAll: 'Ver todas',
     checkNumbers: 'Comprobar mis números',
     goldBalls: 'Las bolas doradas son números adicionales',
+    firstDraw: (numbers) => `Primer sorteo del mismo día: ${numbers}`,
     bonusNumber: 'Número adicional',
     history: 'Historial',
     trends: 'Tendencias',

@@ -637,6 +637,38 @@
         "description": "South Africa's biggest-jackpot lottery, drawn on Tuesday and Friday"
       }
     },
+    "romania-loto-649": {
+      "file": "lotteries/romania-loto-649.html",
+      "page_type": "lottery",
+      "title": "Romania Loto 6/49",
+      "meta_title": "Romania Loto 6/49: Jackpots Won, Odds, Prizes & Tax",
+      "meta_description": "Romania Loto 6/49: the odds, what each prize paid in 2026, every jackpot won, the 52.8 million lei record, and what is left after Romanian tax.",
+      "excerpt": "Romania's twice-weekly 6-from-49 lottery: what it pays, who won, and what you keep after tax.",
+      "lottery": {
+        "name": "Romania Loto 6/49",
+        "country": "Romania",
+        "thelotter_slug": "romania-lotto-649",
+        "main_numbers_count": 6,
+        "bonus_numbers_count": 0,
+        "description": "Romania's 6-from-49 lottery, drawn on Thursday and Sunday"
+      }
+    },
+    "romania-joker": {
+      "file": "lotteries/romania-joker.html",
+      "page_type": "lottery",
+      "title": "Romania Joker",
+      "meta_title": "Romania Joker: Odds, Prizes & the 66 Million Lei Record",
+      "meta_description": "Romania Joker explained: 5 numbers plus a Joker, eight ways to win, what each prize paid in 2026, every jackpot won, and tax on winnings.",
+      "excerpt": "The Romanian game with the country's biggest prize ever, and eight ways to win.",
+      "lottery": {
+        "name": "Romania Joker",
+        "country": "Romania",
+        "thelotter_slug": "romania-joker",
+        "main_numbers_count": 5,
+        "bonus_numbers_count": 1,
+        "description": "Romania's 5-from-45 lottery with a Joker number, drawn on Thursday and Sunday"
+      }
+    },
     "canada-lotto-649": {
       "file": "lotteries/canada-lotto-649.html",
       "page_type": "lottery",

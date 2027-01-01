@@ -10,7 +10,7 @@ import { formatCompactMoney, formatDraw, formatNextDrawDay, formatNextDrawTime, 
 import { alternates, countryName, countrySuffix, localePath, type Locale } from '@/lib/i18n'
 import { messages } from '@/lib/messages'
 import { playPath } from '@/lib/thelotter'
-import { hasLiveData, isResultsFirst, numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
+import { firstDrawSameDay, hasLiveData, isResultsFirst, numbersText, resultsPath, splitNumbers, statsPeriod } from '@/lib/results'
 import { checkerPath, pickShape } from '@/lib/checker'
 import { TicketCheckerForm } from '@/components/ticket-checker-form'
 import { pageTitle } from '@/lib/site'
@@ -63,6 +63,7 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
   const hotCold = hotColdPath(lottery.slug)
   const draws = lottery.draws ?? []
   const [latest] = draws
+  const firstDraw = firstDrawSameDay(draws)
   const previous = (isResultsFirst(lottery.slug) ? (await getLotteryDraws(lottery.slug)).slice(0, LONG_HISTORY + 1) : draws).filter((d) => d.id !== latest?.id)
   const official = lottery.slug === FDJ_SLUG ? await getOfficialDraws() : []
   const { main, bonus, multiplier } = splitNumbers(latest)
@@ -112,6 +113,7 @@ export async function LotteryResultsPage({ locale, slug }: { locale: Locale; slu
                   <LotteryBall key={n.id} number={n.number} accent={accent} size="lg" variant="bonus" bonusLabel={common.bonusNumber} index={main.length + i} />
                 ))}
               </div>
+              {firstDraw && <p className="mt-3 text-sm text-white/80">{common.firstDraw(numbersText(firstDraw))}</p>}
               {multiplier && (
                 <p className="font-display mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm font-bold ring-1 ring-white/15">
                   Power Play <span className="text-gold">{multiplier.number}×</span>
