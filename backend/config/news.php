@@ -17,7 +17,8 @@ return [
 
         // Lotteries whose jackpot can drop without anyone winning it. France Loto resets after special draws
         // such as the Grand Loto de Noël, and that draw's prize gets stored against the next ordinary one.
-        'skip' => ['france-loto'],
+        // theLotter sometimes gives EuroDreams' ordinary prize in the middle of a run of bigger ones.
+        'skip' => ['france-loto', 'eurodreams'],
     ],
 
     // "Write with AI" in the admin: drafts news articles with Claude from the site's live data.

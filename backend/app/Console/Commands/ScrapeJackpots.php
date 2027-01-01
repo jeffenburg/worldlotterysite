@@ -99,6 +99,10 @@ class ScrapeJackpots extends Command
             $jackpotUsd = $item['jackpotUsd'] ?? null;
             $nextDraw = $item['drawDateTime'] ?? null;
 
+            $multiplier = $lottery->jackpotMultiplier($jackpot);
+            $jackpot = $jackpot === null ? null : $jackpot * $multiplier;
+            $jackpotUsd = $jackpotUsd === null ? null : $jackpotUsd * $multiplier;
+
             $lottery->update([
                 'jackpot' => $jackpot,
                 'jackpot_currency' => $currency,

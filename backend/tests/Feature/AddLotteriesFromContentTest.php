@@ -15,15 +15,16 @@ class AddLotteriesFromContentTest extends TestCase
     {
         $this->artisan('lotteries:add-from-content')->assertSuccessful();
 
-        $this->assertSame(29, Lottery::count());
-        $this->assertSame(29, Page::where('page_type', Page::TYPE_LOTTERY)->count());
+        $this->assertSame(34, Lottery::count());
+        $this->assertSame(34, Page::where('page_type', Page::TYPE_LOTTERY)->count());
 
         // Added with live data. France Loto, Otoslotto and BonoLoto are listed for their pages only. Tris Clásico is left out on purpose (see CLAUDE.md).
         $this->assertEqualsCanonicalizing(
             [
-            'austria-lotto', 'canada-ontario-49', 'japan-mini-loto', 'mexico-chispazo', 'mexico-melate',
+            'austria-lotto', 'canada-lotto-649', 'canada-ontario-49', 'eurodreams', 'japan-mini-loto', 'mexico-chispazo', 'mexico-melate',
             'mexico-melate-retro', 'peru-kabala', 'poland-mini-lotto', 'portugal-totoloto',
-            'south-africa-daily-lotto', 'win-for-italia-team',
+            'south-africa-daily-lotto', 'south-africa-lotto',
+            'south-africa-powerball', 'win-for-italia-team',
         ],
             Lottery::whereNotNull('thelotter_slug')->pluck('thelotter_slug')->all(),
         );
@@ -39,7 +40,7 @@ class AddLotteriesFromContentTest extends TestCase
 
         $this->artisan('lotteries:add-from-content')->assertSuccessful();
 
-        $this->assertSame(29, Lottery::count());
+        $this->assertSame(34, Lottery::count());
         $this->assertSame('<p>Edited in the admin</p>', Page::where('slug', 'uk-lotto')->value('content'));
     }
 
