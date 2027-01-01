@@ -237,7 +237,7 @@ class TheLotterScraper
 
         $lotteryDraw->fill([
             'draw_time' => $drawTime,
-            'jackpot' => $jackpot,
+            'jackpot' => $jackpot === null ? null : $jackpot * $lottery->jackpotMultiplier($jackpot),
             'jackpot_currency' => $currency,
             'source_url' => $url,
         ])->save();

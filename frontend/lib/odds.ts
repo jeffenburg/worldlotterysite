@@ -17,6 +17,7 @@ const RULES: Record<string, [pick: number, pool: number, extra: number]> = {
   'australia-saturday-lotto': [6, 45, 1],
   'austria-lotto': [6, 45, 1],
   'canada-lotto-649': [6, 49, 1],
+  eurodreams: [6, 40, 5],
   'japan-loto-6': [6, 43, 1],
   'japan-loto-7': [7, 37, 1],
   'mexico-melate': [6, 56, 1],
@@ -25,6 +26,8 @@ const RULES: Record<string, [pick: number, pool: number, extra: number]> = {
   'poland-lotto': [6, 49, 1],
   'romania-loto-649': [6, 49, 1],
   'romania-joker': [5, 45, 20],
+  'south-africa-lotto': [6, 52, 1], // 58 numbers until 30 May 2026
+  'south-africa-powerball': [5, 50, 16], // 20 PowerBalls before 2 June 2026
 }
 
 const combinations = (n: number, k: number) => Array.from({ length: k }, (_, i) => i).reduce((total, i) => (total * (n - i)) / (i + 1), 1)
