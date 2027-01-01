@@ -94,7 +94,10 @@ class JackpotWinNews
         $usdRate = (float) $lottery->jackpot_usd / $current;
         $cutoff = now()->subDays($config['max_age_days'])->startOfDay();
 
-        $draws = $lottery->draws()->with('numbers')->get()->values(); // newest first
+        $draws = $lottery->draws()->with('numbers')->get() // newest first
+            // A second draw without a winner has no known jackpot, and would hide what happened to the first one's.
+            ->reject(fn (LotteryDraw $draw) => $draw->isSecond() && (float) $draw->jackpot <= 0)
+            ->values();
         $wins = [];
 
         foreach ($draws as $i => $won) {

@@ -1,3 +1,4 @@
+import { SECOND_DRAW } from './format'
 import type { Lottery, LotteryDraw } from './types'
 
 // Lotteries whose jackpot can't tell us whether it was won. Most have a top prize that stays the same or is set
@@ -34,6 +35,11 @@ export function jackpotRun(lottery: Lottery, draws: LotteryDraw[]): JackpotRun |
 
   let rollovers = 0
   for (const draw of draws) {
+    // A second draw nobody won: its jackpot isn't known, but it is one more without a winner.
+    if (draw.draw_time === SECOND_DRAW && !draw.jackpot) {
+      rollovers++
+      continue
+    }
     const amount = Number(draw.jackpot)
     if (!(amount > 0) || (draw.jackpot_currency ?? lottery.jackpot_currency) !== lottery.jackpot_currency) return null
     // Unchanged: either a win at the starting amount or a jackpot held at its cap or minimum. We can't tell which.

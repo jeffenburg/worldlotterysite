@@ -4,6 +4,7 @@ import type { Locale } from '@/lib/i18n'
 // es.ts so visitors don't download that too.
 const en = {
   tba: 'TBA',
+  secondDraw: 'Second draw',
   dateTba: 'Date TBA',
   today: 'Today',
   tomorrow: 'Tomorrow',
@@ -78,6 +79,7 @@ const en = {
 
 const es: typeof en = {
   tba: 'Por anunciar',
+  secondDraw: 'Segundo sorteo',
   dateTba: 'Fecha por anunciar',
   today: 'Hoy',
   tomorrow: 'Mañana',

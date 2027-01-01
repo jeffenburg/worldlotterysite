@@ -112,7 +112,13 @@ class TheLotterScraper
             }
         }
 
-        return $this->saveDraw($lottery, $draw, $lotteryInfo, $jackpot, $currency, $url);
+        $saved = $this->saveDraw($lottery, $draw, $lotteryInfo, $jackpot, $currency, $url);
+
+        if (in_array($lottery->slug, config('lotteries.second_draws'), true) && !empty($draw['drawGameResultsInfo'][1]['winningNumbersRegular'])) {
+            $this->saveDraw($lottery, $draw, $lotteryInfo, $this->secondDrawJackpot($draw, $jackpot), $currency, $url, second: true);
+        }
+
+        return $saved;
     }
 
     /**
@@ -170,13 +176,28 @@ class TheLotterScraper
         ];
     }
 
+    /**
+     * theLotter only gives the jackpot on offer in the first draw. In the second it includes the first one's and
+     * is only known once it's won, as the amount each winner got. Null until then, or when nobody won.
+     */
+    private function secondDrawJackpot(array $draw, int|float|string|null $firstJackpot): int|float|null
+    {
+        $top = collect($draw['drawPrizeBreakdowns'] ?? [])
+            ->where('gameNumber', 2)
+            ->sortByDesc(fn (array $prize) => $prize['guess'] * 10 + $prize['additional'])
+            ->first();
+
+        return ($top['localWinningAmount'] ?? 0) > 0 ? max($top['localWinningAmount'], (float) $firstJackpot) : null;
+    }
+
     private function saveDraw(
         Lottery $lottery,
         array $draw,
         ?array $lotteryInfo,
         int|float|string|null $jackpot,
         ?string $currency,
-        string $url
+        string $url,
+        bool $second = false
     ): array {
         /*
          * Draw date
@@ -198,7 +219,7 @@ class TheLotterScraper
         /*
          * Result numbers
          */
-        $game = $draw['drawGameResultsInfo'][0] ?? null;
+        $game = $draw['drawGameResultsInfo'][$second ? 1 : 0] ?? null;
 
         if (!$game) {
             throw new RuntimeException('Could not find winning numbers.');
@@ -225,13 +246,13 @@ class TheLotterScraper
          */
         $drawTime = config("lotteries.several_draws_a_day.{$lottery->slug}")
             ? date('H:i', strtotime($drawDateTime))
-            : '';
+            : ($second ? LotteryDraw::SECOND : '');
 
         $sameDay = $lottery->draws()->with('numbers')->whereDate('draw_date', $drawDate)->get();
 
         // Draws saved before they had times: recognise this one by its numbers.
         $lotteryDraw = $sameDay->firstWhere('draw_time', $drawTime)
-            ?? $sameDay->first(fn (LotteryDraw $d) => $d->draw_time === ''
+            ?? $sameDay->first(fn (LotteryDraw $d) => !$second && $d->draw_time === ''
                 && $d->numbers->where('type', 'main')->pluck('number')->all() === $regularNumbers)
             ?? new LotteryDraw(['lottery_id' => $lottery->id, 'draw_date' => $drawDate]);
 

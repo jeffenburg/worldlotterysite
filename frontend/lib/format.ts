@@ -132,11 +132,15 @@ export function formatDrawDay(value: string | null | undefined, weekday: 'short'
   }).format(new Date(value))
 }
 
+// The draw_time of a second draw held on the same ticket.
+export const SECOND_DRAW = '2'
+
 // The day of a past draw. Lotteries drawn more than once a day also have a time ("13:00", where it is
-// drawn), e.g. "Sat, Dec 26, 2026 · 1:00 PM".
+// drawn), e.g. "Sat, Dec 26, 2026 · 1:00 PM". A second draw on the same ticket says so instead.
 export function formatDraw(draw: Pick<LotteryDraw, 'draw_date' | 'draw_time'>, weekday: 'short' | 'long' | false = 'short', locale: Locale = 'en'): string {
   const day = formatDrawDay(draw.draw_date, weekday, locale)
   if (!draw.draw_time) return day
+  if (draw.draw_time === SECOND_DRAW) return `${day} · ${ui(locale).secondDraw}`
   const time = new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(new Date(`1970-01-01T${draw.draw_time}:00Z`))
   return `${day} · ${time}`
 }
